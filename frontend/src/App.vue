@@ -4,7 +4,7 @@
       <div class="logo">D</div>
       <div>
         <h1>同城即时配送 · 智能派单台</h1>
-        <p>选择策略 → 运行 → 看结果 → 回放轨迹 → 查派单理由</p>
+        <p>策略配置 → 运行 → 结果指标 → 轨迹回放 → 派单解释</p>
       </div>
     </div>
     <div class="scenario" id="scenarioBadge">{{ scenarioBadgeText }}</div>
@@ -14,7 +14,7 @@
     <section class="panel" id="controlPanel">
       <div class="section-head">
         <div>
-          <h2><span class="stepnum">1</span>选择策略，点一下就能跑</h2>
+          <h2><span class="stepnum">1</span>策略配置与运行</h2>
           <p class="lead">四个策略来自项目规划书的 2×2 消融设计：换算法或换信息条件，其他条件保持不变。</p>
         </div>
       </div>
@@ -56,10 +56,10 @@
     <section class="panel" id="resultsPanel">
       <div class="section-head">
         <div>
-          <h2><span class="stepnum teal">2</span>看结果</h2>
-          <p class="lead">先用大白话看最关键的四个数；K 编号口径和其他明细在下面。</p>
+          <h2><span class="stepnum teal">2</span>结果概览</h2>
+          <p class="lead">当前运行的关键指标如下；完整指标明细和计数见下方。</p>
         </div>
-        <span class="badge" id="runTag">{{ runTagText }}</span>
+        <div style="display:flex;align-items:center;gap:6px"><span class="muted" style="font-size:12px">当前运行</span><span class="badge" id="runTag">{{ runTagText }}</span></div>
       </div>
       <div class="verdict" id="verdict" :class="{ warn: verdictWarn }">{{ verdictText }}</div>
       <div class="cards" id="cards" v-html="cardsHtml"></div>
@@ -76,21 +76,25 @@
     </section>
 
     <section class="panel" id="comparePanel">
-      <h2><span class="stepnum orange">3</span>策略对比：谁更好，一眼看</h2>
-      <p class="lead">“一键对比 S0–S3”完成后，下表使用同一组订单、同一种子、同一 ε。绿色 = 该列最好。</p>
+      <div class="section-head">
+        <h2><span class="stepnum orange">3</span>策略对比</h2>
+        <span class="badge" id="compareSubject">{{ compareSubjectText }}</span>
+      </div>
+      <p class="lead">运行 S0–S3 对比后，下表使用同一组订单、同一种子、同一 ε；绿色表示该列最优。</p>
       <div style="overflow:auto">
         <table class="compare" id="compareTable">
           <thead><tr><th>策略</th><th>准时率 K1 ↑</th><th>P95 送达 ↓</th><th>空驶率 K4 ↓</th><th>平均等餐 K3 ↓</th><th>超时单 ↓</th><th></th></tr></thead>
           <tbody id="compareBody" v-html="compareBodyHtml" @click="onCompareClick"></tbody>
         </table>
       </div>
-      <div id="compareEmpty" class="emptyhint" :style="{ display: compareEmptyVisible ? 'block' : 'none' }">还没有对比结果：点上方橙色按钮“⚡ 一键对比 S0–S3”。</div>
+      <div id="compareEmpty" class="emptyhint" :style="{ display: compareEmptyVisible ? 'block' : 'none' }">尚无对比结果：请点击上方“运行 S0–S3 对比”。</div>
       <div class="legendnote">说明：K1 越高越好；P95、空驶率、等餐、超时单越低越好。这里是小场景演示，不是千单主实验。</div>
     </section>
 
     <section class="panel" id="replayPanel">
-      <h2><span class="stepnum navy">4</span>轨迹回放 &amp; 这一单为什么这样派</h2>
-      <p class="lead">下面显示当前选中策略的一次运行：拖动时间条或点播放；右边点任意订单，立刻看到它的成本分解和派单理由。</p>
+      <h2><span class="stepnum navy">4</span>轨迹回放与派单解释</h2>
+      <p class="lead">拖动时间条或播放回放；选择右侧订单可查看成本分解与派单理由。</p>
+      <div class="subject-line" id="replaySubject">当前回放对象：<b>{{ replaySubjectText }}</b></div>
       <div class="replay-grid">
         <div class="canvas-box">
           <div class="view-switch">
@@ -130,7 +134,7 @@
           </div>
         </div>
         <div class="orderpanel">
-          <div class="explainhead">订单追踪 <span id="orderSummary" class="muted" style="font-weight:400;font-size:12px">{{ orderSummaryText }}</span></div>
+          <div class="explainhead">订单列表 <span id="orderSummary" class="muted" style="font-weight:400;font-size:12px">{{ orderSummaryText }}</span></div>
           <div class="orders" id="orderList" v-html="orderListHtml" @click="onOrderListClick"></div>
           <div class="explainhead" id="selectedOrderTitle">{{ selectedOrderTitle }}</div>
           <div id="explainOut" v-html="explanationHtml"></div>
@@ -244,13 +248,13 @@ function runKey() { return currentSeed() + '|' + currentEps() + '|' + (apiReassi
 function setStatus(text, error = false) { state.statusText = text; state.statusError = error }
 function setBusy(b) { state.busy = b }
 function selectStrategy(name) { state.strategy = name }
-function onSeedChange() { if (state.current) setStatus('种子已改动：点击运行或一键对比后会按新种子重新跑。') }
-function onEpsilonChange() { if (state.current) setStatus('ε 已改动：点击运行或一键对比后会按新 ε 重新跑。') }
+function onSeedChange() { if (state.current) setStatus('种子已改动：点击运行或对比后会按新种子重新跑。') }
+function onEpsilonChange() { if (state.current) setStatus('ε 已改动：点击运行或对比后会按新 ε 重新跑。') }
 function onReassignToggle(e) {
   state.reassignOn = e.target.checked
   state.runs = {}
   state.runKey = runKey()
-  setStatus(state.reassignOn ? '已启用改派：S2/S3 将按 S2r/S3r 运行（点击运行或一键对比）。' : '已关闭改派：恢复 S0–S3 原策略。')
+  setStatus(state.reassignOn ? '已启用改派：S2/S3 将按 S2r/S3r 运行（点击运行或对比）。' : '已关闭改派：恢复 S0–S3 原策略。')
 }
 function setMapMode(on) {
   state.mapMode = on
@@ -292,11 +296,20 @@ const runBtnText = computed(() => {
   const eff = effectiveStrategy(state.strategy)
   return `▶ 运行 ${eff} ${INFO[eff].name}`
 })
-const compareBtnText = computed(() => apiReassignOn() ? '⚡ 一键对比 S0/S1/S2r/S3r' : '⚡ 一键对比 S0–S3')
+const compareBtnText = computed(() => apiReassignOn() ? '运行 S0/S1/S2r/S3r 对比' : '运行 S0–S3 对比')
 const runTagText = computed(() => {
   const resp = state.current
   if (!resp) return '正在准备演示…'
   return `${resp.run_id} · ${resp.strategy} ${INFO[resp.strategy]?.name || ''} · 种子 ${resp.seed} · ε ${resp.epsilon}`
+})
+const replaySubjectText = computed(() => {
+  const resp = state.current
+  if (!resp) return '尚未选择运行'
+  return `${resp.run_id} · ${resp.strategy} ${INFO[resp.strategy]?.name || ''} · 种子 ${resp.seed} · ε ${resp.epsilon}`
+})
+const compareSubjectText = computed(() => {
+  const prefix = sortedRunStrategies().length ? '对比对象' : '对比设置'
+  return `${prefix}：${activeStrategies().join(' / ')} · 种子 ${currentSeed()} · ε ${currentEps()}`
 })
 const verdict = computed(() => {
   const resp = state.current
@@ -364,7 +377,7 @@ const compareBodyHtml = computed(() => {
     const r = state.runs[s]
     const m = r.metrics
     const meta = INFO[s] || { name: s, short: '' }
-    return `<tr class="row"><td class="strat">${s} ${esc(meta.name)}<span class="state-name">${esc(meta.short)}</span></td><td class="${bestCls(m.K1_on_time_rate, best.k1)}">${pct(m.K1_on_time_rate)}</td><td class="${bestCls(m.K2_p95_delivery_s, best.p95)}">${secs(m.K2_p95_delivery_s)}</td><td class="${bestCls(m.K4_empty_mileage_rate, best.k4)}">${pct(m.K4_empty_mileage_rate)}</td><td class="${bestCls(m.K3_mean_positive_wait_s, best.k3)}">${m.K3_mean_positive_wait_s == null ? '—' : secs(m.K3_mean_positive_wait_s)}</td><td class="${bestCls(m.timed_out_count, best.tout)}">${m.timed_out_count ?? '—'}</td><td><button class="btn-small view-run" data-view="${s}">看回放 / 理由</button></td></tr>`
+    return `<tr class="row"><td class="strat">${s} ${esc(meta.name)}<span class="state-name">${esc(meta.short)}</span></td><td class="${bestCls(m.K1_on_time_rate, best.k1)}">${pct(m.K1_on_time_rate)}</td><td class="${bestCls(m.K2_p95_delivery_s, best.p95)}">${secs(m.K2_p95_delivery_s)}</td><td class="${bestCls(m.K4_empty_mileage_rate, best.k4)}">${pct(m.K4_empty_mileage_rate)}</td><td class="${bestCls(m.K3_mean_positive_wait_s, best.k3)}">${m.K3_mean_positive_wait_s == null ? '—' : secs(m.K3_mean_positive_wait_s)}</td><td class="${bestCls(m.timed_out_count, best.tout)}">${m.timed_out_count ?? '—'}</td><td><button class="btn-small view-run" data-view="${s}">回放 / 解释</button></td></tr>`
   }).join('')
 })
 const compareEmptyVisible = computed(() => sortedRunStrategies().length === 0)
@@ -635,7 +648,7 @@ async function runCompare(auto = false) {
     const pick = state.runs[effectiveStrategy(state.strategy)] || state.runs[strats[strats.length - 1]] || state.runs[strats[0]]
     await setCurrent(pick)
     await loadHistory()
-    setStatus(`四策略对比完成（种子 ${seed}，ε ${eps}${apiReassignOn() ? '，已启用改派 S2r/S3r' : ''}）。点击对比表右侧“看回放 / 理由”可切换任意策略。` + (auto ? '（页面打开时自动跑了一次）' : ''))
+    setStatus(`四策略对比完成（种子 ${seed}，ε ${eps}${apiReassignOn() ? '，已启用改派 S2r/S3r' : ''}）。点击对比表右侧“回放 / 解释”可切换任意策略。` + (auto ? '（页面打开时自动跑了一次）' : ''))
   } catch (e) {
     setStatus('对比运行失败：' + e.message, true)
   } finally { setBusy(false) }
@@ -693,7 +706,7 @@ async function exportFullJson() {
 }
 async function exportExplainJson() {
   const c = currentOrWarn(); if (!c) return
-  if (!state.selectedOrder) { setStatus('请先在订单追踪列表点选一个订单，再导出理由。', true); return }
+  if (!state.selectedOrder) { setStatus('请先在订单列表点选一个订单，再导出理由。', true); return }
   try {
     const oid = state.selectedOrder
     await downloadFrom(`/api/runs/${c.run_id}/export/explanation/${oid}.json`, c.run_id + '-order-' + oid + '-reason.json')
@@ -702,7 +715,7 @@ async function exportExplainJson() {
 }
 function exportCompareCsv() {
   const avail = sortedRunStrategies()
-  if (!avail.length) { setStatus('还没有对比结果，请先点“一键对比”。', true); return }
+  if (!avail.length) { setStatus('还没有对比结果，请先运行 S0–S3 对比。', true); return }
   const header = ['策略', '名称', '准时率K1', 'P95送达秒', '空驶率K4', '平均等餐秒K3', '超时单', '总订单', '交付', '取消', '未完成']
   const lines = [header.map(csvCell).join(',')]
   for (const s of avail) {
@@ -763,6 +776,7 @@ table.compare{width:100%;border-collapse:collapse;font-size:13px}table.compare t
 .history-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.history-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:#fbfdff;font-size:12px}.history-item .hmain{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.history-item .hid{font-weight:700;color:var(--navy)}.history-item .hmeta{color:var(--muted)}.history-item .hk1{font-weight:700;color:var(--green)}.history-empty{font-size:12px;color:var(--muted);padding:10px;background:#f8fafc;border-radius:8px}
 .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}.muted{color:var(--muted)}.mono{font-variant-numeric:tabular-nums}
 .view-switch{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.view-switch .active{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
+.subject-line{margin:6px 0 12px;padding:8px 12px;background:#f1f6fd;border:1px solid #d5e2f3;border-radius:9px;color:#2f4d6e;font-size:13px}.subject-line b{color:var(--navy)}
 @media(max-width:1050px){.strategy-grid{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.replay-grid{grid-template-columns:1fr}.orderpanel{border-left:0;padding-left:0;border-top:1px solid #edf1f6;padding-top:15px}}
 @media(max-width:640px){.wrap{padding:14px}.panel{padding:17px}.topbar{padding:18px}.strategy-grid,.cards,.history-list{grid-template-columns:1fr}}
 </style>

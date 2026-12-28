@@ -31,8 +31,9 @@ def test_dashboard_page_is_served(tmp_path: Path) -> None:
         assert js.status_code == 200
         js_text = js.text
         for needle in (
-            "智能派单台", "canvas", "一键对比 S0–S3", "运行选中的策略",
-            "轨迹回放", "订单追踪", "看结果", "历史运行记录", "导出当前运行",
+            "智能派单台", "canvas", "运行 S0–S3 对比", "运行选中的策略",
+            "策略配置与运行", "结果概览", "策略对比", "轨迹回放与派单解释",
+            "当前回放对象", "订单列表", "历史运行记录", "导出当前运行",
         ):
             assert needle in js_text
         legacy = client.get("/legacy")

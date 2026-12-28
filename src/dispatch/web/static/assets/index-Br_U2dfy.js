@@ -5220,10 +5220,10 @@ var _hoisted_45$1 = {
 };
 var _hoisted_46$1 = { class: "admin-table-wrap" };
 var _hoisted_47$1 = { class: "admin-table" };
-var _hoisted_48 = { class: "muted" };
-var _hoisted_49 = { class: "row-actions" };
-var _hoisted_50 = ["onClick"];
-var _hoisted_51 = ["onClick"];
+var _hoisted_48$1 = { class: "muted" };
+var _hoisted_49$1 = { class: "row-actions" };
+var _hoisted_50$1 = ["onClick"];
+var _hoisted_51$1 = ["onClick"];
 var BusinessAdmin_default = /*#__PURE__*/ _plugin_vue_export_helper_default({
 	__name: "BusinessAdmin",
 	emits: ["run-created"],
@@ -5766,18 +5766,18 @@ var BusinessAdmin_default = /*#__PURE__*/ _plugin_vue_export_helper_default({
 					])], -1)), createBaseVNode("tbody", null, [(openBlock(true), createElementBlock(Fragment, null, renderList(orders.value, (o) => {
 						return openBlock(), createElementBlock("tr", { key: o.id }, [
 							createBaseVNode("td", null, toDisplayString(o.id), 1),
-							createBaseVNode("td", null, [createTextVNode(toDisplayString(o.customer_name) + " ", 1), createBaseVNode("span", _hoisted_48, "#" + toDisplayString(o.customer_id), 1)]),
+							createBaseVNode("td", null, [createTextVNode(toDisplayString(o.customer_name) + " ", 1), createBaseVNode("span", _hoisted_48$1, "#" + toDisplayString(o.customer_id), 1)]),
 							createBaseVNode("td", null, toDisplayString(o.pickup_node) + " → " + toDisplayString(o.dropoff_node), 1),
 							createBaseVNode("td", null, toDisplayString(fmtSec(o.created_s)) + " → " + toDisplayString(fmtSec(o.promised_s)), 1),
 							createBaseVNode("td", null, [createBaseVNode("span", { class: normalizeClass(["state-pill", o.status]) }, toDisplayString(statusLabel(o.status)), 3)]),
 							createBaseVNode("td", null, toDisplayString(o.note || "—"), 1),
-							createBaseVNode("td", _hoisted_49, [createBaseVNode("button", {
+							createBaseVNode("td", _hoisted_49$1, [createBaseVNode("button", {
 								class: "btn-small",
 								onClick: ($event) => editOrder(o)
-							}, "编辑", 8, _hoisted_50), createBaseVNode("button", {
+							}, "编辑", 8, _hoisted_50$1), createBaseVNode("button", {
 								class: "btn-small danger",
 								onClick: ($event) => deleteOrder(o)
-							}, "删除", 8, _hoisted_51)])
+							}, "删除", 8, _hoisted_51$1)])
 						]);
 					}), 128))])])])])) : createCommentVNode("", true)
 				], 64))]))
@@ -12755,54 +12755,68 @@ var _hoisted_19 = {
 	id: "resultsPanel"
 };
 var _hoisted_20 = { class: "section-head" };
-var _hoisted_21 = {
+var _hoisted_21 = { style: {
+	"display": "flex",
+	"align-items": "center",
+	"gap": "6px"
+} };
+var _hoisted_22 = {
 	class: "badge",
 	id: "runTag"
 };
-var _hoisted_22 = ["innerHTML"];
-var _hoisted_23 = { id: "detailBox" };
-var _hoisted_24 = ["innerHTML"];
-var _hoisted_25 = {
+var _hoisted_23 = ["innerHTML"];
+var _hoisted_24 = { id: "detailBox" };
+var _hoisted_25 = ["innerHTML"];
+var _hoisted_26 = {
 	class: "panel",
 	id: "comparePanel"
 };
-var _hoisted_26 = { style: { "overflow": "auto" } };
-var _hoisted_27 = {
+var _hoisted_27 = { class: "section-head" };
+var _hoisted_28 = {
+	class: "badge",
+	id: "compareSubject"
+};
+var _hoisted_29 = { style: { "overflow": "auto" } };
+var _hoisted_30 = {
 	class: "compare",
 	id: "compareTable"
 };
-var _hoisted_28 = ["innerHTML"];
-var _hoisted_29 = {
+var _hoisted_31 = ["innerHTML"];
+var _hoisted_32 = {
 	class: "panel",
 	id: "replayPanel"
 };
-var _hoisted_30 = { class: "replay-grid" };
-var _hoisted_31 = { class: "canvas-box" };
-var _hoisted_32 = { class: "view-switch" };
-var _hoisted_33 = { class: "timeline" };
-var _hoisted_34 = { class: "timerow" };
-var _hoisted_35 = ["max"];
-var _hoisted_36 = { style: {
+var _hoisted_33 = {
+	class: "subject-line",
+	id: "replaySubject"
+};
+var _hoisted_34 = { class: "replay-grid" };
+var _hoisted_35 = { class: "canvas-box" };
+var _hoisted_36 = { class: "view-switch" };
+var _hoisted_37 = { class: "timeline" };
+var _hoisted_38 = { class: "timerow" };
+var _hoisted_39 = ["max"];
+var _hoisted_40 = { style: {
 	"display": "flex",
 	"justify-content": "space-between",
 	"gap": "12px",
 	"margin-top": "6px"
 } };
-var _hoisted_37 = {
+var _hoisted_41 = {
 	class: "timebig",
 	id: "frameTime"
 };
-var _hoisted_38 = {
+var _hoisted_42 = {
 	class: "muted",
 	id: "frameLabel"
 };
-var _hoisted_39 = {
+var _hoisted_43 = {
 	class: "frameinfo",
 	id: "frameInfo"
 };
-var _hoisted_40 = { class: "orderpanel" };
-var _hoisted_41 = { class: "explainhead" };
-var _hoisted_42 = {
+var _hoisted_44 = { class: "orderpanel" };
+var _hoisted_45 = { class: "explainhead" };
+var _hoisted_46 = {
 	id: "orderSummary",
 	class: "muted",
 	style: {
@@ -12810,17 +12824,17 @@ var _hoisted_42 = {
 		"font-size": "12px"
 	}
 };
-var _hoisted_43 = ["innerHTML"];
-var _hoisted_44 = {
+var _hoisted_47 = ["innerHTML"];
+var _hoisted_48 = {
 	class: "explainhead",
 	id: "selectedOrderTitle"
 };
-var _hoisted_45 = ["innerHTML"];
-var _hoisted_46 = {
+var _hoisted_49 = ["innerHTML"];
+var _hoisted_50 = {
 	class: "panel",
 	id: "historyPanel"
 };
-var _hoisted_47 = ["innerHTML"];
+var _hoisted_51 = ["innerHTML"];
 // src/main.js
 createApp({
 	__name: "App",
@@ -13009,16 +13023,16 @@ createApp({
 			state.strategy = name;
 		}
 		function onSeedChange() {
-			if (state.current) setStatus("种子已改动：点击运行或一键对比后会按新种子重新跑。");
+			if (state.current) setStatus("种子已改动：点击运行或对比后会按新种子重新跑。");
 		}
 		function onEpsilonChange() {
-			if (state.current) setStatus("ε 已改动：点击运行或一键对比后会按新 ε 重新跑。");
+			if (state.current) setStatus("ε 已改动：点击运行或对比后会按新 ε 重新跑。");
 		}
 		function onReassignToggle(e) {
 			state.reassignOn = e.target.checked;
 			state.runs = {};
 			state.runKey = runKey();
-			setStatus(state.reassignOn ? "已启用改派：S2/S3 将按 S2r/S3r 运行（点击运行或一键对比）。" : "已关闭改派：恢复 S0–S3 原策略。");
+			setStatus(state.reassignOn ? "已启用改派：S2/S3 将按 S2r/S3r 运行（点击运行或对比）。" : "已关闭改派：恢复 S0–S3 原策略。");
 		}
 		function setMapMode(on) {
 			state.mapMode = on;
@@ -13062,11 +13076,19 @@ createApp({
 			const eff = effectiveStrategy(state.strategy);
 			return `▶ 运行 ${eff} ${INFO[eff].name}`;
 		});
-		const compareBtnText = computed(() => apiReassignOn() ? "⚡ 一键对比 S0/S1/S2r/S3r" : "⚡ 一键对比 S0–S3");
+		const compareBtnText = computed(() => apiReassignOn() ? "运行 S0/S1/S2r/S3r 对比" : "运行 S0–S3 对比");
 		const runTagText = computed(() => {
 			const resp = state.current;
 			if (!resp) return "正在准备演示…";
 			return `${resp.run_id} · ${resp.strategy} ${INFO[resp.strategy]?.name || ""} · 种子 ${resp.seed} · ε ${resp.epsilon}`;
+		});
+		const replaySubjectText = computed(() => {
+			const resp = state.current;
+			if (!resp) return "尚未选择运行";
+			return `${resp.run_id} · ${resp.strategy} ${INFO[resp.strategy]?.name || ""} · 种子 ${resp.seed} · ε ${resp.epsilon}`;
+		});
+		const compareSubjectText = computed(() => {
+			return `${sortedRunStrategies().length ? "对比对象" : "对比设置"}：${activeStrategies().join(" / ")} · 种子 ${currentSeed()} · ε ${currentEps()}`;
 		});
 		const verdict = computed(() => {
 			const resp = state.current;
@@ -13156,7 +13178,7 @@ createApp({
 					name: s,
 					short: ""
 				};
-				return `<tr class="row"><td class="strat">${s} ${esc(meta.name)}<span class="state-name">${esc(meta.short)}</span></td><td class="${bestCls(m.K1_on_time_rate, best.k1)}">${pct(m.K1_on_time_rate)}</td><td class="${bestCls(m.K2_p95_delivery_s, best.p95)}">${secs(m.K2_p95_delivery_s)}</td><td class="${bestCls(m.K4_empty_mileage_rate, best.k4)}">${pct(m.K4_empty_mileage_rate)}</td><td class="${bestCls(m.K3_mean_positive_wait_s, best.k3)}">${m.K3_mean_positive_wait_s == null ? "—" : secs(m.K3_mean_positive_wait_s)}</td><td class="${bestCls(m.timed_out_count, best.tout)}">${m.timed_out_count ?? "—"}</td><td><button class="btn-small view-run" data-view="${s}">看回放 / 理由</button></td></tr>`;
+				return `<tr class="row"><td class="strat">${s} ${esc(meta.name)}<span class="state-name">${esc(meta.short)}</span></td><td class="${bestCls(m.K1_on_time_rate, best.k1)}">${pct(m.K1_on_time_rate)}</td><td class="${bestCls(m.K2_p95_delivery_s, best.p95)}">${secs(m.K2_p95_delivery_s)}</td><td class="${bestCls(m.K4_empty_mileage_rate, best.k4)}">${pct(m.K4_empty_mileage_rate)}</td><td class="${bestCls(m.K3_mean_positive_wait_s, best.k3)}">${m.K3_mean_positive_wait_s == null ? "—" : secs(m.K3_mean_positive_wait_s)}</td><td class="${bestCls(m.timed_out_count, best.tout)}">${m.timed_out_count ?? "—"}</td><td><button class="btn-small view-run" data-view="${s}">回放 / 解释</button></td></tr>`;
 			}).join("");
 		});
 		const compareEmptyVisible = computed(() => sortedRunStrategies().length === 0);
@@ -13471,7 +13493,7 @@ createApp({
 				}
 				await setCurrent(state.runs[effectiveStrategy(state.strategy)] || state.runs[strats[strats.length - 1]] || state.runs[strats[0]]);
 				await loadHistory();
-				setStatus(`四策略对比完成（种子 ${seed}，ε ${eps}${apiReassignOn() ? "，已启用改派 S2r/S3r" : ""}）。点击对比表右侧“看回放 / 理由”可切换任意策略。` + (auto ? "（页面打开时自动跑了一次）" : ""));
+				setStatus(`四策略对比完成（种子 ${seed}，ε ${eps}${apiReassignOn() ? "，已启用改派 S2r/S3r" : ""}）。点击对比表右侧“回放 / 解释”可切换任意策略。` + (auto ? "（页面打开时自动跑了一次）" : ""));
 			} catch (e) {
 				setStatus("对比运行失败：" + e.message, true);
 			} finally {
@@ -13557,7 +13579,7 @@ createApp({
 			const c = currentOrWarn();
 			if (!c) return;
 			if (!state.selectedOrder) {
-				setStatus("请先在订单追踪列表点选一个订单，再导出理由。", true);
+				setStatus("请先在订单列表点选一个订单，再导出理由。", true);
 				return;
 			}
 			try {
@@ -13571,7 +13593,7 @@ createApp({
 		function exportCompareCsv() {
 			const avail = sortedRunStrategies();
 			if (!avail.length) {
-				setStatus("还没有对比结果，请先点“一键对比”。", true);
+				setStatus("还没有对比结果，请先运行 S0–S3 对比。", true);
 				return;
 			}
 			const lines = [[
@@ -13633,9 +13655,9 @@ createApp({
 			}
 		});
 		return (_ctx, _cache) => {
-			return openBlock(), createElementBlock(Fragment, null, [createBaseVNode("header", _hoisted_1, [_cache[7] || (_cache[7] = createBaseVNode("div", { class: "brand" }, [createBaseVNode("div", { class: "logo" }, "D"), createBaseVNode("div", null, [createBaseVNode("h1", null, "同城即时配送 · 智能派单台"), createBaseVNode("p", null, "选择策略 → 运行 → 看结果 → 回放轨迹 → 查派单理由")])], -1)), createBaseVNode("div", _hoisted_2, toDisplayString(scenarioBadgeText.value), 1)]), createBaseVNode("main", _hoisted_3, [
+			return openBlock(), createElementBlock(Fragment, null, [createBaseVNode("header", _hoisted_1, [_cache[7] || (_cache[7] = createBaseVNode("div", { class: "brand" }, [createBaseVNode("div", { class: "logo" }, "D"), createBaseVNode("div", null, [createBaseVNode("h1", null, "同城即时配送 · 智能派单台"), createBaseVNode("p", null, "策略配置 → 运行 → 结果指标 → 轨迹回放 → 派单解释")])], -1)), createBaseVNode("div", _hoisted_2, toDisplayString(scenarioBadgeText.value), 1)]), createBaseVNode("main", _hoisted_3, [
 				createBaseVNode("section", _hoisted_4, [
-					_cache[13] || (_cache[13] = createBaseVNode("div", { class: "section-head" }, [createBaseVNode("div", null, [createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum" }, "1"), createTextVNode("选择策略，点一下就能跑")]), createBaseVNode("p", { class: "lead" }, "四个策略来自项目规划书的 2×2 消融设计：换算法或换信息条件，其他条件保持不变。")])], -1)),
+					_cache[13] || (_cache[13] = createBaseVNode("div", { class: "section-head" }, [createBaseVNode("div", null, [createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum" }, "1"), createTextVNode("策略配置与运行")]), createBaseVNode("p", { class: "lead" }, "四个策略来自项目规划书的 2×2 消融设计：换算法或换信息条件，其他条件保持不变。")])], -1)),
 					createBaseVNode("div", _hoisted_5, [(openBlock(), createElementBlock(Fragment, null, renderList(CARD_STRATS, (s) => {
 						return createBaseVNode("button", {
 							key: s.id,
@@ -13706,7 +13728,10 @@ createApp({
 					}, toDisplayString(state.statusText), 3)
 				]),
 				createBaseVNode("section", _hoisted_19, [
-					createBaseVNode("div", _hoisted_20, [_cache[14] || (_cache[14] = createBaseVNode("div", null, [createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum teal" }, "2"), createTextVNode("看结果")]), createBaseVNode("p", { class: "lead" }, "先用大白话看最关键的四个数；K 编号口径和其他明细在下面。")], -1)), createBaseVNode("span", _hoisted_21, toDisplayString(runTagText.value), 1)]),
+					createBaseVNode("div", _hoisted_20, [_cache[15] || (_cache[15] = createBaseVNode("div", null, [createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum teal" }, "2"), createTextVNode("结果概览")]), createBaseVNode("p", { class: "lead" }, "当前运行的关键指标如下；完整指标明细和计数见下方。")], -1)), createBaseVNode("div", _hoisted_21, [_cache[14] || (_cache[14] = createBaseVNode("span", {
+						class: "muted",
+						style: { "font-size": "12px" }
+					}, "当前运行", -1)), createBaseVNode("span", _hoisted_22, toDisplayString(runTagText.value), 1)])]),
 					createBaseVNode("div", {
 						class: normalizeClass(["verdict", { warn: verdictWarn.value }]),
 						id: "verdict"
@@ -13715,13 +13740,13 @@ createApp({
 						class: "cards",
 						id: "cards",
 						innerHTML: cardsHtml.value
-					}, null, 8, _hoisted_22),
-					createBaseVNode("details", _hoisted_23, [_cache[15] || (_cache[15] = createBaseVNode("summary", null, "展开全部指标明细（K1–K8、超时归因、计数）", -1)), createBaseVNode("div", {
+					}, null, 8, _hoisted_23),
+					createBaseVNode("details", _hoisted_24, [_cache[16] || (_cache[16] = createBaseVNode("summary", null, "展开全部指标明细（K1–K8、超时归因、计数）", -1)), createBaseVNode("div", {
 						id: "metricsDetail",
 						innerHTML: metricsDetailHtml.value
-					}, null, 8, _hoisted_24)]),
+					}, null, 8, _hoisted_25)]),
 					createBaseVNode("div", { class: "exportbar" }, [
-						_cache[16] || (_cache[16] = createBaseVNode("span", null, "导出当前运行：", -1)),
+						_cache[17] || (_cache[17] = createBaseVNode("span", null, "导出当前运行：", -1)),
 						createBaseVNode("button", {
 							id: "exportCsvBtn",
 							onClick: exportMetricsCsv
@@ -13748,10 +13773,10 @@ createApp({
 						}, "对比表 CSV")
 					])
 				]),
-				createBaseVNode("section", _hoisted_25, [
-					_cache[18] || (_cache[18] = createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum orange" }, "3"), createTextVNode("策略对比：谁更好，一眼看")], -1)),
-					_cache[19] || (_cache[19] = createBaseVNode("p", { class: "lead" }, "“一键对比 S0–S3”完成后，下表使用同一组订单、同一种子、同一 ε。绿色 = 该列最好。", -1)),
-					createBaseVNode("div", _hoisted_26, [createBaseVNode("table", _hoisted_27, [_cache[17] || (_cache[17] = createBaseVNode("thead", null, [createBaseVNode("tr", null, [
+				createBaseVNode("section", _hoisted_26, [
+					createBaseVNode("div", _hoisted_27, [_cache[18] || (_cache[18] = createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum orange" }, "3"), createTextVNode("策略对比")], -1)), createBaseVNode("span", _hoisted_28, toDisplayString(compareSubjectText.value), 1)]),
+					_cache[20] || (_cache[20] = createBaseVNode("p", { class: "lead" }, "运行 S0–S3 对比后，下表使用同一组订单、同一种子、同一 ε；绿色表示该列最优。", -1)),
+					createBaseVNode("div", _hoisted_29, [createBaseVNode("table", _hoisted_30, [_cache[19] || (_cache[19] = createBaseVNode("thead", null, [createBaseVNode("tr", null, [
 						createBaseVNode("th", null, "策略"),
 						createBaseVNode("th", null, "准时率 K1 ↑"),
 						createBaseVNode("th", null, "P95 送达 ↓"),
@@ -13763,19 +13788,20 @@ createApp({
 						id: "compareBody",
 						innerHTML: compareBodyHtml.value,
 						onClick: onCompareClick
-					}, null, 8, _hoisted_28)])]),
+					}, null, 8, _hoisted_31)])]),
 					createBaseVNode("div", {
 						id: "compareEmpty",
 						class: "emptyhint",
 						style: normalizeStyle({ display: compareEmptyVisible.value ? "block" : "none" })
-					}, "还没有对比结果：点上方橙色按钮“⚡ 一键对比 S0–S3”。", 4),
-					_cache[20] || (_cache[20] = createBaseVNode("div", { class: "legendnote" }, "说明：K1 越高越好；P95、空驶率、等餐、超时单越低越好。这里是小场景演示，不是千单主实验。", -1))
+					}, "尚无对比结果：请点击上方“运行 S0–S3 对比”。", 4),
+					_cache[21] || (_cache[21] = createBaseVNode("div", { class: "legendnote" }, "说明：K1 越高越好；P95、空驶率、等餐、超时单越低越好。这里是小场景演示，不是千单主实验。", -1))
 				]),
-				createBaseVNode("section", _hoisted_29, [
-					_cache[24] || (_cache[24] = createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum navy" }, "4"), createTextVNode("轨迹回放 & 这一单为什么这样派")], -1)),
-					_cache[25] || (_cache[25] = createBaseVNode("p", { class: "lead" }, "下面显示当前选中策略的一次运行：拖动时间条或点播放；右边点任意订单，立刻看到它的成本分解和派单理由。", -1)),
-					createBaseVNode("div", _hoisted_30, [createBaseVNode("div", _hoisted_31, [
-						createBaseVNode("div", _hoisted_32, [createBaseVNode("button", {
+				createBaseVNode("section", _hoisted_32, [
+					_cache[26] || (_cache[26] = createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum navy" }, "4"), createTextVNode("轨迹回放与派单解释")], -1)),
+					_cache[27] || (_cache[27] = createBaseVNode("p", { class: "lead" }, "拖动时间条或播放回放；选择右侧订单可查看成本分解与派单理由。", -1)),
+					createBaseVNode("div", _hoisted_33, [_cache[22] || (_cache[22] = createTextVNode("当前回放对象：", -1)), createBaseVNode("b", null, toDisplayString(replaySubjectText.value), 1)]),
+					createBaseVNode("div", _hoisted_34, [createBaseVNode("div", _hoisted_35, [
+						createBaseVNode("div", _hoisted_36, [createBaseVNode("button", {
 							class: normalizeClass(["btn-small", { active: !state.mapMode }]),
 							onClick: _cache[3] || (_cache[3] = ($event) => setMapMode(false))
 						}, "Canvas 俯视图", 2), createBaseVNode("button", {
@@ -13805,9 +13831,9 @@ createApp({
 							"spacing-m",
 							"selected-order"
 						])) : createCommentVNode("", true),
-						_cache[22] || (_cache[22] = createStaticVNode("<div class=\"legend\"><span><i class=\"dot\" style=\"background:#8896a8;\"></i>空闲骑手</span><span><i class=\"dot\" style=\"background:#1f6feb;\"></i>在途骑手</span><span><i class=\"dot\" style=\"background:#f59e0b;\"></i>取货点</span><span><i class=\"dot\" style=\"background:#10b981;\"></i>送达点</span></div>", 1)),
-						createBaseVNode("div", _hoisted_33, [
-							createBaseVNode("div", _hoisted_34, [
+						_cache[24] || (_cache[24] = createStaticVNode("<div class=\"legend\"><span><i class=\"dot\" style=\"background:#8896a8;\"></i>空闲骑手</span><span><i class=\"dot\" style=\"background:#1f6feb;\"></i>在途骑手</span><span><i class=\"dot\" style=\"background:#f59e0b;\"></i>取货点</span><span><i class=\"dot\" style=\"background:#10b981;\"></i>送达点</span></div>", 1)),
+						createBaseVNode("div", _hoisted_37, [
+							createBaseVNode("div", _hoisted_38, [
 								createBaseVNode("button", {
 									id: "prevBtn",
 									class: "btn-small",
@@ -13831,7 +13857,7 @@ createApp({
 									type: "range",
 									min: "0",
 									max: frameSliderMax.value
-								}, null, 8, _hoisted_35), [[
+								}, null, 8, _hoisted_39), [[
 									vModelText,
 									state.frameIndex,
 									void 0,
@@ -13846,7 +13872,7 @@ createApp({
 										"font-size": "12px"
 									},
 									onChange: onSpeedChange
-								}, [..._cache[21] || (_cache[21] = [
+								}, [..._cache[23] || (_cache[23] = [
 									createBaseVNode("option", { value: 240 }, "慢速", -1),
 									createBaseVNode("option", { value: 120 }, "中速", -1),
 									createBaseVNode("option", { value: 45 }, "快速", -1)
@@ -13857,37 +13883,37 @@ createApp({
 									{ number: true }
 								]])
 							]),
-							createBaseVNode("div", _hoisted_36, [createBaseVNode("span", _hoisted_37, toDisplayString(frameTimeText.value), 1), createBaseVNode("span", _hoisted_38, toDisplayString(frameLabelText.value), 1)]),
-							createBaseVNode("div", _hoisted_39, toDisplayString(frameInfoText.value), 1)
+							createBaseVNode("div", _hoisted_40, [createBaseVNode("span", _hoisted_41, toDisplayString(frameTimeText.value), 1), createBaseVNode("span", _hoisted_42, toDisplayString(frameLabelText.value), 1)]),
+							createBaseVNode("div", _hoisted_43, toDisplayString(frameInfoText.value), 1)
 						])
-					]), createBaseVNode("div", _hoisted_40, [
-						createBaseVNode("div", _hoisted_41, [_cache[23] || (_cache[23] = createTextVNode("订单追踪 ", -1)), createBaseVNode("span", _hoisted_42, toDisplayString(orderSummaryText.value), 1)]),
+					]), createBaseVNode("div", _hoisted_44, [
+						createBaseVNode("div", _hoisted_45, [_cache[25] || (_cache[25] = createTextVNode("订单列表 ", -1)), createBaseVNode("span", _hoisted_46, toDisplayString(orderSummaryText.value), 1)]),
 						createBaseVNode("div", {
 							class: "orders",
 							id: "orderList",
 							innerHTML: orderListHtml.value,
 							onClick: onOrderListClick
-						}, null, 8, _hoisted_43),
-						createBaseVNode("div", _hoisted_44, toDisplayString(selectedOrderTitle.value), 1),
+						}, null, 8, _hoisted_47),
+						createBaseVNode("div", _hoisted_48, toDisplayString(selectedOrderTitle.value), 1),
 						createBaseVNode("div", {
 							id: "explainOut",
 							innerHTML: explanationHtml.value
-						}, null, 8, _hoisted_45)
+						}, null, 8, _hoisted_49)
 					])])
 				]),
-				createBaseVNode("section", _hoisted_46, [
-					_cache[26] || (_cache[26] = createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum teal" }, "5"), createTextVNode("历史运行记录")], -1)),
-					_cache[27] || (_cache[27] = createBaseVNode("p", { class: "lead" }, "每次运行都会存进本机 SQLite。关掉服务再打开仍然在，可点“打开结果”恢复指标、回放和理由。", -1)),
+				createBaseVNode("section", _hoisted_50, [
+					_cache[28] || (_cache[28] = createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum teal" }, "5"), createTextVNode("历史运行记录")], -1)),
+					_cache[29] || (_cache[29] = createBaseVNode("p", { class: "lead" }, "每次运行都会存进本机 SQLite。关掉服务再打开仍然在，可点“打开结果”恢复指标、回放和理由。", -1)),
 					createBaseVNode("div", {
 						id: "historyList",
 						class: normalizeClass(historyClass.value),
 						innerHTML: historyHtml.value,
 						onClick: onHistoryClick
-					}, null, 10, _hoisted_47)
+					}, null, 10, _hoisted_51)
 				]),
 				createVNode(BusinessAdmin_default, { onRunCreated: onAdminRunCreated }),
 				createVNode(BatchPanel_default),
-				_cache[28] || (_cache[28] = createBaseVNode("div", { class: "foot" }, "同城即时配送智能派单系统 V1.0 · 可交互调度台 · 运行历史保存在本机 SQLite（results/web_state），重启仍在", -1))
+				_cache[30] || (_cache[30] = createBaseVNode("div", { class: "foot" }, "同城即时配送智能派单系统 V1.0 · 可交互调度台 · 运行历史保存在本机 SQLite（results/web_state），重启仍在", -1))
 			])], 64);
 		};
 	}
