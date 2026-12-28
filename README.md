@@ -87,6 +87,7 @@ pnpm test         # Vitest 组件测试
 ```
 
 > 浏览器端到端冒烟需额外安装 `playwright`（`python -m pip install -e ".[e2e]"`）并使用本机 Edge；Vue 新版冒烟结果见 `results/screenshots/mvp_browser_smoke_vue.json`。
+> 图表、Word 报告与答辩 PPT 重建需安装 `.[docs]`（`matplotlib`/`python-docx`/`python-pptx`）；本机可把 `MPLCONFIGDIR` 指向可写目录。
 > `experiment-main.yaml` 使用当前（D-010）默认权重；旧 v0.1 报告需用 `CostPolicy.legacy_enhanced()` 才可复现。
 > 最近校准验证使用独立脚本 `scripts/run_calibrated_validation.py`（S2c/S3c 命名）。
 > `DISPATCH_WEB_CONFIG` 可切换 Web 配置；`DISPATCH_WEB_DATA_DIR` 可改历史 SQLite 目录。

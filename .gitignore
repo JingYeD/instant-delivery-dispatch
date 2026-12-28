@@ -18,6 +18,7 @@ htmlcov/
 coverage.xml
 dist/
 build/
+.mplconfig/
 
 # Frontend tooling
 node_modules/
