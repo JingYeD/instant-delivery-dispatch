@@ -10,7 +10,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Inches, Pt, RGBColor
+from docx.shared import Inches, Mm, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "docs" / "06-结项" / "项目实践报告-v1.0.md"
@@ -23,6 +23,21 @@ GRAY = RGBColor(0x59, 0x59, 0x59)
 def set_cn_font(run, name: str = "宋体", size: float | None = None, bold: bool | None = None) -> None:
     run.font.name = name
     run._element.rPr.rFonts.set(qn("w:eastAsia"), name)
+    if size is not None:
+        run.font.size = Pt(size)
+    if bold is not None:
+        run.bold = bold
+
+
+def set_mixed_font(
+    run,
+    east_asia: str = "宋体",
+    latin: str = "Times New Roman",
+    size: float | None = None,
+    bold: bool | None = None,
+) -> None:
+    run.font.name = latin
+    run._element.rPr.rFonts.set(qn("w:eastAsia"), east_asia)
     if size is not None:
         run.font.size = Pt(size)
     if bold is not None:
@@ -101,17 +116,119 @@ def add_table(doc: Document, rows: list[list[str]]) -> None:
                 shade_cell(cell, "D9E2F3")
                 for run in p.runs:
                     run.bold = True
+    header_row = table.rows[0]._tr.get_or_add_trPr()
+    repeat_header = OxmlElement("w:tblHeader")
+    repeat_header.set(qn("w:val"), "true")
+    header_row.append(repeat_header)
     doc.add_paragraph()
+
+
+def cn_month(date_text: str) -> str:
+    match = re.match(r"(\d{4})-(\d{2})", date_text.strip())
+    if not match:
+        return date_text
+    digits = "〇一二三四五六七八九"
+    months = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"]
+    year, month = int(match.group(1)), int(match.group(2))
+    year_text = "".join("〇" if c == "0" else digits[int(c)] for c in str(year))
+    return f"{year_text}年{months[month - 1]}月"
+
+
+def read_cover_meta(md: list[str]) -> dict[str, str]:
+    rows: list[list[str]] = []
+    for line in md:
+        if line.startswith("|"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if all(re.fullmatch(r":?-{3,}:?", c) for c in cells if c):
+                continue
+            rows.append(cells)
+        elif rows:
+            break
+    return {row[0]: row[1] for row in rows[1:] if len(row) >= 2}
+
+
+def add_cover(doc: Document, meta: dict[str, str], title: str, subtitle: str) -> None:
+    """按实验报告封面格式生成独立封面页。"""
+    grade = doc.add_table(rows=2, cols=3)
+    grade.style = "Table Grid"
+    grade.alignment = WD_TABLE_ALIGNMENT.RIGHT
+    grade.autofit = False
+    for ci, label in enumerate(("验收成绩", "报告成绩", "总评成绩")):
+        cell = grade.cell(0, ci)
+        cell.width = Inches(1.2)
+        grade.columns[ci].width = Inches(1.2)
+        p = cell.paragraphs[0]
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        run = p.add_run(label)
+        set_mixed_font(run, size=10.5, bold=True)
+    for ci in range(3):
+        grade.cell(1, ci).width = Inches(1.2)
+        grade.columns[ci].width = Inches(1.2)
+
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(18)
+    p.paragraph_format.space_after = Pt(2)
+    run = p.add_run(meta.get("学校/学院", "武汉大学计算机学院"))
+    set_mixed_font(run, size=26, bold=True)
+
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_after = Pt(6)
+    run = p.add_run(meta.get("报告类型", "本科生项目实践报告"))
+    set_mixed_font(run, size=26, bold=True)
+
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(18)
+    p.paragraph_format.space_after = Pt(6)
+    run = p.add_run(title)
+    set_mixed_font(run, size=22, bold=True, east_asia="微软雅黑")
+    run.font.color.rgb = NAVY
+
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_after = Pt(18)
+    run = p.add_run(subtitle)
+    set_mixed_font(run, size=13)
+    run.font.color.rgb = GRAY
+
+    fields = [
+        ("专 业 名 称", meta.get("专业名称", "计算机科学与技术")),
+        ("课 程 名 称", meta.get("课程名称", "软件工程（2026 秋季学期）")),
+        ("指 导 教 师", meta.get("指导教师", "__________")),
+        ("学 生 学 号", meta.get("学生学号", "2024302111388、2024302111394")),
+        ("学 生 姓 名", meta.get("学生姓名", "谷承泽、段景涵")),
+        ("项 目 版 本", meta.get("项目版本", "V1.0")),
+        ("项 目 仓 库", meta.get("项目仓库", "dispatch/（Git main）")),
+    ]
+    for label, value in fields:
+        p = doc.add_paragraph()
+        p.paragraph_format.left_indent = Inches(1.05)
+        p.paragraph_format.line_spacing = 1.35
+        p.paragraph_format.space_after = Pt(4)
+        run = p.add_run(f"{label}：{value}")
+        set_mixed_font(run, size=14.5)
+
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(26)
+    run = p.add_run(cn_month(meta.get("日期", "2026-12-29")))
+    set_mixed_font(run, size=18)
+
+    doc.add_page_break()
 
 
 def build() -> None:
     md = SRC.read_text(encoding="utf-8").splitlines()
     doc = Document()
     sec = doc.sections[0]
-    sec.top_margin = Inches(0.85)
-    sec.bottom_margin = Inches(0.8)
-    sec.left_margin = Inches(0.9)
-    sec.right_margin = Inches(0.9)
+    sec.page_width = Mm(210)
+    sec.page_height = Mm(297)
+    sec.top_margin = Inches(0.9)
+    sec.bottom_margin = Inches(0.9)
+    sec.left_margin = Inches(1.0)
+    sec.right_margin = Inches(1.0)
     style = doc.styles["Normal"]
     style.font.name = "宋体"
     style.font.size = Pt(10.5)
@@ -119,7 +236,8 @@ def build() -> None:
     style.paragraph_format.line_spacing = 1.25
     style.paragraph_format.space_after = Pt(4)
 
-    # 页眉/页脚
+    # 页眉/页脚：封面不显示页眉页脚，正文页码从 1 开始
+    sec.different_first_page_header_footer = True
     hp = sec.header.paragraphs[0]
     hp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     hr = hp.add_run("同城即时配送智能派单系统 · 项目实践报告 v1.0")
@@ -128,9 +246,22 @@ def build() -> None:
     fp = sec.footer.paragraphs[0]
     fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     add_page_number(fp)
+    pg_num_type = sec._sectPr.find(qn("w:pgNumType"))
+    if pg_num_type is None:
+        pg_num_type = OxmlElement("w:pgNumType")
+        sec._sectPr.append(pg_num_type)
+    pg_num_type.set(qn("w:start"), "0")
 
-    first_table_done = False
-    index = 0
+    meta = read_cover_meta(md)
+    title = next(line[2:].strip() for line in md if line.startswith("# "))
+    title = re.sub(r"\s*项目实践报告$", "", title)
+    subtitle = next(
+        line.strip()[2:-2]
+        for line in md
+        if line.strip().startswith("**") and line.strip().endswith("**")
+    )
+    add_cover(doc, meta, title, subtitle)
+    index = next(i for i, line in enumerate(md) if line.startswith("## "))
     while index < len(md):
         line = md[index].rstrip()
         if not line.strip():
@@ -161,9 +292,6 @@ def build() -> None:
                 block.append(md[index])
                 index += 1
             add_table(doc, parse_table(block))
-            if not first_table_done:
-                doc.add_page_break()
-                first_table_done = True
             continue
         if line.startswith("# "):
             p = doc.add_paragraph()
