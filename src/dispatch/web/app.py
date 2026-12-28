@@ -27,6 +27,7 @@ from dispatch.experiment.config import load_experiment_spec
 from dispatch.experiment.runner import ExperimentSpec, flatten_metrics
 from dispatch.simulation.engine import run_simulation
 from dispatch.simulation.scenario import OrderScenario, Scenario, generate_scenario
+from dispatch.web.batch import BatchExperimentManager
 from dispatch.web.business import ORDER_STATUSES, ROLES, SESSION_TTL, BusinessStore
 from dispatch.web.store import RunStore
 
@@ -97,6 +98,12 @@ class OrderDispatchRequest(BaseModel):
     order_ids: list[int] | None = None
 
 
+class BatchRequest(BaseModel):
+    strategies: list[str] | None = None
+    seeds: list[int] | None = None
+    epsilons: list[float] | None = None
+
+
 def _attachment(filename: str) -> dict[str, str]:
     return {"Content-Disposition": f'attachment; filename="{filename}"'}
 
@@ -109,6 +116,7 @@ def create_app(
     data_root = Path(data_dir or os.environ.get("DISPATCH_WEB_DATA_DIR") or _DEFAULT_DATA_DIR)
     store = RunStore(data_root / "runs.sqlite3")
     business = BusinessStore(data_root / "business.sqlite3")
+    batch = BatchExperimentManager(spec)
     business.ensure_admin(
         os.environ.get("DISPATCH_ADMIN_USERNAME", "admin"),
         os.environ.get("DISPATCH_ADMIN_PASSWORD", "admin123"),
@@ -117,6 +125,7 @@ def create_app(
     app.state.spec = spec
     app.state.store = store
     app.state.business = business
+    app.state.batch = batch
     network_size = spec.scenario.network_size
     max_node = network_size * network_size
     assets_dir = _STATIC.parent / "assets"
@@ -266,6 +275,64 @@ def create_app(
         return JSONResponse(
             content=explanation,
             headers=_attachment(f"{run_id}-order-{order_id}.json"),
+        )
+
+    @app.post("/api/batch/jobs")
+    def create_batch_job(body: BatchRequest) -> dict[str, object]:
+        try:
+            return batch.submit(body.strategies, body.seeds, body.epsilons)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @app.get("/api/batch/jobs")
+    def list_batch_jobs() -> list[dict[str, Any]]:
+        return batch.list_jobs()
+
+    @app.get("/api/batch/jobs/{job_id}")
+    def get_batch_job(job_id: str) -> dict[str, object]:
+        try:
+            return batch.get(job_id)
+        except KeyError as exc:
+            raise HTTPException(404, f"批量任务不存在: {job_id}") from exc
+
+    def _done_batch_job(job_id: str) -> dict[str, Any]:
+        try:
+            job = batch.get(job_id)
+        except KeyError as exc:
+            raise HTTPException(404, f"批量任务不存在: {job_id}") from exc
+        if job["status"] != "done":
+            raise HTTPException(409, f"批量任务尚未完成: {job['status']}")
+        return job
+
+    @app.get("/api/batch/jobs/{job_id}/export.json")
+    def export_batch_json(job_id: str) -> JSONResponse:
+        job = _done_batch_job(job_id)
+        return JSONResponse(content=job, headers=_attachment(f"{job_id}.json"))
+
+    @app.get("/api/batch/jobs/{job_id}/export.csv")
+    def export_batch_csv(job_id: str) -> Response:
+        job = _done_batch_job(job_id)
+        results = job.get("results") or {}
+        rows = results.get("summary_table", [])
+        buffer = io.StringIO()
+        writer = csv.writer(buffer)
+        writer.writerow(["epsilon", "strategy", "n", "metric", "mean", "ci95_half"])
+        for row in rows:
+            for metric, values in row.get("metrics", {}).items():
+                writer.writerow(
+                    [
+                        row.get("epsilon"),
+                        row.get("strategy"),
+                        row.get("n"),
+                        metric,
+                        values.get("mean"),
+                        values.get("ci95_half"),
+                    ]
+                )
+        return Response(
+            content="\ufeff" + buffer.getvalue(),
+            media_type="text/csv; charset=utf-8",
+            headers=_attachment(f"{job_id}-summary.csv"),
         )
 
     @app.post("/api/auth/login")

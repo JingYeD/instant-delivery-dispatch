@@ -4851,6 +4851,299 @@ var _plugin_vue_export_helper_default = (sfc, props) => {
 	for (const [key, val] of props) target[key] = val;
 	return target;
 };
+// src/components/BatchPanel.vue
+var _hoisted_1$3 = {
+	class: "panel",
+	id: "batchPanel"
+};
+var _hoisted_2$3 = { class: "section-head" };
+var _hoisted_3$2 = {
+	key: 0,
+	class: "badge"
+};
+var _hoisted_4$2 = {
+	key: 0,
+	class: "batch-error",
+	role: "alert"
+};
+var _hoisted_5$2 = { class: "batch-grid" };
+var _hoisted_6$2 = { class: "batch-strategies" };
+var _hoisted_7$2 = ["value"];
+var _hoisted_8$2 = { class: "field" };
+var _hoisted_9$2 = { class: "field" };
+var _hoisted_10$2 = { class: "batch-actions" };
+var _hoisted_11$2 = ["disabled"];
+var _hoisted_12$2 = {
+	key: 0,
+	class: "muted"
+};
+var _hoisted_13$2 = {
+	key: 0,
+	class: "muted"
+};
+var _hoisted_14$2 = { class: "batch-progress" };
+var _hoisted_15$2 = { class: "progress-label" };
+var _hoisted_16$2 = { class: "progress-track" };
+var _hoisted_17$2 = {
+	key: 0,
+	class: "last-run"
+};
+var _hoisted_18$2 = {
+	key: 1,
+	class: "batch-error"
+};
+var _hoisted_19$2 = {
+	key: 2,
+	class: "batch-actions"
+};
+var _hoisted_20$2 = ["href"];
+var _hoisted_21$2 = ["href"];
+var _hoisted_22$2 = {
+	key: 3,
+	class: "muted"
+};
+var _hoisted_23$2 = {
+	key: 1,
+	class: "batch-empty"
+};
+var _hoisted_24$2 = {
+	key: 1,
+	class: "batch-results"
+};
+var _hoisted_25$2 = { class: "batch-table-wrap" };
+var _hoisted_26$2 = { class: "batch-table" };
+var BatchPanel_default = /*#__PURE__*/ _plugin_vue_export_helper_default({
+	__name: "BatchPanel",
+	setup(__props) {
+		const config = /* @__PURE__ */ ref(null);
+		const availableStrategies = /* @__PURE__ */ ref([
+			"S0",
+			"S1",
+			"S2",
+			"S3"
+		]);
+		const selectedStrategies = /* @__PURE__ */ ref([
+			"S0",
+			"S1",
+			"S2",
+			"S3"
+		]);
+		const seedText = /* @__PURE__ */ ref("101, 102");
+		const epsText = /* @__PURE__ */ ref("0.1");
+		const job = /* @__PURE__ */ ref(null);
+		const busy = /* @__PURE__ */ ref(false);
+		const error = /* @__PURE__ */ ref("");
+		let pollTimer = null;
+		const STATUS_LABELS = {
+			queued: "排队中",
+			running: "运行中",
+			done: "完成",
+			failed: "失败"
+		};
+		const statusLabel = (s) => STATUS_LABELS[s] || s || "—";
+		const running = computed(() => ["queued", "running"].includes(job.value?.status));
+		const progressPct = computed(() => {
+			if (!job.value || !job.value.total) return 0;
+			return Math.min(100, Math.round(job.value.completed / job.value.total * 100));
+		});
+		const lastRunLine = computed(() => {
+			const r = job.value?.last_run;
+			if (!r) return "";
+			const m = r.metrics || {};
+			const k1 = m.K1_on_time_rate == null ? "—" : pct(m.K1_on_time_rate, 1);
+			const p95 = m.K2_p95_delivery_s == null ? "—" : Number(m.K2_p95_delivery_s).toFixed(1) + "s";
+			return `最近完成：${r.strategy} · 种子 ${r.seed} · ε ${r.epsilon} · K1 ${k1} · P95 ${p95}`;
+		});
+		const parsedSpecCount = computed(() => {
+			const seeds = seedText.value.split(/[\s,]+/).filter(Boolean);
+			const eps = epsText.value.split(/[\s,]+/).filter(Boolean);
+			return selectedStrategies.value.length * seeds.length * eps.length;
+		});
+		const pct = (v, d = 1) => v === null || v === void 0 ? "—" : (Number(v) * 100).toFixed(d) + "%";
+		function metricText(row, metric, percent = false) {
+			const m = row?.metrics?.[metric];
+			if (!m || m.mean === null || m.mean === void 0) return "—";
+			const mean = Number(m.mean);
+			const ci = m.ci95_half === null || m.ci95_half === void 0 ? null : Number(m.ci95_half);
+			if (percent) return `${(mean * 100).toFixed(2)}%${ci === null ? "" : ` ± ${(ci * 100).toFixed(2)}pp`}`;
+			return `${mean.toFixed(1)}${ci === null ? "" : ` ± ${ci.toFixed(1)}`}`;
+		}
+		async function request(path, options = {}) {
+			const response = await fetch(path, options);
+			const data = await response.json().catch(() => ({}));
+			if (!response.ok) throw new Error(data.detail || "HTTP " + response.status);
+			return data;
+		}
+		function stopPoll() {
+			if (pollTimer) {
+				clearTimeout(pollTimer);
+				pollTimer = null;
+			}
+		}
+		function schedulePoll(jobId) {
+			stopPoll();
+			pollTimer = setTimeout(async () => {
+				try {
+					const data = await request(`/api/batch/jobs/${jobId}`);
+					job.value = data;
+					if (["queued", "running"].includes(data.status)) schedulePoll(jobId);
+				} catch (e) {
+					error.value = e.message;
+				}
+			}, 800);
+		}
+		function parseSeeds() {
+			const values = seedText.value.split(/[\s,]+/).filter(Boolean).map(Number);
+			if (!values.length || values.some((v) => !Number.isInteger(v))) throw new Error("种子必须是非空整数列表");
+			return values;
+		}
+		function parseEpsilons() {
+			const values = epsText.value.split(/[\s,]+/).filter(Boolean).map(Number);
+			if (!values.length || values.some((v) => !Number.isFinite(v) || v < 0)) throw new Error("ε 必须是非空、非负数值列表");
+			return values;
+		}
+		async function start() {
+			error.value = "";
+			stopPoll();
+			try {
+				if (!selectedStrategies.value.length) throw new Error("至少选择一个策略");
+				const strategies = [...selectedStrategies.value];
+				const seeds = parseSeeds();
+				const epsilons = parseEpsilons();
+				busy.value = true;
+				const data = await request("/api/batch/jobs", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						strategies,
+						seeds,
+						epsilons
+					})
+				});
+				job.value = data;
+				if (["queued", "running"].includes(data.status)) schedulePoll(data.job_id);
+			} catch (e) {
+				error.value = e.message;
+			} finally {
+				busy.value = false;
+			}
+		}
+		async function resumeLatest() {
+			try {
+				const jobs = await request("/api/batch/jobs");
+				if (!Array.isArray(jobs) || !jobs.length) return;
+				const latest = await request(`/api/batch/jobs/${jobs[0].job_id}`);
+				job.value = latest;
+				if (latest.spec) {
+					selectedStrategies.value = latest.spec.strategies.filter((s) => availableStrategies.value.includes(s));
+					seedText.value = latest.spec.seeds.join(", ");
+					epsText.value = latest.spec.epsilons.join(", ");
+				}
+				if (["queued", "running"].includes(latest.status)) schedulePoll(latest.job_id);
+			} catch {}
+		}
+		onMounted(async () => {
+			try {
+				const cfg = await request("/api/config");
+				config.value = cfg;
+				if (Array.isArray(cfg.strategies) && cfg.strategies.length) {
+					availableStrategies.value = cfg.strategies;
+					selectedStrategies.value = [...cfg.strategies];
+				}
+				if (Array.isArray(cfg.seeds) && cfg.seeds.length) seedText.value = cfg.seeds.join(", ");
+				if (Array.isArray(cfg.epsilons) && cfg.epsilons.length) epsText.value = cfg.epsilons.join(", ");
+			} catch (e) {
+				error.value = "读取当前配置失败：" + e.message;
+			}
+			await resumeLatest();
+		});
+		onBeforeUnmount(stopPoll);
+		return (_ctx, _cache) => {
+			return openBlock(), createElementBlock("section", _hoisted_1$3, [
+				createBaseVNode("div", _hoisted_2$3, [_cache[3] || (_cache[3] = createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum teal" }, "7"), createTextVNode("批量实验：多种子 / ε 扫描")], -1)), config.value ? (openBlock(), createElementBlock("span", _hoisted_3$2, "当前配置：" + toDisplayString(config.value.name) + " · " + toDisplayString(config.value.scenario.network_size) + "×" + toDisplayString(config.value.scenario.network_size) + " 路网", 1)) : createCommentVNode("", true)]),
+				_cache[10] || (_cache[10] = createBaseVNode("p", { class: "lead" }, "后台线程按 seed → ε → 策略批量运行；页面自动轮询进度。任务只保存在当前服务进程内，重启服务后丢失；大规模长任务仍可用命令行归档。", -1)),
+				error.value ? (openBlock(), createElementBlock("div", _hoisted_4$2, toDisplayString(error.value), 1)) : createCommentVNode("", true),
+				createBaseVNode("div", _hoisted_5$2, [createBaseVNode("form", {
+					class: "batch-form",
+					onSubmit: withModifiers(start, ["prevent"])
+				}, [
+					_cache[6] || (_cache[6] = createBaseVNode("h3", null, "运行参数", -1)),
+					createBaseVNode("div", _hoisted_6$2, [(openBlock(true), createElementBlock(Fragment, null, renderList(availableStrategies.value, (s) => {
+						return openBlock(), createElementBlock("label", {
+							key: s,
+							class: "check"
+						}, [withDirectives(createBaseVNode("input", {
+							"onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => selectedStrategies.value = $event),
+							type: "checkbox",
+							value: s
+						}, null, 8, _hoisted_7$2), [[vModelCheckbox, selectedStrategies.value]]), createTextVNode(" " + toDisplayString(s), 1)]);
+					}), 128))]),
+					createBaseVNode("label", _hoisted_8$2, [_cache[4] || (_cache[4] = createTextVNode("种子（逗号/空格分隔）", -1)), withDirectives(createBaseVNode("input", {
+						"onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => seedText.value = $event),
+						placeholder: "101, 102"
+					}, null, 512), [[
+						vModelText,
+						seedText.value,
+						void 0,
+						{ trim: true }
+					]])]),
+					createBaseVNode("label", _hoisted_9$2, [_cache[5] || (_cache[5] = createTextVNode("ε（逗号/空格分隔）", -1)), withDirectives(createBaseVNode("input", {
+						"onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => epsText.value = $event),
+						placeholder: "0.1, 0.2"
+					}, null, 512), [[
+						vModelText,
+						epsText.value,
+						void 0,
+						{ trim: true }
+					]])]),
+					createBaseVNode("div", _hoisted_10$2, [createBaseVNode("button", {
+						class: "btn-primary",
+						type: "submit",
+						disabled: busy.value || running.value
+					}, "开始批量实验", 8, _hoisted_11$2), job.value ? (openBlock(), createElementBlock("span", _hoisted_12$2, "任务 " + toDisplayString(job.value.job_id), 1)) : createCommentVNode("", true)]),
+					config.value ? (openBlock(), createElementBlock("p", _hoisted_13$2, "默认提交量：" + toDisplayString(parsedSpecCount.value) + " 次（" + toDisplayString(selectedStrategies.value.length) + " 策略 × 种子 × ε）；上限 " + toDisplayString(job.value?.max_runs || 200) + " 次。", 1)) : createCommentVNode("", true)
+				], 32), createBaseVNode("div", _hoisted_14$2, [_cache[7] || (_cache[7] = createBaseVNode("h3", null, "运行进度", -1)), job.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+					createBaseVNode("div", _hoisted_15$2, [createBaseVNode("b", null, toDisplayString(statusLabel(job.value.status)), 1), createBaseVNode("span", null, toDisplayString(job.value.completed) + " / " + toDisplayString(job.value.total), 1)]),
+					createBaseVNode("div", _hoisted_16$2, [createBaseVNode("div", {
+						class: "progress-fill",
+						style: normalizeStyle({ width: progressPct.value + "%" })
+					}, null, 4)]),
+					lastRunLine.value ? (openBlock(), createElementBlock("div", _hoisted_17$2, toDisplayString(lastRunLine.value), 1)) : createCommentVNode("", true),
+					job.value.error ? (openBlock(), createElementBlock("div", _hoisted_18$2, toDisplayString(job.value.error), 1)) : createCommentVNode("", true),
+					job.value.status === "done" ? (openBlock(), createElementBlock("div", _hoisted_19$2, [createBaseVNode("a", {
+						class: "btn-small",
+						href: `/api/batch/jobs/${job.value.job_id}/export.json`,
+						download: ""
+					}, "下载完整 JSON", 8, _hoisted_20$2), createBaseVNode("a", {
+						class: "btn-small",
+						href: `/api/batch/jobs/${job.value.job_id}/export.csv`,
+						download: ""
+					}, "下载汇总 CSV", 8, _hoisted_21$2)])) : createCommentVNode("", true),
+					job.value.status === "done" && job.value.results ? (openBlock(), createElementBlock("p", _hoisted_22$2, " 总耗时约 " + toDisplayString(Number(job.value.results.total_wall_time_s || 0).toFixed(1)) + " 秒；当前为 " + toDisplayString(job.value.spec.strategies.join("/")) + "，seeds " + toDisplayString(job.value.spec.seeds.join(", ")) + "，ε " + toDisplayString(job.value.spec.epsilons.join(", ")) + "。 ", 1)) : createCommentVNode("", true)
+				], 64)) : (openBlock(), createElementBlock("div", _hoisted_23$2, "提交后这里显示进度；完成后在下方显示汇总表。"))])]),
+				job.value && job.value.status === "done" && job.value.results ? (openBlock(), createElementBlock("div", _hoisted_24$2, [_cache[9] || (_cache[9] = createBaseVNode("h3", null, "结果汇总（均值 ± 95% CI）", -1)), createBaseVNode("div", _hoisted_25$2, [createBaseVNode("table", _hoisted_26$2, [_cache[8] || (_cache[8] = createBaseVNode("thead", null, [createBaseVNode("tr", null, [
+					createBaseVNode("th", null, "ε"),
+					createBaseVNode("th", null, "策略"),
+					createBaseVNode("th", null, "n"),
+					createBaseVNode("th", null, "K1 准时率"),
+					createBaseVNode("th", null, "P95 送达(s)"),
+					createBaseVNode("th", null, "K3 等餐(s)"),
+					createBaseVNode("th", null, "K4 空驶率")
+				])], -1)), createBaseVNode("tbody", null, [(openBlock(true), createElementBlock(Fragment, null, renderList(job.value.results.summary_table, (row) => {
+					return openBlock(), createElementBlock("tr", { key: `${row.epsilon}|${row.strategy}` }, [
+						createBaseVNode("td", null, toDisplayString(row.epsilon), 1),
+						createBaseVNode("td", null, toDisplayString(row.strategy), 1),
+						createBaseVNode("td", null, toDisplayString(row.n), 1),
+						createBaseVNode("td", null, toDisplayString(metricText(row, "K1_on_time_rate", true)), 1),
+						createBaseVNode("td", null, toDisplayString(metricText(row, "K2_p95_delivery_s")), 1),
+						createBaseVNode("td", null, toDisplayString(metricText(row, "K3_mean_positive_wait_s")), 1),
+						createBaseVNode("td", null, toDisplayString(metricText(row, "K4_empty_mileage_rate", true)), 1)
+					]);
+				}), 128))])])])])) : createCommentVNode("", true)
+			]);
+		};
+	}
+}, [["__scopeId", "data-v-67d4ea2c"]]);
 // src/components/BusinessAdmin.vue
 var _hoisted_1$2 = {
 	class: "panel",
@@ -13593,6 +13886,7 @@ createApp({
 					}, null, 10, _hoisted_47)
 				]),
 				createVNode(BusinessAdmin_default, { onRunCreated: onAdminRunCreated }),
+				createVNode(BatchPanel_default),
 				_cache[28] || (_cache[28] = createBaseVNode("div", { class: "foot" }, "同城即时配送智能派单系统 · 可交互 MVP · 运行历史保存在本机 SQLite（results/web_state），重启仍在", -1))
 			])], 64);
 		};

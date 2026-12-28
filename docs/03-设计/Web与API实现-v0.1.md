@@ -1,6 +1,6 @@
 # Web 与 API 实现 v0.3（MVP 交互 + 业务扩展）
 
-更新：2026-12-28（用户管理 / 订单 CRUD / 真实地图扩展）。对应代码：`src/dispatch/web/app.py`、`src/dispatch/web/store.py`、`src/dispatch/web/business.py`、`frontend/`（Vue 3 + Vite + Leaflet）、`src/dispatch/web/static/`（构建产物）、`src/dispatch/simulation/replay.py`。
+更新：2026-12-28（用户管理 / 订单 CRUD / 真实地图 / Web 批量实验扩展）。对应代码：`src/dispatch/web/app.py`、`src/dispatch/web/store.py`、`src/dispatch/web/business.py`、`src/dispatch/web/batch.py`、`frontend/`（Vue 3 + Vite + Leaflet）、`src/dispatch/web/static/`（构建产物）、`src/dispatch/simulation/replay.py`。
 
 ## 已实现接口
 
@@ -36,6 +36,11 @@
 | PATCH | `/api/orders/{id}` | admin/dispatcher 修改订单；校验 customer 角色、节点范围、承诺时间不早于下单时间 |
 | DELETE | `/api/orders/{id}` | admin/dispatcher 删除订单 |
 | POST | `/api/orders/dispatch` | admin/dispatcher 用 pending 订单替换本次仿真订单流并运行（strategy/seed/epsilon/order_ids 可选；回填订单终态并返回 run 摘要） |
+| POST | `/api/batch/jobs` | 创建批量实验后台任务；body `{strategies, seeds, epsilons}` 可选，默认取当前 Web 配置；最多 200 次运行 |
+| GET | `/api/batch/jobs` | 列出批量任务（不含结果，最新在前） |
+| GET | `/api/batch/jobs/{id}` | 查询进度；完成时返回 summaries/aggregate/effects/summary_table |
+| GET | `/api/batch/jobs/{id}/export.json` | 已完成任务的完整 JSON 下载 |
+| GET | `/api/batch/jobs/{id}/export.csv` | 已完成任务的汇总 CSV 下载（长表：epsilon,strategy,n,metric,mean,ci95_half） |
 
 ## 新版前端（2026-12-28 重做）
 
@@ -49,6 +54,7 @@
 8. **历史运行记录**：每次运行（含自动对比产生的 4 条）写入本机 SQLite；刷新页面/重启服务后记录仍在，可点“打开结果”恢复指标、回放和理由。默认数据库 `results/web_state/runs.sqlite3`（gitignore），可用 `DISPATCH_WEB_DATA_DIR` 或 `create_app(data_dir=...)` 改位置。
 9. **真实地图**（2026-12-28 扩展）：回放区提供 `Canvas 俯视图 / 真实地图（OpenStreetMap）` 切换；Leaflet 以 OSM 为底图，按当前帧绘制骑手/取送点/在途线和选中订单轨迹。合成路网投影到固定演示锚点（上海）；地理坐标只用于可视化，不改变仿真距离/指标。
 10. **业务后台**（2026-12-28 扩展）：`BusinessAdmin` 组件提供登录、用户管理（admin/dispatcher/customer）、订单 CRUD；admin 可管理用户，admin/dispatcher 可管理订单；customer 仅作为订单客户。订单管理页提供 **“派单（N 张 pending）”**：调用 `POST /api/orders/dispatch`，用台账 pending 订单替换自动生成的订单流运行 S0–S3，运行后自动打开结果并把订单状态回填为仿真终态。默认管理员 `admin / admin123`（`DISPATCH_ADMIN_USERNAME`/`DISPATCH_ADMIN_PASSWORD` 可覆盖）。
+11. **批量实验面板**（2026-12-28 补齐）：`BatchPanel` 组件显示当前配置的策略/种子/ε 默认值，允许勾选策略、输入多个 seeds 与 ε；提交后后台线程运行，页面每 0.8s 轮询 `completed/total`，完成后展示 K1/K2/K3/K4 均值±95%CI，支持完整 JSON 与汇总 CSV 下载。任务保存在当前服务进程内存，重开页面会恢复最近任务；服务重启后任务丢失；单任务上限 200 次运行。
 
 ## 功能边界
 
@@ -59,7 +65,7 @@
 - 真实地图依赖浏览器访问 OpenStreetMap 瓦片；合成路网是演示地理锚点投影，非真实城市路网。
 - 前端已迁移 **Vue 3 + Vite**（`frontend/`，另加 Leaflet 1.9.4），构建到 `src/dispatch/web/static/`；旧原生页面保留在 `/legacy`；基础页与扩展功能均已用本机 Edge 无头 Playwright 复测。
 - 默认只加载小规模 smoke 配置以保证交互响应 <1s；可通过 `DISPATCH_WEB_CONFIG` 或 `--config` 指向 `experiment-main.yaml`（注意单次交互运行约 10–30 秒，历史帧体积也会变大）。
-- 页面导出的是**单次运行**数据；全套 5 种子实验/ε 扫描仍用命令行 `python -m dispatch experiment`。
+- 批量实验：`POST /api/batch/jobs` 与单次 `/api/runs` 一样不做登录鉴权（本地单用户 MVP）；后台任务无持久化队列、无取消按钮，结果只保存在进程内存；所用场景是 Web 启动时的 `DISPATCH_WEB_CONFIG`（要跑 main/1000 单配置需切换启动配置，任务耗时也会显著增加）；正式归档/长任务仍建议命令行 `python -m dispatch experiment`。页面单次运行/对比导出接口仍只导当前单次运行。
 - 启动：`python -m dispatch web --port 8000`，或双击仓库根 `start-mvp.cmd`。
 
 ## 自动化验证
@@ -67,7 +73,9 @@
 - `tests/unit/test_web_api.py`：Vue 入口与 `/assets`、`/legacy`、health/config、未知策略/非法 ε、单次运行、回放（完整/仅决策/截断）、解释、所有导出接口、**关闭并重开 app 后 SQLite 历史仍在且 run 编号继续递增**、404。
 - `tests/unit/test_auth_users_orders.py`：密码哈希、登录/me/登出、admin 用户 CRUD、角色与最后一个管理员保护、订单 CRUD 与节点/时间/客户校验、订单关联用户删除保护、dispatcher 权限与改密、待派订单派单/状态回填/默认选单与 horizon 校验。
 - `frontend/tests/App.spec.js`（Vitest + jsdom）：自动四策略对比、指标/对比/回放/解释/历史渲染、启用改派开关。
-- `frontend/tests/BusinessAdmin.spec.js`（Vitest + jsdom）：登录、创建用户、切换订单页、创建订单。
+- `frontend/tests/BusinessAdmin.spec.js`（Vitest + jsdom）：登录、创建用户、切换订单页、创建订单、台账派单。
+- `frontend/tests/BatchPanel.spec.js`（Vitest + jsdom）：配置默认值、提交批量任务、轮询完成、渲染汇总表。
+- `tests/unit/test_batch_jobs.py`：批量任务后台执行、进度/结果、JSON/CSV 导出、未知策略/空 seeds/超上限校验。
 - `tests/unit/test_pause_replay.py`：暂停/继续与连续运行等价、回放最终状态一致。
 - `scripts/smoke_web_playwright.py`：基础 Vue 页 Edge headless 冒烟；`results/screenshots/mvp_browser_smoke.json` 与 `mvp_browser_smoke_vue.json`（`passed=true`，JS 错误 0）。
-- `scripts/smoke_features_playwright.py`：扩展功能 Edge headless 冒烟（真实地图瓦片、登录、建用户、建订单、台账派单打开结果、退出）；`results/screenshots/mvp_features_smoke.json`（`passed=true`，JS 错误 0）。
+- `scripts/smoke_features_playwright.py`：扩展功能 Edge headless 冒烟（真实地图瓦片、登录、建用户、建订单、台账派单打开结果、5 种子/2 ε 批量实验、退出）；`results/screenshots/mvp_features_smoke.json`（`passed=true`，JS 错误 0）。

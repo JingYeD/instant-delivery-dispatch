@@ -24,6 +24,7 @@ def main() -> None:
     ap.add_argument("--password", default="admin123")
     ap.add_argument("--screenshot", default=str(ROOT / "results" / "screenshots" / "mvp_admin_panel.png"))
     ap.add_argument("--map-screenshot", default=str(ROOT / "results" / "screenshots" / "mvp_real_map.png"))
+    ap.add_argument("--batch-screenshot", default=str(ROOT / "results" / "screenshots" / "mvp_batch_panel.png"))
     ap.add_argument("--json-out", default=str(ROOT / "results" / "screenshots" / "mvp_features_smoke.json"))
     args = ap.parse_args()
 
@@ -102,6 +103,29 @@ def main() -> None:
         page.get_by_role("button", name="退出登录", exact=True).click()
         page.wait_for_selector('#adminPanel input[autocomplete="username"]', timeout=10000)
         logged_out = page.locator('#adminPanel input[autocomplete="username"]').count() == 1
+
+        page.locator("#batchPanel").scroll_into_view_if_needed()
+        old_job = ""
+        job_span = page.locator("#batchPanel .batch-form .batch-actions .muted")
+        if job_span.count():
+            old_job = job_span.inner_text()
+        page.locator('#batchPanel input[placeholder="101, 102"]').fill("101, 102, 103, 104, 105")
+        page.locator('#batchPanel input[placeholder="0.1, 0.2"]').fill("0.1, 0.2")
+        page.locator("#batchPanel form.batch-form button[type=submit]").click()
+        page.wait_for_function(
+            "(old) => { const el = document.querySelector('#batchPanel .batch-form .batch-actions .muted'); return el && el.textContent.trim() !== old; }",
+            arg=old_job,
+            timeout=15000,
+        )
+        page.wait_for_function(
+            "document.querySelector('#batchPanel .progress-label b')?.textContent === '完成'",
+            timeout=60000,
+        )
+        page.wait_for_selector("#batchPanel .batch-table tbody tr", timeout=10000)
+        page.wait_for_timeout(400)
+        batch_rows = page.locator("#batchPanel .batch-table tbody tr").count()
+        page.locator("#batchPanel").screenshot(path=args.batch_screenshot)
+
         browser.close()
 
     report = {
@@ -111,10 +135,18 @@ def main() -> None:
         "tile_count": tile_count,
         "dispatch_run_tag": dispatch_run_tag,
         "logged_out": logged_out,
+        "batch_table_rows": batch_rows,
         "screenshot": args.screenshot,
         "map_screenshot": args.map_screenshot,
+        "batch_screenshot": args.batch_screenshot,
         "js_errors": errors,
-        "passed": tile_count > 0 and bool(dispatch_run_tag) and logged_out and not errors,
+        "passed": (
+            tile_count > 0
+            and bool(dispatch_run_tag)
+            and logged_out
+            and batch_rows > 0
+            and not errors
+        ),
     }
     Path(args.json_out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.json_out).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -10,6 +10,8 @@
 
 ![业务后台：用户管理 / 订单 CRUD](results/screenshots/mvp_admin_panel.png)
 
+![批量实验：5 种子 × 2 ε × S0–S3](results/screenshots/mvp_batch_panel.png)
+
 ## 怎么用（本机已装依赖时）
 
 1. 双击 `start-mvp.cmd`，或在本目录 PowerShell 运行：
@@ -32,7 +34,8 @@
    - **历史运行记录**：每次运行自动存入本机 SQLite（`results/web_state/runs.sqlite3`，gitignore）；刷新页面或重启服务后仍在，点“打开结果”可恢复指标、回放和理由；
    - **⑤ 业务后台**：默认管理员 `admin / admin123` 登录后进入“用户管理 / 订单 CRUD”。admin 可管理用户（admin/dispatcher/customer）与订单，dispatcher 可管理订单；customer 账号作为订单客户。用户、会话、订单写入 `results/web_state/business.sqlite3`（gitignore）；**
    - **台账派单**：订单管理页的“派单（N 张 pending）”用当前 pending 订单替换本次仿真订单流，选择 S0–S3 后运行；完成后自动打开结果，并把订单状态回填为仿真终态。**
-   - **默认管理员**：首次启动自动创建；可用 `DISPATCH_ADMIN_USERNAME`、`DISPATCH_ADMIN_PASSWORD` 覆盖。订单 CRUD 的最小取/送节点范围是当前 Web 配置路网（默认 smoke 的 12×12 路网，合法节点 0–143）。
+   - **默认管理员**：首次启动自动创建；可用 `DISPATCH_ADMIN_USERNAME`、`DISPATCH_ADMIN_PASSWORD` 覆盖。订单 CRUD 的最小取/送节点范围是当前 Web 配置路网（默认 smoke 的 12×12 路网，合法节点 0–143）；
+   - **⑦ 批量实验**：页面底部可选策略、填写多个种子与 ε（默认取当前 Web 配置），提交后后台线程运行并轮询进度；完成后显示均值±95%CI 与 JSON/汇总 CSV 下载。任务只保存在当前服务进程内。
 5. 停止服务：回到启动终端按 `Ctrl+C`。
 
 首次干净环境安装依赖（任选其一）：
@@ -54,6 +57,7 @@ python -m pip install --target .pydeps -r requirements.txt  # 或本机使用的
 - **用户管理**：本地登录（PBKDF2 密码哈希、HttpOnly 会话 Cookie）、admin/dispatcher/customer 角色、用户增删改查、停用/改密；
 - **订单 CRUD**：新增/查看/修改/删除业务订单，关联 customer 用户，取/送节点、时间窗、状态、备注；订单持久化到 SQLite；
 - **台账派单**：把 pending 订单作为仿真订单流运行（S0–S3），回填订单状态，并自动打开调度台结果/回放；
+- **Web 批量实验**：多种子 × 多 ε × 多策略后台运行、进度轮询、均值±95%CI、JSON/汇总 CSV 下载（内存态任务，重启丢失；上限 200 次）；
 - 命令行也可跑：见根 `README.md` 的 `experiment / repro / benchmark / web`。
 
 默认页面加载 `configs/experiment-smoke.yaml`（12×12 路网、4 骑手、600 秒、2 个种子）是为了 **点击后亚秒级返回**，不是主实验的 1000 单/日场景；主实验配置在 `configs/experiment-main.yaml`。
@@ -66,10 +70,10 @@ python -m pip install --target .pydeps -r requirements.txt  # 或本机使用的
 - **业务后台认证是本地 MVP 级别**：PBKDF2-SHA256 + HttpOnly 会话 Cookie，但没有找回密码/验证码/登录限流/CSRF 专用令牌/细粒度审计；默认管理员密码仅用于本地演示，生产使用前必须覆盖；
 - **台账派单的边界**：只有本次选中的 pending 订单会进入仿真；系统用台账订单替换自动生成的订单流，不会把两批订单混合；订单出餐时长按配置 `meal_prep_mean_s` 固定估算，未使用随机出餐真值/取消流；真实地图显示的是当前仿真帧，不会额外叠加未派单的台账订单；
 - **真实地图依赖外网**：底图瓦片来自 OpenStreetMap；合成路网按固定演示锚点（上海）投影，不是真实城市路网；断网时地图底图为空但页面仍可用；
-- 页面导出的是当前小场景单次运行/当前对比表；大规模 5 种子实验与 ε 扫描仍需命令行 `python -m dispatch experiment`（旧 seeds 的 ε 扫描已按 D-010 重跑）；
+- Web 批量实验已支持多种子/多 ε/多策略，但任务只在当前服务进程内存、无持久化队列/取消按钮，结果在服务重启后丢失；当前 Web 启动配置决定场景（默认 smoke；大规模 main 配置需切换 `DISPATCH_WEB_CONFIG`，耗时显著增加）；正式归档/长任务仍建议命令行 `python -m dispatch experiment`（旧 seeds 的 ε 扫描已按 D-010 重跑）；
 - Docker 镜像已由 GitHub Actions 实际构建并通过容器冒烟（本机无 Docker）；视频、正式评审、用户手册等结项材料后置。
 
 ## 运行验证（本机真实浏览器）
 
 `scripts/smoke_web_playwright.py` 用本机 Edge 无头模式实际打开页面验证基础回放链路（自动四策略对比 → 指标/对比 → 回放/理由 → 导出 → 刷新后历史仍在 → 打开历史结果 → 切换 S1）。当前 Vue 版记录在 `results/screenshots/mvp_browser_smoke_vue.json`。
-`scripts/smoke_features_playwright.py` 验证扩展功能：真实地图 OSM 瓦片实际加载、管理员登录、创建 customer、创建订单、台账派单并打开结果、退出登录，全程 JS 错误 0；记录在 `results/screenshots/mvp_features_smoke.json`。本环境两次冒烟均 `passed=true`。
+`scripts/smoke_features_playwright.py` 验证扩展功能：真实地图 OSM 瓦片实际加载、管理员登录、创建 customer、创建订单、台账派单并打开结果、5 种子/2 ε/4 策略批量实验（40 次运行）完成、退出登录，全程 JS 错误 0；记录在 `results/screenshots/mvp_features_smoke.json`。本环境两次冒烟均 `passed=true`。

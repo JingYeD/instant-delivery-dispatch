@@ -99,11 +99,12 @@ python -m dispatch web --port 8000
 - **真实地图回放（2026-12-28 扩展）**：回放区切换 Leaflet + OpenStreetMap，显示当前帧骑手/订单与合成路网演示边界；需要浏览器访问 OSM 瓦片
 - **业务后台（2026-12-28 扩展）**：本地登录（PBKDF2 + HttpOnly 会话 Cookie）、admin/dispatcher/customer 用户 CRUD、订单 CRUD；用户/会话/订单在 `results/web_state/business.sqlite3`；默认管理员 `admin / admin123`（环境变量可覆盖）
 - **台账派单（2026-12-28 扩展）**：业务后台把 pending 订单替换为本次仿真订单流（S0–S3），运行后写回订单终态并打开结果；出餐时长按 `meal_prep_mean_s` 固定估算，不混合自动生成订单
+- **Web 批量实验（2026-12-28 补齐）**：`BatchPanel` 可提交策略×seeds×ε 后台任务，轮询进度、展示均值±95%CI、下载 JSON/汇总 CSV；任务在内存、重启丢失、上限 200 次；当前场景取 Web 启动配置
 - 自动浏览器验证记录：`results/screenshots/mvp_browser_smoke.json`（基础链路，JS 错误 0）；扩展功能 `mvp_features_smoke.json`（地图瓦片加载、登录、建用户、建订单、退出均通过）
 
 ### 2.6 质量与文档
 
-- **85 Python tests passed + 2 Vue/Vitest 组件测试；覆盖率 87.63%；ruff / mypy --strict 通过**
+- **86 Python tests passed + 3 Vue/Vitest 组件测试；覆盖率 87.67%；ruff / mypy --strict 通过**
 - 已有文档：SRS/信息结构表/指标字典/用例模型、架构/接口契约/算法设计/仿真设计/Web API、测试报告、性能基线、实验分析、部署手册、结项报告/PPT（2026-12-28 已同步候选稿，见 `docs/`、`submission/`）
 - 运行说明与截图：`MVP使用说明.md`、`results/screenshots/mvp_dashboard.png`
 
@@ -122,7 +123,7 @@ python -m dispatch web --port 8000
 ### 3.2 Web / 工程
 
 - 前端已迁移 **Vue 3 + Vite**；旧原生页面保留 `/legacy`。新版 Vue 页面已通过 Vite build、Vitest/jsdom、FastAPI 静态资源测试，并完成真实 Edge 无头 Playwright 端到端冒烟（`results/screenshots/mvp_browser_smoke_vue.json`，passed=true，JS 错误 0）
-- 页面只做单次小场景运行/对比与历史查看；多 seed 5 次批量实验、ε 扫描仍靠命令行，页面没有任务队列/进度条
+- 页面已有批量实验面板（多种子/多 ε/多策略、进度条、汇总与 CSV/JSON 下载），但任务只在进程内存、服务重启后丢失、无取消按钮；正式归档/长时间批量仍用命令行。单次运行/对比导出仍只覆盖当前单次 run
 - 本地 SQLite 已拆分 `runs.sqlite3`（仿真历史）与 `business.sqlite3`（用户/会话/订单）；**PostgreSQL 未接**；登录、用户管理、订单 CRUD 已实现，但认证是 MVP 级别（无找回密码/验证码/限流/CSRF 专用令牌），仍是本地单进程，无并发/高可用保证
 - Dockerfile / docker-compose / CI workflow 已有；GitHub Actions `ci` 已实际执行并通过（run 52291346299），含前端构建/测试、Python 检查、Docker build 与容器 `/api/health` + Vue 页面/JS 资源冒烟；本地无 Docker，因此未做本地镜像构建
 - 没有正式火焰图 / 深度性能剖析
@@ -132,16 +133,16 @@ python -m dispatch web --port 8000
 - 需求/设计还是 v0.1 草案，Q-001～Q-010 未确认，未双方评审签字冻结
 - 4 次迭代纪要、评审记录、变更/风险/缺陷台账未正式补齐；测试计划/用例文档、正式用户手册未做；用户试用未做
 - 两段视频（成果 3–5min、开发过程 5–8min）**未录制**
-- **`submission/` 里的项目实践报告 docx/PDF、答辩 PPT 已于 2026-12-28 按 D-010 校准验证、S0n、校准 ε 扫描、200×200 矩阵、Vue、Docker/CI 重建；旧 v0.1 负结果作为过程证据保留；仍需最终审阅。**
+- **`submission/` 里的项目实践报告 docx/PDF、答辩 PPT 已于 2026-12-28 按 D-010 校准验证、S0n、校准 ε 扫描、200×200 矩阵、Vue、Docker/CI 及业务后台/台账派单/真实地图/批量实验重建；旧 v0.1 负结果作为过程证据保留；仍需最终审阅。**
 - 最终按“学号-姓名”命名与提交包核对未做
 
 ---
 
 ## 4. 你接手后建议优先
 
-1. 先按第 1 节跑起来，确认你能复现 `85 passed` 和浏览器页面（若有旧页面按 `Ctrl+F5`）
+1. 先按第 1 节跑起来，确认你能复现 `86 passed` 和浏览器页面（若有旧页面按 `Ctrl+F5`）
 2. 若近期要面对老师：审阅已更新的结项报告/PPT，检查图表与讲稿一致（旧负结果作为校准过程保留）
-3. 若要继续加功能，优先级建议：**用户试用/视频/会签材料** → 体验/流程完善（批量实验页面、报告同步）
+3. 若要继续加功能，优先级建议：**用户试用/视频/会签材料** → 体验/流程完善（批量任务持久化/取消、报告同步）
 4. 任何改动请开分支、跑 `pytest`、ruff/mypy；新增实验固定 seed，记录原始输出
 
 ---
@@ -149,7 +150,7 @@ python -m dispatch web --port 8000
 ## 5. 关键目录
 
 - `src/dispatch/`：核心代码（domain/dispatch/simulation/experiment/web）
-- `tests/unit/`：85 个测试
+- `tests/unit/`：86 个测试
 - `configs/`：实验场景 YAML（smoke/main/epsilon/reassignment/stress-200 系列）
 - `scripts/`：校准验证、最近骑手基线验证、校准 ε 扫描、200×200 矩阵、图表/报告生成、Edge 浏览器冒烟（基础链路 + 扩展功能）
 - `results/experiments/calibrated-validation-5seed/`：D-010 校准验证原始结果

@@ -146,12 +146,15 @@
 
     <BusinessAdmin @run-created="onAdminRunCreated" />
 
+    <BatchPanel />
+
     <div class="foot">同城即时配送智能派单系统 · 可交互 MVP · 运行历史保存在本机 SQLite（results/web_state），重启仍在</div>
   </main>
 </template>
 
 <script setup>
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import BatchPanel from './components/BatchPanel.vue'
 import BusinessAdmin from './components/BusinessAdmin.vue'
 import MapView from './components/MapView.vue'
 
