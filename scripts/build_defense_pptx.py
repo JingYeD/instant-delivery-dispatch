@@ -187,7 +187,7 @@ def build() -> None:
         add_text(slide, x + 0.18, 2.6, 2.5, 2.3, body, 16.5, NAVY)
         add_text(slide, x + 0.18, 4.85, 2.5, 0.3, f"0{i+1}", 26, color, True, PP_ALIGN.RIGHT)
     add_box(slide, 0.65, 5.7, 12.0, 0.8, NAVY)
-    add_text(slide, 0.9, 5.86, 11.5, 0.5, "目标：准时率最大 · 送达时长长尾最短 · 区域履约不失衡　　|　　原 MVP 不做：元启发式 / 业务 CRUD / 内生拥堵（业务后台已作扩展追加）", 15, WHITE, True)
+    add_text(slide, 0.9, 5.86, 11.5, 0.5, "目标：准时率最大 · 送达时长长尾最短 · 区域履约不失衡　　|　　原定范围不做：元启发式 / 业务 CRUD / 内生拥堵（业务后台已作扩展追加）", 15, WHITE, True)
     # ---------- 3 architecture ----------
     slide = new_slide(prs, "02 · 方案", "五个模块 + 一项横切能力")
     add_image_fit(slide, FIG / "fig_architecture.png", 0.55, 1.5, 12.2, 5.2)
@@ -295,7 +295,7 @@ def build() -> None:
     add_text(slide, 7.0, 6.2, 5.6, 0.3, "图：K8 冷缓存单批耗时（原始数据 results/benchmarks）", 10.5, GRAY)
 
     # ---------- 11 deliverables ----------
-    slide = new_slide(prs, "10 · 交付物", "可编辑源文件 + 原始数据 + 一键复跑")
+    slide = new_slide(prs, "10 · 交付物", "可编辑源文件 + 原始数据 + 复跑")
     add_box(slide, 0.65, 1.65, 5.9, 4.9, LIGHT, line=TEAL)
     add_text(slide, 0.9, 1.83, 5.4, 0.4, "代码与运行", 21, TEAL, True)
     add_text(slide, 0.9, 2.38, 5.4, 3.9,
@@ -316,7 +316,7 @@ def build() -> None:
              "docs/：规划/需求/设计/测试/过程/结项\n"
              "submission/：项目实践报告.docx · 结项答辩.pptx\n"
              "tests/：87 Python + 3 Vue；覆盖率报告\n"
-             "CI：GitHub Actions Docker build + 容器冒烟通过",
+             "Docker：WSL2 本地构建 + GitHub Actions 容器冒烟通过",
              14.0, NAVY)
     add_text(slide, 0.75, 6.72, 11.8, 0.3, "所有图表由正式 results 数据生成；报告可编辑；原始实验可用固定 seed 重跑。", 12.5, GRAY)
 

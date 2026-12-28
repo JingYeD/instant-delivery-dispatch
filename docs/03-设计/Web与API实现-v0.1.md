@@ -2,7 +2,7 @@
 
 更新：2026-12-28（用户管理 / 订单 CRUD / 真实地图 / Web 批量实验 / 历史运行管理扩展）。对应代码：`src/dispatch/web/app.py`、`src/dispatch/web/store.py`、`src/dispatch/web/business.py`、`src/dispatch/web/batch.py`、`frontend/`（Vue 3 + Vite + Leaflet）、`src/dispatch/web/static/`（构建产物）、`src/dispatch/simulation/replay.py`。
 
-## 已实现接口
+## 接口清单
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
@@ -68,7 +68,7 @@
 - 前端已迁移 **Vue 3 + Vite**（`frontend/`，另加 Leaflet 1.9.4），构建到 `src/dispatch/web/static/`；旧原生页面保留在 `/legacy`；基础页与扩展功能均已用本机 Edge 无头 Playwright 复测。
 - 默认只加载小规模 smoke 配置以保证交互响应 <1s；可通过 `DISPATCH_WEB_CONFIG` 或 `--config` 指向 `experiment-main.yaml`（注意单次交互运行约 10–30 秒，历史帧体积也会变大）。
 - 批量实验：`POST /api/batch/jobs` 与单次 `/api/runs` 一样不做登录鉴权（本地单用户演示版）；后台任务无持久化队列、无取消按钮，结果只保存在进程内存；所用场景是 Web 启动时的 `DISPATCH_WEB_CONFIG`（要跑 main/1000 单配置需切换启动配置，任务耗时也会显著增加）；正式归档/长任务仍建议命令行 `python -m dispatch experiment`。页面单次运行/对比导出接口仍只导当前单次运行。
-- 启动：`python -m dispatch web --port 8000`，或双击仓库根 `start-mvp.cmd`。
+- 启动：`python -m dispatch web --port 8000`，或双击仓库根 `start.cmd`。
 
 ## 自动化验证
 
@@ -79,5 +79,5 @@
 - `frontend/tests/BatchPanel.spec.js`（Vitest + jsdom）：配置默认值、提交批量任务、轮询完成、渲染汇总表。
 - `tests/unit/test_batch_jobs.py`：批量任务后台执行、进度/结果、JSON/CSV 导出、未知策略/空 seeds/超上限校验。
 - `tests/unit/test_pause_replay.py`：暂停/继续与连续运行等价、回放最终状态一致。
-- `scripts/smoke_web_playwright.py`：基础 Vue 页 Edge headless 冒烟；`results/screenshots/mvp_browser_smoke.json` 与 `mvp_browser_smoke_vue.json`（`passed=true`，JS 错误 0）。
-- `scripts/smoke_features_playwright.py`：扩展功能 Edge headless 冒烟（真实地图瓦片、登录、建用户、建订单、台账派单打开结果、5 种子/2 ε 批量实验、退出）；`results/screenshots/mvp_features_smoke.json`（`passed=true`，JS 错误 0）。
+- `scripts/smoke_web_playwright.py`：基础 Vue 页 Edge headless 冒烟；`results/screenshots/browser_smoke_legacy.json` 与 `browser_smoke_vue.json`（`passed=true`，JS 错误 0）。
+- `scripts/smoke_features_playwright.py`：扩展功能 Edge headless 冒烟（真实地图瓦片、登录、建用户、建订单、台账派单打开结果、5 种子/2 ε 批量实验、退出）；`results/screenshots/features_smoke.json`（`passed=true`，JS 错误 0）。

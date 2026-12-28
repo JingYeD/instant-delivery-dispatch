@@ -1,4 +1,4 @@
-# MVP 运行依赖（不含测试/开发工具）；开发用 pip install -e ".[dev]" 即可
+# 运行依赖（不含测试/开发工具）；开发用 pip install -e ".[dev]" 即可
 fastapi>=0.115,<1
 uvicorn[standard]>=0.30,<1
 pydantic>=2.8,<3

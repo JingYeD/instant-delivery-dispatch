@@ -1,13 +1,14 @@
 # 同城即时配送智能派单系统（dispatch）
 
 面向异质路网的在线派单与仿真实验平台，按《项目规划书 v1.0》的“Scrum 裁剪 + 规格驱动”推进。
-**当前状态：智能派单系统 V1.0（核心功能 + 用户/订单/真实地图/批量实验扩展）已完成、可本地运行、可复现；后续按需迭代。**
+
+**系统版本：V1.0（核心派单/仿真 + Web 调度台 + 业务后台 + Docker 部署）。**
 
 > 项目成员与职责见 [分工文件](分工文件.md)；使用方式见 [使用说明](使用说明.md)，项目索引见本 README。
 
 ## 立即使用
 
-本机双击 `start-mvp.cmd`（或运行 `.\start-mvp.ps1`），浏览器打开 **http://127.0.0.1:8000**。
+本机双击 `start.cmd`（或运行 `.\start.ps1`），浏览器打开 **http://127.0.0.1:8000**。
 
 - 打开后自动用同种子/ε 跑一次 **S0–S3 四策略对比**；
 - 四张策略卡点选 → 蓝色“运行选中的策略”；改种子/ε 后“运行 S0–S3 对比”重跑；
@@ -16,18 +17,18 @@
 - 结果导出：指标 CSV/JSON、回放 JSON、完整结果 JSON、当前订单理由 JSON、对比表 CSV；文件由浏览器下载到默认下载目录（通常为本机 Downloads），不在项目 `results/` 目录；
 - **真实地图**：轨迹回放区可切换 **真实地图（OpenStreetMap）**，显示当前帧骑手/订单标记与合成路网演示锚点；
 - **业务后台**：默认管理员 `admin / admin123`，登录后可做**用户管理、订单 CRUD**（SQLite `results/web_state/business.sqlite3`，gitignore）；
-- **订单台账派单**：业务后台把 pending 订单一键作为仿真订单流运行（S0–S3），自动打开结果并回填订单状态；
+- **订单台账派单**：业务后台把 pending 订单作为仿真订单流运行（S0–S3），自动打开结果并回填订单状态；
 - **批量实验面板**：页面底部可选策略、输入多个 seeds/ε，后台线程运行并轮询进度，完成后展示均值±95%CI，可下载 JSON/汇总 CSV；
 - **历史运行记录**：存本机 SQLite（`results/web_state/runs.sqlite3`，gitignore），显示运行时间、名称、策略、种子与 ε；刷新/重启仍在，可“打开结果”；管理员登录后可重命名或删除记录。
 
-详细步骤、边界与截图见 [使用说明](使用说明.md)。本机依赖在 `.pydeps/`（gitignore）；
+详细步骤与截图见 [使用说明](使用说明.md)。本机依赖在 `.pydeps/`（gitignore）；
 普通环境可 `python -m pip install -e ".[dev]"` 或 `python -m pip install --target .pydeps -r requirements.txt`。
 
-## 当前状态
+## 功能清单
 
 - 核心：领域模型/状态机、异质路网（60×60 可配 200×200、限速/单行/拥堵快照、A*+反图距离表、可选 LRU 距离表缓存上限）、成本/穷举插入/容量匹配（容量复制+虚拟列+匈牙利）、S0–S3 以及启用改派的 S2r/S3r、可选候选剪枝（默认关闭）、五路随机流离散事件仿真、暂停继续/回放、K1–K8、批量实验 runner/CLI、K8 benchmark、K9 复现性。
 - Web：FastAPI API + **Vue 3 + Vite** 调度台（`frontend/` 构建到 `src/dispatch/web/static`）；旧原生 HTML/JS 页面保留在 `/legacy`；SQLite 历史持久化（运行时间/名称、管理员重命名/删除）；导出接口；参数行可选启用改派（S2→S2r、S3→S3r），K6 可在指标明细中查看；**真实地图（Leaflet + OSM）**；**业务后台**含登录（PBKDF2 + 会话 Cookie）、用户管理（admin/dispatcher/customer）、订单 CRUD 与 **pending 派单**（本地 SQLite）；**批量实验面板**支持当前配置下的多种子/多 ε/多策略后台运行与导出（任务保存在进程内存）。
-- 质量：**87 Python tests passed** + **3 个 Vue/Vitest 组件测试**，整体覆盖率 **87.54%**（门槛70%；核心算法多数 89–97%），ruff/mypy 通过；**Vue 新版已通过真实 Edge 无头浏览器端到端冒烟**（`results/screenshots/mvp_browser_smoke_vue.json`，passed=true，JS 错误 0），扩展功能冒烟见 `results/screenshots/mvp_features_smoke.json`（含历史重命名/删除）。
+- 质量：**87 Python tests passed** + **3 个 Vue/Vitest 组件测试**，整体覆盖率 **87.54%**（门槛70%；核心算法多数 89–97%），ruff/mypy 通过；**Vue 新版已通过真实 Edge 无头浏览器端到端冒烟**（`results/screenshots/browser_smoke_vue.json`，passed=true，JS 错误 0），扩展功能冒烟见 `results/screenshots/features_smoke.json`（含历史重命名/删除）。
 - **算法结论（2026-12-28 更新，D-010）**：旧 v0.1 权重下 S2/S3 不如 S0（历史负结果）；经 seeds 1001/1002 探索、**全新验证 seeds 2001–2005** 独立验证，校准权重
   `w_mileage=.30, w_slack=.30, w_waiting=0, w_sla=.40` 显著优于 S0。**已提升为当前 S2/S3 默认 `CostPolicy.enhanced()`**，旧权重保留为 `legacy_enhanced()` / 历史报告。
 
@@ -50,13 +51,13 @@ S2c−S0：K1 **+0.83pp**（95%CI +0.36,+1.30）、P95 **−157.5s**、平均送
 S0n 只作为实验对照注册在 `DEFAULT_REGISTRY`，不占调度台的四张策略卡；原成本贪心 S0 保留。详见
 [最近骑手基线验证](docs/04-测试/最近骑手基线验证-v0.1.md)（`results/experiments/nearest-baseline-validation-5seed/`）。
 
-**改派（K6）已实现（2026-12-28，opt-in）**：新增 `S2r`/`S3r`，在普通派单后对“已派未取且取货未锁定”的订单按同一策略重估，策略选到其他骑手则改派；
+**改派（K6，2026-12-28，opt-in）**：新增 `S2r`/`S3r`，在普通派单后对“已派未取且取货未锁定”的订单按同一策略重估，策略选到其他骑手则改派；
 默认 `S0–S3` 不启用（K6 仍为 0）。全新验证 seeds 2001–2005（`results/experiments/reassignment-validation-5seed/`）：
 S3r 相对 S3 的 P95 **−69.2s**（95%CI −106.1,−32.3）、K1 +0.32pp（CI −0.01,+0.65）、K6 0.054；
 S2r 相对 S2 的 K1 +0.06pp、P95 −21.0s（CI 跨 0）、K6 0.031。详见
 [改派验证](docs/04-测试/改派验证-v0.1.md)；Web 页面参数行已提供“启用改派”开关。
 
-**候选剪枝（E3）与 200×200 压测已补（2026-12-28）**：候选剪枝为 opt-in（`PruningConfig`，默认关闭；按增量里程保留前 8 个插入位置），
+**候选剪枝（E3）与 200×200 压测（2026-12-28）**：候选剪枝为 opt-in（`PruningConfig`，默认关闭；按增量里程保留前 8 个插入位置），
 `run_experiment` 入口强制断言消融实验未开启剪枝（AC-10-2）。60×60、5 seeds、每骑手 2 张既有单的压测上，候选数 900→480；
 平均相对遗憾 S1 0.23% / S3 0.59%，最大 0.56% / 1.50%，均 <2%（`results/benchmarks/pruning-e3.json`）。
 200×200、16 单/60 骑手单批冷决策 **14.58s**、热决策 0.48s、32 张距离表、峰值约 36.5MB（`results/benchmarks/stress-200x200.json`）。
@@ -71,8 +72,8 @@ S2r 相对 S2 的 K1 +0.06pp、P95 −21.0s（CI 跨 0）、K6 0.031。详见
 
 ```powershell
 $env:PYTHONPATH = "$PWD\.pydeps;$PWD\src"; $env:PYTHONUTF8 = "1"
-.\start-mvp.ps1                                   # 调度台 http://127.0.0.1:8000
-python -m pytest -q                               # 86 tests
+.\start.ps1                                   # 调度台 http://127.0.0.1:8000
+python -m pytest -q                               # 87 tests
 python -m dispatch experiment --config configs/experiment-smoke.yaml --out results/demo   # 冒烟 8 次运行 <1s
 python -m dispatch benchmark --out results/benchmarks/k8-single-batch.json                # K8 16单/60骑手
 python -m dispatch repro --config configs/experiment-main.yaml --seeds 42                # K9 同种子复跑一致
@@ -90,7 +91,7 @@ pnpm build        # 输出到 ../src/dispatch/web/static
 pnpm test         # Vitest 组件测试
 ```
 
-> 浏览器端到端冒烟需额外安装 `playwright`（`python -m pip install -e ".[e2e]"`）并使用本机 Edge；Vue 新版基础冒烟见 `results/screenshots/mvp_browser_smoke_vue.json`，扩展功能冒烟用 `python scripts/smoke_features_playwright.py --url http://127.0.0.1:8000`（结果见 `mvp_features_smoke.json`）。
+> 浏览器端到端冒烟需额外安装 `playwright`（`python -m pip install -e ".[e2e]"`）并使用本机 Edge；Vue 新版基础冒烟见 `results/screenshots/browser_smoke_vue.json`，扩展功能冒烟用 `python scripts/smoke_features_playwright.py --url http://127.0.0.1:8000`（结果见 `features_smoke.json`）。
 > 真实地图瓦片来自 OpenStreetMap，需要浏览器能访问外网；合成路网按固定演示锚点（上海）投影，不是真实城市路网。
 > 台账派单只运行选中的 pending 订单：系统用台账订单替换自动生成的订单流，出餐时长按配置 `meal_prep_mean_s` 固定估算；未混合两批订单。
 > Web 批量实验任务在进程内后台线程运行，结果只在内存，服务重启后丢失；批量上限 200 次；正式归档/长时间批量仍建议命令行 `python -m dispatch experiment`。
@@ -125,11 +126,28 @@ dispatch/
 ├── scripts/                    生成图/报告、校准验证、改派/剪枝/200×200 压测（含矩阵 RSS）、浏览器 smoke
 ├── results/                    实验/benchmark/截图/图（web_state SQLite 被 gitignore）
 ├── submission/                 结项材料（v1.0；已按 D-010 与扩展功能重建）
-├── start-mvp.cmd / .ps1        一键启动调度台
+├── start.cmd / .ps1        启动调度台
 └── pyproject.toml / README.md
 ```
 
-## 明确未做 / 后续
+## Docker 运行
 
-GitHub Actions 已实际执行 Docker 构建与容器冒烟（`ci` run 52291346299，badge passing；含前端构建/测试、Python 检查、Vue 首页与 JS 资源检查）；本机无 Docker，未做本地镜像构建。尚未完成：用户试用、视频、正式评审会签。
-（V1.0 核心与扩展功能已完成；以上为按需追加能力，不是当前阻断项。）
+仓库提供 `Dockerfile`、`docker-compose.yml` 与 CI 的 Docker 构建/容器冒烟。
+
+本地使用 Docker Desktop（Windows）或 WSL2 中的 Docker Engine：
+
+```powershell
+cd frontend
+pnpm install --frozen-lockfile
+pnpm build
+cd ..
+docker compose build
+docker compose up -d
+# 打开 http://127.0.0.1:8000；停止：docker compose down
+```
+
+- 镜像包含后端、配置与已构建的 Vue 静态资源；修改前端后需先重新 `pnpm build` 再构建镜像。
+- 如果 Docker 安装在 WSL2 中，请在 WSL 内执行上述命令，项目路径对应 `/mnt/c/...`。
+- 当前 WSL2 内的 Docker Engine 已实测本地构建并运行；GitHub Actions 也会在每次推送时构建镜像并执行容器 `/api/health` 与 Vue 资源冒烟。
+- WSL2 内 Docker 如需通过 Windows 代理访问镜像/依赖源，应配置 Docker daemon 与构建代理；代理地址可能随 WSL 网关变化。
+- 容器内运行历史与业务数据库位于 `/app/results/web_state`；需要跨容器持久化时，可将该路径挂载到卷。

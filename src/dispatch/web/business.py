@@ -1,6 +1,6 @@
-"""Web 扩展业务数据：用户、会话与订单（SQLite，本地单进程 MVP）。
+"""Web 扩展业务数据：用户、会话与订单（SQLite，本地单进程）。
 
-这是原 MVP 范围外的新增后台能力：
+这是基础范围之外的后台能力：
 - 用户登录（PBKDF2 密码哈希 + 会话 Cookie）与用户 CRUD；
 - 订单 CRUD，订单关联 customer 角色用户；
 - 不依赖外部数据库；与 runs.sqlite3 分文件存储。
@@ -66,7 +66,7 @@ def _token_hash(token: str) -> str:
 
 
 class BusinessStore:
-    """SQLite 中的用户/会话/订单存储（仅本地单进程 MVP）。"""
+    """SQLite 中的用户/会话/订单存储（仅本地单进程）。"""
 
     def __init__(self, db_path: str | Path) -> None:
         self.path = Path(db_path)

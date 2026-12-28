@@ -1,4 +1,4 @@
-"""MVP 端到端浏览器冒烟（Playwright + 本机 Edge headless）。
+"""端到端浏览器冒烟（Playwright + 本机 Edge headless）。
 
 验证：自动四策略对比 → 指标卡/对比表 → 回放 → 点击订单看理由 → 导出文件
 → 刷新后历史仍在 → 打开历史结果 → 切换 S1 单独运行，全程 JS 错误 0。
@@ -20,8 +20,8 @@ EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="http://127.0.0.1:8765")
-    ap.add_argument("--screenshot", default=str(ROOT / "results" / "screenshots" / "mvp_dashboard.png"))
-    ap.add_argument("--json-out", default=str(ROOT / "results" / "screenshots" / "mvp_browser_smoke.json"))
+    ap.add_argument("--screenshot", default=str(ROOT / "results" / "screenshots" / "dashboard.png"))
+    ap.add_argument("--json-out", default=str(ROOT / "results" / "screenshots" / "browser_smoke_vue.json"))
     args = ap.parse_args()
     errors: list[str] = []
     export_info: dict[str, object] = {}

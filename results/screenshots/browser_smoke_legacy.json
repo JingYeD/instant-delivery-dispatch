@@ -1,6 +1,6 @@
 {
-  "url": "http://127.0.0.1:8765",
-  "auto_status": "四策略对比完成（种子 101，ε 0.1）。点击对比表右侧“回放 / 解释”可切换任意策略。（页面打开时自动跑了一次）",
+  "url": "http://127.0.0.1:8766",
+  "auto_status": "四策略对比完成（种子 101，ε 0.1）。点击对比表右侧“看回放 / 理由”可切换任意策略。（页面打开时自动跑了一次）",
   "strategy_buttons": 4,
   "cards": [
     "准时率\nK1\n100.0%\n23 单准时 · 0 单超时",
@@ -10,8 +10,8 @@
   ],
   "compare_rows_before": 4,
   "compare_preview": [
-    "S0 逐单贪心\n基线\n\t95.7%\t831.1 秒\t40.8%\t—\t1\t回放 / 解释",
-    "S1 批量匹配\n算法\n\t100.0%\t833.8 秒\t37.9%\t6.1 秒\t0\t回放 / 解释"
+    "S0 逐单贪心\n基线\n\t95.7%\t831.1 秒\t40.8%\t—\t1\t看回放 / 理由",
+    "S1 批量匹配\n算法\n\t100.0%\t833.8 秒\t37.9%\t6.1 秒\t0\t看回放 / 理由"
   ],
   "run_tag": "run-0004 · S3 匹配 + 预测 · 种子 101 · ε 0.1",
   "frames_max": 225,
@@ -50,7 +50,7 @@
   "status_after_select_s1": "已完成：S1 批量匹配。可以继续对比或切换策略。",
   "verdict_after_select_s1": "S1 批量匹配：准时率 100.0%，共 23 单送达，其中 0 单超时，空驶率 37.9%。",
   "compare_rows_after": 2,
-  "screenshot": "results\\screenshots\\mvp_dashboard.png",
+  "screenshot": "D:\\Users\\gcz\\软件工程\\dispatch\\results\\screenshots\\dashboard.png",
   "js_errors": [],
   "passed": true
 }
