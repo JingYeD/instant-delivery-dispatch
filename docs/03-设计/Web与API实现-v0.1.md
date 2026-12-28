@@ -1,6 +1,6 @@
-# Web 与 API 实现 v0.3（交互调度台 + 业务扩展）
+# Web 与 API 实现 v0.4（交互调度台 + 业务/历史管理扩展）
 
-更新：2026-12-28（用户管理 / 订单 CRUD / 真实地图 / Web 批量实验扩展）。对应代码：`src/dispatch/web/app.py`、`src/dispatch/web/store.py`、`src/dispatch/web/business.py`、`src/dispatch/web/batch.py`、`frontend/`（Vue 3 + Vite + Leaflet）、`src/dispatch/web/static/`（构建产物）、`src/dispatch/simulation/replay.py`。
+更新：2026-12-28（用户管理 / 订单 CRUD / 真实地图 / Web 批量实验 / 历史运行管理扩展）。对应代码：`src/dispatch/web/app.py`、`src/dispatch/web/store.py`、`src/dispatch/web/business.py`、`src/dispatch/web/batch.py`、`frontend/`（Vue 3 + Vite + Leaflet）、`src/dispatch/web/static/`（构建产物）、`src/dispatch/simulation/replay.py`。
 
 ## 已实现接口
 
@@ -12,8 +12,10 @@
 | GET | `/api/health` | 服务状态、版本、历史记录数量 |
 | GET | `/api/config` | 当前加载的实验配置摘要（默认 `configs/experiment-smoke.yaml`） |
 | POST | `/api/runs` | body `{strategy, seed, epsilon}`；同步运行一次并返回 run_id、指标、事件数，自动存入 SQLite |
-| GET | `/api/runs` | 历史运行列表（SQLite 持久化，最新在前） |
-| GET | `/api/runs/{id}` | 运行摘要 + K1–K8 指标 |
+| GET | `/api/runs` | 历史运行列表（SQLite 持久化，最新在前；含 `created_at`、`name`、策略、种子、ε、K1） |
+| GET | `/api/runs/{id}` | 运行摘要 + K1–K8 指标（含 `name`） |
+| PATCH | `/api/runs/{id}` | admin 重命名历史运行，body `{name}`；最长 80 字符，空字符串清除名称 |
+| DELETE | `/api/runs/{id}` | admin 删除历史运行 |
 | GET | `/api/runs/{id}/replay?decisions_only=&limit=` | 回放帧 + 订单/骑手元数据；帧里带 order_id/rider_id，limit 防大响应 |
 | GET | `/api/runs/{id}/explanations/{order_id}` | 该单每次派单尝试的 rider、成本分项、得分、理由、候选数 |
 | GET | `/api/runs/{id}/export/metrics.json` | 指标 JSON 下载 |
@@ -50,8 +52,8 @@
 4. **策略对比**：同一批订单/种子/ε 对比 S0–S3，并显示对比对象（策略、种子、ε）；每列最优值标绿；每行按钮可切换查看该策略回放/解释。
 5. **回放**：显示当前回放对象（run、策略、种子、ε）；Canvas 画路网、取/送点、骑手位置/目标线；支持上一帧/下一帧/播放暂停/速度选择/时间条拖动；事件中文提示（“订单已派给骑手 · 订单 #17 · 骑手 #3”），显示仿真时间与总时长。
 6. **订单解释**：右侧订单列表直接点击，不再手输订单号；显示派给哪个骑手、候选数、总分与 Δ里程 / Δ松弛度 / Δ等餐 / SLA 四项成本分解。
-7. **导出按钮**：指标 CSV、指标 JSON、回放 JSON、完整结果 JSON、当前订单理由 JSON、对比表 CSV（前端生成）。
-8. **历史运行记录**：每次运行（含自动对比产生的 4 条）写入本机 SQLite；刷新页面/重启服务后记录仍在，可点“打开结果”恢复指标、回放和理由。默认数据库 `results/web_state/runs.sqlite3`（gitignore），可用 `DISPATCH_WEB_DATA_DIR` 或 `create_app(data_dir=...)` 改位置。
+7. **导出按钮**：指标 CSV、指标 JSON、回放 JSON、完整结果 JSON、当前订单理由 JSON、对比表 CSV（前端生成）；服务端导出接口以附件返回，前端通过 Blob 触发浏览器下载到默认下载目录；页面导出区显示该提示。
+8. **历史运行记录**：每次运行（含自动对比产生的 4 条）写入本机 SQLite；刷新页面/重启服务后记录仍在，列表中显示运行时间、名称、策略、种子与 ε，可点“打开结果”恢复指标、回放和理由。admin 登录后可重命名或删除历史运行（`PATCH/DELETE /api/runs/{id}`），其他角色仅可查看。默认数据库 `results/web_state/runs.sqlite3`（gitignore），可用 `DISPATCH_WEB_DATA_DIR` 或 `create_app(data_dir=...)` 改位置；旧数据库启动时自动补 `name` 列。
 9. **真实地图**（2026-12-28 扩展）：回放区提供 `Canvas 俯视图 / 真实地图（OpenStreetMap）` 切换；Leaflet 以 OSM 为底图，按当前帧绘制骑手/取送点/在途线和选中订单轨迹。合成路网投影到固定演示锚点（上海）；地理坐标只用于可视化，不改变仿真距离/指标。
 10. **业务后台**（2026-12-28 扩展）：`BusinessAdmin` 组件提供登录、用户管理（admin/dispatcher/customer）、订单 CRUD；admin 可管理用户，admin/dispatcher 可管理订单；customer 仅作为订单客户。订单管理页提供 **“派单（N 张 pending）”**：调用 `POST /api/orders/dispatch`，用台账 pending 订单替换自动生成的订单流运行 S0–S3，运行后自动打开结果并把订单状态回填为仿真终态。默认管理员 `admin / admin123`（`DISPATCH_ADMIN_USERNAME`/`DISPATCH_ADMIN_PASSWORD` 可覆盖）。
 11. **批量实验面板**（2026-12-28 补齐）：`BatchPanel` 组件显示当前配置的策略/种子/ε 默认值，允许勾选策略、输入多个 seeds 与 ε；提交后后台线程运行，页面每 0.8s 轮询 `completed/total`，完成后展示 K1/K2/K3/K4 均值±95%CI，支持完整 JSON 与汇总 CSV 下载。任务保存在当前服务进程内存，重开页面会恢复最近任务；服务重启后任务丢失；单任务上限 200 次运行。
@@ -70,7 +72,7 @@
 
 ## 自动化验证
 
-- `tests/unit/test_web_api.py`：Vue 入口与 `/assets`、`/legacy`、health/config、未知策略/非法 ε、单次运行、回放（完整/仅决策/截断）、解释、所有导出接口、**关闭并重开 app 后 SQLite 历史仍在且 run 编号继续递增**、404。
+- `tests/unit/test_web_api.py`：Vue 入口与 `/assets`、`/legacy`、health/config、未知策略/非法 ε、单次运行、回放（完整/仅决策/截断）、解释、所有导出接口、**关闭并重开 app 后 SQLite 历史仍在且 run 编号继续递增**、历史重命名/删除的管理员权限与结果导出、404。
 - `tests/unit/test_auth_users_orders.py`：密码哈希、登录/me/登出、admin 用户 CRUD、角色与最后一个管理员保护、订单 CRUD 与节点/时间/客户校验、订单关联用户删除保护、dispatcher 权限与改密、待派订单派单/状态回填/默认选单与 horizon 校验。
 - `frontend/tests/App.spec.js`（Vitest + jsdom）：自动四策略对比、指标/对比/回放/解释/历史渲染、启用改派开关。
 - `frontend/tests/BusinessAdmin.spec.js`（Vitest + jsdom）：登录、创建用户、切换订单页、创建订单、台账派单。

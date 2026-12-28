@@ -1,4 +1,4 @@
-"""扩展功能端到端冒烟：真实地图 + 用户登录/用户管理/订单 CRUD。
+"""扩展功能端到端冒烟：真实地图 + 用户登录/用户管理/订单 CRUD + 历史管理。
 
 先启动 `python -m dispatch web --port 8765`（建议用全新临时数据目录），
 再运行本脚本。脚本会创建一个唯一命名的 customer 和一张订单，不修改已有订单。
@@ -25,6 +25,7 @@ def main() -> None:
     ap.add_argument("--screenshot", default=str(ROOT / "results" / "screenshots" / "mvp_admin_panel.png"))
     ap.add_argument("--map-screenshot", default=str(ROOT / "results" / "screenshots" / "mvp_real_map.png"))
     ap.add_argument("--batch-screenshot", default=str(ROOT / "results" / "screenshots" / "mvp_batch_panel.png"))
+    ap.add_argument("--history-screenshot", default=str(ROOT / "results" / "screenshots" / "mvp_history_admin.png"))
     ap.add_argument("--json-out", default=str(ROOT / "results" / "screenshots" / "mvp_features_smoke.json"))
     args = ap.parse_args()
 
@@ -33,6 +34,8 @@ def main() -> None:
     display_name = f"Smoke Customer {suffix}"
     note = f"smoke-order-{suffix}"
     errors: list[str] = []
+    history_renamed = False
+    history_deleted = False
 
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=str(EDGE), headless=True)
@@ -100,6 +103,24 @@ def main() -> None:
         )
         dispatch_run_tag = page.locator("#runTag").inner_text()
 
+        # 历史运行管理：管理员重命名并删除刚生成的运行
+        page.wait_for_selector("#historyPanel .rename-history", timeout=10000)
+        page.once("dialog", lambda dialog: dialog.accept("上班高峰复盘"))
+        page.locator("#historyPanel .rename-history").first.click()
+        page.wait_for_function(
+            "document.getElementById('historyPanel').textContent.includes('上班高峰复盘')",
+            timeout=10000,
+        )
+        history_renamed = True
+        page.locator("#historyPanel").screenshot(path=args.history_screenshot)
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.locator("#historyPanel .delete-history").first.click()
+        page.wait_for_function(
+            "!document.getElementById('historyPanel').textContent.includes('上班高峰复盘')",
+            timeout=10000,
+        )
+        history_deleted = True
+
         page.get_by_role("button", name="退出登录", exact=True).click()
         page.wait_for_selector('#adminPanel input[autocomplete="username"]', timeout=10000)
         logged_out = page.locator('#adminPanel input[autocomplete="username"]').count() == 1
@@ -136,14 +157,19 @@ def main() -> None:
         "dispatch_run_tag": dispatch_run_tag,
         "logged_out": logged_out,
         "batch_table_rows": batch_rows,
+        "history_renamed": history_renamed,
+        "history_deleted": history_deleted,
         "screenshot": args.screenshot,
         "map_screenshot": args.map_screenshot,
         "batch_screenshot": args.batch_screenshot,
+        "history_screenshot": args.history_screenshot,
         "js_errors": errors,
         "passed": (
             tile_count > 0
             and bool(dispatch_run_tag)
             and logged_out
+            and history_renamed
+            and history_deleted
             and batch_rows > 0
             and not errors
         ),

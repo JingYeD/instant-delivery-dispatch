@@ -1,14 +1,17 @@
 {
   "url": "http://127.0.0.1:8765",
-  "created_user": "smoke_customer_231034-539",
-  "created_order_note": "smoke-order-231034-539",
+  "created_user": "smoke_customer_233610-915",
+  "created_order_note": "smoke-order-233610-915",
   "tile_count": 12,
-  "dispatch_run_tag": "run-0014 · S3 匹配 + 预测 · 种子 101 · ε 0.1",
+  "dispatch_run_tag": "run-0019 · S3 匹配 + 预测 · 种子 101 · ε 0.1",
   "logged_out": true,
   "batch_table_rows": 8,
+  "history_renamed": true,
+  "history_deleted": true,
   "screenshot": "C:\\Users\\PC\\Documents\\deepseek-harness\\default-workspace\\myproject\\dispatch\\results\\screenshots\\mvp_admin_panel.png",
   "map_screenshot": "C:\\Users\\PC\\Documents\\deepseek-harness\\default-workspace\\myproject\\dispatch\\results\\screenshots\\mvp_real_map.png",
   "batch_screenshot": "C:\\Users\\PC\\Documents\\deepseek-harness\\default-workspace\\myproject\\dispatch\\results\\screenshots\\mvp_batch_panel.png",
+  "history_screenshot": "C:\\Users\\PC\\Documents\\deepseek-harness\\default-workspace\\myproject\\dispatch\\results\\screenshots\\mvp_history_admin.png",
   "js_errors": [],
   "passed": true
 }

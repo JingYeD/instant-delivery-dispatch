@@ -78,10 +78,17 @@ class RunStore:
                     seed INTEGER NOT NULL,
                     epsilon REAL NOT NULL,
                     k1 REAL,
+                    name TEXT NOT NULL DEFAULT '',
                     payload_json TEXT NOT NULL
                 )
                 """
             )
+            columns = [
+                str(row["name"])
+                for row in self._conn.execute("PRAGMA table_info(runs)").fetchall()
+            ]
+            if "name" not in columns:
+                self._conn.execute("ALTER TABLE runs ADD COLUMN name TEXT NOT NULL DEFAULT ''")
 
     def add(self, result: SimulationResult) -> tuple[str, dict[str, Any]]:
         metrics = compute_metrics(result)
@@ -114,16 +121,19 @@ class RunStore:
     def get_payload(self, run_id: str) -> dict[str, Any]:
         with self._lock:
             row = self._conn.execute(
-                "SELECT payload_json FROM runs WHERE run_id=?", (run_id,)
+                "SELECT name, payload_json FROM runs WHERE run_id=?", (run_id,)
             ).fetchone()
         if row is None:
             raise KeyError(run_id)
-        return cast(dict[str, Any], json.loads(row["payload_json"]))
+        payload = cast(dict[str, Any], json.loads(row["payload_json"]))
+        payload["name"] = str(row["name"] or "")
+        return payload
 
     def get_summary(self, run_id: str) -> dict[str, Any]:
         payload = self.get_payload(run_id)
         return {
             "run_id": payload["run_id"],
+            "name": payload.get("name", ""),
             "created_at": payload["created_at"],
             "strategy": payload["strategy"],
             "seed": payload["seed"],
@@ -137,9 +147,25 @@ class RunStore:
     def list_runs(self) -> list[dict[str, Any]]:
         with self._lock:
             rows = self._conn.execute(
-                "SELECT run_id, created_at, strategy, seed, epsilon, k1 FROM runs ORDER BY seq DESC"
+                "SELECT run_id, created_at, strategy, seed, epsilon, k1, name "
+                "FROM runs ORDER BY seq DESC"
             ).fetchall()
         return [dict(row) for row in rows]
+
+    def rename_run(self, run_id: str, name: str) -> dict[str, Any]:
+        with self._lock, self._conn:
+            cur = self._conn.execute(
+                "UPDATE runs SET name=? WHERE run_id=?", (name, run_id)
+            )
+            if cur.rowcount == 0:
+                raise KeyError(run_id)
+        return self.get_summary(run_id)
+
+    def delete_run(self, run_id: str) -> None:
+        with self._lock, self._conn:
+            cur = self._conn.execute("DELETE FROM runs WHERE run_id=?", (run_id,))
+            if cur.rowcount == 0:
+                raise KeyError(run_id)
 
     def get_replay(
         self, run_id: str, *, decisions_only: bool = False, limit: int = 2000

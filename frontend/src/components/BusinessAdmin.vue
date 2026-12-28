@@ -136,7 +136,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
 
-const emit = defineEmits(['run-created'])
+const emit = defineEmits(['run-created', 'auth-changed'])
 const user = ref(null)
 const users = ref([])
 const customers = ref([])
@@ -186,6 +186,7 @@ async function login() {
   try {
     const data = await request('/api/auth/login', jsonOptions('POST', loginForm))
     user.value = data.user
+    emit('auth-changed', data.user)
     loginForm.password = ''
     tab.value = data.user.role === 'admin' ? 'users' : 'orders'
     await refreshAll()
@@ -206,6 +207,7 @@ async function logout() {
   orders.value = []
   resetUserForm()
   resetOrderForm()
+  emit('auth-changed', null)
 }
 
 async function loadUsers() { users.value = await request('/api/users') }
@@ -373,11 +375,13 @@ onMounted(async () => {
   try {
     const data = await request('/api/auth/me')
     user.value = data.user || null
+    emit('auth-changed', user.value)
     if (!user.value) return
     tab.value = user.value.role === 'admin' ? 'users' : 'orders'
     await refreshAll()
   } catch {
     user.value = null
+    emit('auth-changed', null)
   }
 })
 </script>

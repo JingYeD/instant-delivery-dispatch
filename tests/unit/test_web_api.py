@@ -151,3 +151,29 @@ def test_history_survives_app_restart(tmp_path: Path) -> None:
         assert r2.json()["run_id"] == "run-0002"
         assert [x["run_id"] for x in client.get("/api/runs").json()] == ["run-0002", "run-0001"]
     app2.state.store.close()
+
+
+def test_run_history_rename_and_delete_requires_admin(tmp_path: Path) -> None:
+    app = create_app(SMOKE, data_dir=tmp_path)
+    with TestClient(app) as client:
+        created = client.post("/api/runs", json={"strategy": "S3", "seed": 101, "epsilon": 0.1})
+        assert created.status_code == 200
+        run_id = created.json()["run_id"]
+        assert client.get("/api/runs").json()[0]["created_at"]
+
+        assert client.patch(f"/api/runs/{run_id}", json={"name": "x"}).status_code == 401
+        assert client.delete(f"/api/runs/{run_id}").status_code == 401
+        assert client.post(
+            "/api/auth/login", json={"username": "admin", "password": "admin123"}
+        ).status_code == 200
+
+        renamed = client.patch(f"/api/runs/{run_id}", json={"name": " 工作日基线 "})
+        assert renamed.status_code == 200
+        assert renamed.json()["name"] == "工作日基线"
+        assert client.get(f"/api/runs/{run_id}").json()["name"] == "工作日基线"
+        assert client.get(f"/api/runs/{run_id}/export/result.json").json()["name"] == "工作日基线"
+        assert client.get("/api/runs").json()[0]["name"] == "工作日基线"
+
+        assert client.delete(f"/api/runs/{run_id}").status_code == 200
+        assert client.get(f"/api/runs/{run_id}").status_code == 404
+        assert client.get("/api/runs").json() == []

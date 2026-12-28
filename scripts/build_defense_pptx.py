@@ -170,7 +170,7 @@ def build() -> None:
     add_text(slide, 1.0, 3.15, 11.2, 0.6, "异质路网上的在线调度决策与仿真实验平台", 24, RGBColor(0xD6, 0xE4, 0xF5))
     add_box(slide, 1.0, 4.1, 1.4, 0.06, ORANGE, shape=MSO_SHAPE.RECTANGLE)
     add_text(slide, 1.0, 4.55, 10.5, 1.1, "汇报人：谷承泽 2024302111388　段景涵 2024302111394\n《软件工程》课程项目实践 · 2026-12-28", 17, RGBColor(0xD6, 0xE4, 0xF5))
-    add_text(slide, 1.0, 6.55, 10.5, 0.35, "仓库：dispatch/　|　86 Python + 3 Vue tests　|　覆盖率 87.67%　|　K8 0.249s ≤ 1.5s", 13, RGBColor(0x9F, 0xD8, 0xF0))
+    add_text(slide, 1.0, 6.55, 10.5, 0.35, "仓库：dispatch/　|　87 Python + 3 Vue tests　|　覆盖率 87.54%　|　K8 0.249s ≤ 1.5s", 13, RGBColor(0x9F, 0xD8, 0xF0))
 
     # ---------- 2 problem ----------
     slide = new_slide(prs, "01 · 问题", "四个约束同时成立，才是这道题")
@@ -284,11 +284,11 @@ def build() -> None:
     # ---------- 10 engineering ----------
     slide = new_slide(prs, "09 · 工程质量", "能跑、可测、可复现、可解释")
     add_bullets(slide, 0.7, 1.65, 6.25, 4.8, [
-        ("86 Python + 3 Vue 测试：", "13 个 Python 测试文件 + 3 个组件测试，全部通过"),
-        ("覆盖率 87.67%：", "核心模块多数 89–97%；ruff / mypy --strict 全过"),
+        ("87 Python + 3 Vue 测试：", "13 个 Python 测试文件 + 3 个组件测试，全部通过"),
+        ("覆盖率 87.54%：", "核心模块多数 89–97%；ruff / mypy --strict 全过"),
         ("K8 单批 ≤0.249s：", "目标 ≤1.5s；200×200 矩阵峰值 RSS 233–235MB"),
         ("性能：", "初版单日 >180s → 反图距离表后 S0 28s、后续 3–15s"),
-        ("工程：", "Vue 3 + Vite/Leaflet、登录/用户/订单 CRUD、台账派单、Web 批量实验、Docker/CI"),
+        ("工程：", "Vue 3 + Vite/Leaflet、登录/用户/订单 CRUD、台账派单、历史管理、Web 批量实验、Docker/CI"),
         ("仍待完成：", "视频、用户试用与正式评审会签"),
     ], 16.0, NAVY, TEAL, 8)
     add_image_fit(slide, FIG / "fig_k8_benchmark.png", 6.95, 1.85, 5.7, 4.4)
@@ -306,7 +306,7 @@ def build() -> None:
              "python -m dispatch web --port 8000\n"
              "python scripts/run_calibrated_epsilon_scan.py\n\n"
              "FastAPI：runs / replay / explanations + auth/users/orders\n"
-             "Vue 3 调度台：指标表 · Canvas/真实地图 · 策略切换 · 业务后台/台账派单 · 批量实验",
+             "Vue 3 调度台：指标表 · Canvas/真实地图 · 策略切换 · 业务后台/台账派单 · 历史管理 · 批量实验",
              14.0, NAVY)
     add_box(slide, 6.8, 1.65, 5.85, 4.9, LIGHT, line=BLUE)
     add_text(slide, 7.05, 1.83, 5.4, 0.4, "数据、文档与提交", 21, BLUE, True)
@@ -315,7 +315,7 @@ def build() -> None:
              "results/benchmarks：K8 · 200×200 峰值 RSS\n"
              "docs/：规划/需求/设计/测试/过程/结项\n"
              "submission/：项目实践报告.docx · 结项答辩.pptx\n"
-             "tests/：86 Python + 3 Vue；覆盖率报告\n"
+             "tests/：87 Python + 3 Vue；覆盖率报告\n"
              "CI：GitHub Actions Docker build + 容器冒烟通过",
              14.0, NAVY)
     add_text(slide, 0.75, 6.72, 11.8, 0.3, "所有图表由正式 results 数据生成；报告可编辑；原始实验可用固定 seed 重跑。", 12.5, GRAY)
@@ -330,8 +330,9 @@ def build() -> None:
         "D-010 校准验证 + S0n 基线 + 校准 ε 扫描",
         "200×200 完整日矩阵 + 峰值 RSS；Vue/Docker/CI",
         "用户管理 / 订单 CRUD / 台账派单 / 真实地图",
+        "历史运行管理（时间/名称/重命名/删除）",
         "Web 批量实验（seeds × ε × 策略）",
-        "86 Python + 3 Vue tests、87.67% 覆盖、K8/K9",
+        "87 Python + 3 Vue tests、87.54% 覆盖、K8/K9",
     ], 15.0, NAVY, TEAL, 8)
     add_box(slide, 6.8, 1.65, 5.85, 4.45, LIGHT, line=ORANGE)
     add_text(slide, 7.05, 1.83, 5.4, 0.4, "下一步", 22, ORANGE, True)

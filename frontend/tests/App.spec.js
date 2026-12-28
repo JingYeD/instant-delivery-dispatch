@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../src/App.vue'
+import BusinessAdmin from '../src/components/BusinessAdmin.vue'
 
 function metrics(patch = {}) {
   return {
@@ -143,9 +144,16 @@ describe('Vue dashboard', () => {
     expect(wrapper.find('#compareSubject').text()).toContain('种子 101')
     expect(wrapper.find('#compareSubject').text()).toContain('ε 0.1')
     expect(wrapper.findAll('.history-item').length).toBeGreaterThanOrEqual(4)
+    expect(wrapper.find('.history-item').text()).toContain('2026')
+    expect(wrapper.find('.rename-history').exists()).toBe(false)
     expect(wrapper.find('#explainOut .attempt').exists()).toBe(true)
     expect(wrapper.find('#orderList .order-btn').exists()).toBe(true)
     expect(wrapper.find('#verdict').text()).toContain('准时率')
+
+    wrapper.findComponent(BusinessAdmin).vm.$emit('auth-changed', { role: 'admin', display_name: '管理员' })
+    await flushPromises()
+    expect(wrapper.find('.rename-history').exists()).toBe(true)
+    expect(wrapper.find('.delete-history').exists()).toBe(true)
 
     const reassign = wrapper.find('#reassignToggle')
     await reassign.setValue(true)

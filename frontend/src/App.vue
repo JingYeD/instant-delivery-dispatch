@@ -73,6 +73,7 @@
         <button id="exportExplainBtn" @click="exportExplainJson">当前订单理由 JSON</button>
         <button id="exportCompareBtn" @click="exportCompareCsv">对比表 CSV</button>
       </div>
+      <div class="export-hint">导出文件由浏览器下载，默认保存在浏览器下载目录（通常为本机 Downloads）；如浏览器启用了“下载前询问保存位置”，会弹出保存对话框。</div>
     </section>
 
     <section class="panel" id="comparePanel">
@@ -144,11 +145,15 @@
 
     <section class="panel" id="historyPanel">
       <h2><span class="stepnum teal">5</span>历史运行记录</h2>
-      <p class="lead">每次运行都会存进本机 SQLite。关掉服务再打开仍然在，可点“打开结果”恢复指标、回放和理由。</p>
+      <p class="lead">每次运行都会存进本机 SQLite（含时间、运行编号、策略、种子与 ε）；管理员可重命名或删除记录。</p>
+      <div class="history-admin-bar">
+        <span v-if="isAdmin">管理员：{{ state.authUser.display_name }}，可直接重命名或删除历史记录</span>
+        <span v-else>历史管理需要管理员权限 <a href="#adminPanel" class="btn-small">管理员登录</a></span>
+      </div>
       <div id="historyList" :class="historyClass" v-html="historyHtml" @click="onHistoryClick"></div>
     </section>
 
-    <BusinessAdmin @run-created="onAdminRunCreated" />
+    <BusinessAdmin @run-created="onAdminRunCreated" @auth-changed="onAuthChanged" />
 
     <BatchPanel />
 
@@ -205,6 +210,12 @@ const pct = (v, d = 1) => (v === null || v === undefined) ? '—' : (Number(v) *
 const secs = (v, d = 1) => (v === null || v === undefined) ? '—' : Number(v).toFixed(d) + ' 秒'
 const cnReason = (r) => REASON_CN[r] || r || '—'
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+function fmtDateTime(value) {
+  if (!value) return '—'
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return String(value)
+  return d.toLocaleString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+}
 
 const state = reactive({
   config: null,
@@ -230,6 +241,7 @@ const state = reactive({
   history: [],
   historyLoaded: false,
   historyError: '',
+  authUser: null,
   explanation: null,
   explanationLoading: false,
   explanationError: '',
@@ -286,6 +298,7 @@ function sortedRunStrategies() {
   return Object.keys(state.runs).sort((a, b) => STRAT_ORDER.indexOf(a) - STRAT_ORDER.indexOf(b))
 }
 
+const isAdmin = computed(() => state.authUser?.role === 'admin')
 const scenarioBadgeText = computed(() => {
   const sc = state.config?.scenario
   if (!sc) return '正在读取场景…'
@@ -385,7 +398,13 @@ const compareEmptyVisible = computed(() => sortedRunStrategies().length === 0)
 const historyHtml = computed(() => {
   if (state.historyError) return `历史记录读取失败：${esc(state.historyError)}`
   if (!state.history.length) return state.historyLoaded ? '还没有历史记录：运行一次后会自动保存。' : '正在读取历史…'
-  return state.history.slice(0, 20).map((r) => `<div class="history-item"><div class="hmain"><span class="hid">${esc(r.run_id)}</span><span>${esc(r.strategy)} ${esc(INFO[r.strategy]?.name || '')}</span><span class="hmeta">种子 ${r.seed} · ε ${r.epsilon}</span><span class="hk1">准时率 ${pct(r.k1)}</span></div><button class="btn-small open-history" data-run="${esc(r.run_id)}">打开结果</button></div>`).join('')
+  return state.history.map((r) => {
+    const name = r.name ? `<span class="hname">${esc(r.name)}</span>` : ''
+    const manage = isAdmin.value
+      ? `<button class="btn-small rename-history" data-run="${esc(r.run_id)}">重命名</button><button class="btn-small danger delete-history" data-run="${esc(r.run_id)}">删除</button>`
+      : ''
+    return `<div class="history-item"><div class="hmain"><span class="hid">${esc(r.run_id)}</span>${name}<span>${esc(r.strategy)} ${esc(INFO[r.strategy]?.name || '')}</span><span class="hmeta">${esc(fmtDateTime(r.created_at))} · 种子 ${r.seed} · ε ${r.epsilon}</span><span class="hk1">准时率 ${pct(r.k1)}</span></div><div class="history-actions"><button class="btn-small open-history" data-run="${esc(r.run_id)}">打开结果</button>${manage}</div></div>`
+  }).join('')
 })
 const historyClass = computed(() => state.history.length ? 'history-list' : 'history-empty')
 
@@ -444,9 +463,71 @@ function onCompareClick(e) {
   }
 }
 function onHistoryClick(e) {
-  const btn = e.target.closest('.open-history')
-  if (!btn) return
-  void openHistory(btn.dataset.run)
+  const openBtn = e.target.closest('.open-history')
+  if (openBtn) {
+    void openHistory(openBtn.dataset.run)
+    return
+  }
+  const renameBtn = e.target.closest('.rename-history')
+  if (renameBtn) {
+    void renameHistory(renameBtn.dataset.run)
+    return
+  }
+  const deleteBtn = e.target.closest('.delete-history')
+  if (deleteBtn) {
+    void deleteHistory(deleteBtn.dataset.run)
+  }
+}
+
+async function renameHistory(runId) {
+  if (!isAdmin.value) {
+    setStatus('需要管理员权限才能重命名历史记录。', true)
+    return
+  }
+  const row = state.history.find((item) => item.run_id === runId)
+  const nextName = window.prompt(`为运行 ${runId} 设置名称（留空清除）`, row?.name || '')
+  if (nextName === null) return
+  try {
+    const resp = await api('/api/runs/' + runId, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: nextName }),
+    })
+    if (state.current?.run_id === runId) state.current.name = resp.name || ''
+    await loadHistory()
+    setStatus(`已更新 ${runId} 的名称。`)
+  } catch (e) {
+    setStatus('重命名失败：' + e.message, true)
+  }
+}
+
+async function deleteHistory(runId) {
+  if (!isAdmin.value) {
+    setStatus('需要管理员权限才能删除历史记录。', true)
+    return
+  }
+  if (!window.confirm(`删除运行 ${runId}？删除后不可恢复。`)) return
+  try {
+    await api('/api/runs/' + runId, { method: 'DELETE' })
+    if (state.current?.run_id === runId) {
+      stopPlay()
+      state.current = null
+      state.runs = {}
+      state.frames = []
+      state.orders = []
+      state.selectedOrder = null
+      state.explanation = null
+      state.frameIndex = 0
+    }
+    await loadHistory()
+    setStatus(`已删除运行 ${runId}。`)
+  } catch (e) {
+    setStatus('删除失败：' + e.message, true)
+  }
+}
+
+function onAuthChanged(user) {
+  state.authUser = user || null
 }
 function onOrderListClick(e) {
   const btn = e.target.closest('.order-btn')
@@ -686,22 +767,22 @@ function currentOrWarn() {
 }
 async function exportMetricsCsv() {
   const c = currentOrWarn(); if (!c) return
-  try { await downloadFrom(`/api/runs/${c.run_id}/export/metrics.csv`, c.run_id + '-metrics.csv'); setStatus(`已导出 ${c.run_id} 指标 CSV。`) }
+  try { await downloadFrom(`/api/runs/${c.run_id}/export/metrics.csv`, c.run_id + '-metrics.csv'); setStatus(`已开始下载 ${c.run_id}-metrics.csv，请到浏览器下载目录查看。`) }
   catch (e) { setStatus('导出失败：' + e.message, true) }
 }
 async function exportMetricsJson() {
   const c = currentOrWarn(); if (!c) return
-  try { await downloadFrom(`/api/runs/${c.run_id}/export/metrics.json`, c.run_id + '-metrics.json'); setStatus(`已导出 ${c.run_id} 指标 JSON。`) }
+  try { await downloadFrom(`/api/runs/${c.run_id}/export/metrics.json`, c.run_id + '-metrics.json'); setStatus(`已开始下载 ${c.run_id}-metrics.json，请到浏览器下载目录查看。`) }
   catch (e) { setStatus('导出失败：' + e.message, true) }
 }
 async function exportReplayJson() {
   const c = currentOrWarn(); if (!c) return
-  try { await downloadFrom(`/api/runs/${c.run_id}/export/replay.json`, c.run_id + '-replay.json'); setStatus(`已导出 ${c.run_id} 回放 JSON。`) }
+  try { await downloadFrom(`/api/runs/${c.run_id}/export/replay.json`, c.run_id + '-replay.json'); setStatus(`已开始下载 ${c.run_id}-replay.json，请到浏览器下载目录查看。`) }
   catch (e) { setStatus('导出失败：' + e.message, true) }
 }
 async function exportFullJson() {
   const c = currentOrWarn(); if (!c) return
-  try { await downloadFrom(`/api/runs/${c.run_id}/export/result.json`, c.run_id + '-result.json'); setStatus(`已导出 ${c.run_id} 完整结果 JSON。`) }
+  try { await downloadFrom(`/api/runs/${c.run_id}/export/result.json`, c.run_id + '-result.json'); setStatus(`已开始下载 ${c.run_id}-result.json，请到浏览器下载目录查看。`) }
   catch (e) { setStatus('导出失败：' + e.message, true) }
 }
 async function exportExplainJson() {
@@ -710,7 +791,7 @@ async function exportExplainJson() {
   try {
     const oid = state.selectedOrder
     await downloadFrom(`/api/runs/${c.run_id}/export/explanation/${oid}.json`, c.run_id + '-order-' + oid + '-reason.json')
-    setStatus(`已导出 ${c.run_id} 订单 #${oid} 的派单理由 JSON。`)
+    setStatus(`已开始下载 ${c.run_id}-order-${oid}-reason.json，请到浏览器下载目录查看。`)
   } catch (e) { setStatus('导出失败：' + e.message, true) }
 }
 function exportCompareCsv() {
@@ -723,7 +804,7 @@ function exportCompareCsv() {
     lines.push([s, INFO[s].name, pct(m.K1_on_time_rate), fmt(m.K2_p95_delivery_s, 1), pct(m.K4_empty_mileage_rate), m.K3_mean_positive_wait_s == null ? '' : fmt(m.K3_mean_positive_wait_s, 1), m.timed_out_count ?? '', m.total_orders ?? '', m.delivered_count ?? '', m.cancelled_count ?? '', m.unfinished_count ?? ''].map(csvCell).join(','))
   }
   downloadBlob(`compare-seed${currentSeed()}-eps${currentEps()}.csv`, '\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8')
-  setStatus('已导出当前对比表 CSV。')
+  setStatus(`已开始下载 compare-seed${currentSeed()}-eps${currentEps()}.csv，请到浏览器下载目录查看。`)
 }
 
 watch(() => state.frameIndex, () => draw())
@@ -739,6 +820,12 @@ onMounted(async () => {
     if (cfg.epsilons && cfg.epsilons.length) state.epsilon = String(cfg.epsilons[0])
     if (cfg.default_strategy && ['S0', 'S1', 'S2', 'S3'].includes(cfg.default_strategy)) state.strategy = cfg.default_strategy
     state.spacingM = Number(cfg.scenario?.spacing_m) || 120
+    try {
+      const me = await api('/api/auth/me')
+      state.authUser = me.user || null
+    } catch {
+      state.authUser = null
+    }
     selectStrategy(state.strategy)
     setStatus('已就绪：正在自动运行一次四策略对比，马上出结果…')
     draw()
@@ -772,11 +859,12 @@ table.compare{width:100%;border-collapse:collapse;font-size:13px}table.compare t
 .timeline{margin-top:11px}.timerow{display:flex;align-items:center;gap:9px}.timerow input[type=range]{flex:1;padding:0;border:0;accent-color:var(--primary)}.timebig{font-size:17px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}.frameinfo{margin-top:8px;background:#f1f5fa;border-radius:8px;padding:8px 10px;font-size:12px;color:#42536b;min-height:36px}
 .orderpanel{border-left:1px solid #edf1f6;padding-left:20px;min-width:0}.explainhead{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px}.orders{max-height:225px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px;background:#fbfdff;margin-bottom:13px}.order-btn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;border:0;border-bottom:1px solid #eef2f7;border-radius:0;background:transparent;padding:6px 8px;font-size:12px}.order-btn:last-child{border-bottom:0}.order-btn:hover{background:#eef5ff}.order-btn.selected{background:#dcecff;font-weight:700}.order-btn .st{font-size:11px;color:var(--muted);font-weight:400}.st.delivered{color:var(--green)}.st.timed_out{color:var(--red)}.st.cancelled{color:#7b8797}
 .attempt{border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:9px;background:#fbfdff}.attempt .atitle{font-weight:700;color:var(--navy);font-size:13px;margin-bottom:7px}.attempt .reason{font-size:12px;color:var(--muted);margin-bottom:8px}.costgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.costitem{background:#f1f6fb;border-radius:7px;padding:6px 8px}.costitem .ck{font-size:11px;color:var(--muted)}.costitem .cv{font-size:13px;font-weight:700;color:var(--navy)}.explain-empty{font-size:12px;color:var(--muted);padding:11px;background:#f8fafc;border-radius:8px}
-.exportbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px;padding-top:11px;border-top:1px solid #edf1f6;font-size:12px;color:var(--muted)}.exportbar button{font-size:12px;padding:5px 10px;border-radius:7px;background:#f8fbff}.exportbar button:hover{border-color:var(--primary);color:#1e5aa8}
+.exportbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px;padding-top:11px;border-top:1px solid #edf1f6;font-size:12px;color:var(--muted)}.exportbar button{font-size:12px;padding:5px 10px;border-radius:7px;background:#f8fbff}.exportbar button:hover{border-color:var(--primary);color:#1e5aa8}.export-hint{font-size:12px;color:var(--muted);margin-top:7px}
 .history-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.history-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:#fbfdff;font-size:12px}.history-item .hmain{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.history-item .hid{font-weight:700;color:var(--navy)}.history-item .hmeta{color:var(--muted)}.history-item .hk1{font-weight:700;color:var(--green)}.history-empty{font-size:12px;color:var(--muted);padding:10px;background:#f8fafc;border-radius:8px}
 .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}.muted{color:var(--muted)}.mono{font-variant-numeric:tabular-nums}
 .view-switch{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.view-switch .active{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
 .subject-line{margin:6px 0 12px;padding:8px 12px;background:#f1f6fd;border:1px solid #d5e2f3;border-radius:9px;color:#2f4d6e;font-size:13px}.subject-line b{color:var(--navy)}
+.history-admin-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 9px;font-size:12px;color:var(--muted)}.history-admin-bar a{text-decoration:none;color:var(--primary);border:1px solid #c7d8ee;border-radius:7px;padding:3px 8px;background:#f8fbff}.history-list{max-height:420px;overflow:auto}.history-item{flex-wrap:wrap}.history-actions{display:flex;gap:6px;flex-wrap:wrap}.history-item .hname{font-weight:700;color:var(--navy);background:#fff4db;border-radius:6px;padding:1px 6px}.history-item .danger{color:var(--red);border-color:#e8bcc4}
 @media(max-width:1050px){.strategy-grid{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.replay-grid{grid-template-columns:1fr}.orderpanel{border-left:0;padding-left:0;border-top:1px solid #edf1f6;padding-top:15px}}
 @media(max-width:640px){.wrap{padding:14px}.panel{padding:17px}.topbar{padding:18px}.strategy-grid,.cards,.history-list{grid-template-columns:1fr}}
 </style>

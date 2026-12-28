@@ -46,6 +46,10 @@ class RunRequest(BaseModel):
     epsilon: float | None = None
 
 
+class RunRenameRequest(BaseModel):
+    name: str = Field(default="", max_length=80)
+
+
 class LoginRequest(BaseModel):
     username: str = Field(min_length=1, max_length=64)
     password: str = Field(min_length=1, max_length=128)
@@ -212,6 +216,28 @@ def create_app(
             return store.get_summary(run_id)
         except KeyError as exc:
             raise HTTPException(404, f"run not found: {run_id}") from exc
+
+    @app.patch("/api/runs/{run_id}")
+    def rename_run(
+        run_id: str,
+        body: RunRenameRequest,
+        _: dict[str, Any] = Depends(_admin),
+    ) -> dict[str, Any]:
+        try:
+            return store.rename_run(run_id, body.name.strip())
+        except KeyError as exc:
+            raise HTTPException(404, f"run not found: {run_id}") from exc
+
+    @app.delete("/api/runs/{run_id}")
+    def delete_run(
+        run_id: str,
+        _: dict[str, Any] = Depends(_admin),
+    ) -> dict[str, object]:
+        try:
+            store.delete_run(run_id)
+        except KeyError as exc:
+            raise HTTPException(404, f"run not found: {run_id}") from exc
+        return {"ok": True}
 
     @app.get("/api/runs/{run_id}/replay")
     def get_replay(

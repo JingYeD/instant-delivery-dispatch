@@ -5226,7 +5226,7 @@ var _hoisted_50$1 = ["onClick"];
 var _hoisted_51$1 = ["onClick"];
 var BusinessAdmin_default = /*#__PURE__*/ _plugin_vue_export_helper_default({
 	__name: "BusinessAdmin",
-	emits: ["run-created"],
+	emits: ["run-created", "auth-changed"],
 	setup(__props, { emit: __emit }) {
 		const emit = __emit;
 		const user = /* @__PURE__ */ ref(null);
@@ -5316,6 +5316,7 @@ var BusinessAdmin_default = /*#__PURE__*/ _plugin_vue_export_helper_default({
 			try {
 				const data = await request("/api/auth/login", jsonOptions("POST", loginForm));
 				user.value = data.user;
+				emit("auth-changed", data.user);
 				loginForm.password = "";
 				tab.value = data.user.role === "admin" ? "users" : "orders";
 				await refreshAll();
@@ -5337,6 +5338,7 @@ var BusinessAdmin_default = /*#__PURE__*/ _plugin_vue_export_helper_default({
 			orders.value = [];
 			resetUserForm();
 			resetOrderForm();
+			emit("auth-changed", null);
 		}
 		async function loadUsers() {
 			users.value = await request("/api/users");
@@ -5515,11 +5517,13 @@ var BusinessAdmin_default = /*#__PURE__*/ _plugin_vue_export_helper_default({
 			try {
 				const data = await request("/api/auth/me");
 				user.value = data.user || null;
+				emit("auth-changed", user.value);
 				if (!user.value) return;
 				tab.value = user.value.role === "admin" ? "users" : "orders";
 				await refreshAll();
 			} catch {
 				user.value = null;
+				emit("auth-changed", null);
 			}
 		});
 		return (_ctx, _cache) => {
@@ -5784,7 +5788,7 @@ var BusinessAdmin_default = /*#__PURE__*/ _plugin_vue_export_helper_default({
 			]);
 		};
 	}
-}, [["__scopeId", "data-v-4a9983ed"]]);
+}, [["__scopeId", "data-v-0b1fdc8e"]]);
 // node_modules/leaflet/dist/leaflet.css
 var import_leaflet_src = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports, module, this$1) => {
 	var define;
@@ -12834,7 +12838,10 @@ var _hoisted_50 = {
 	class: "panel",
 	id: "historyPanel"
 };
-var _hoisted_51 = ["innerHTML"];
+var _hoisted_51 = { class: "history-admin-bar" };
+var _hoisted_52 = { key: 0 };
+var _hoisted_53 = { key: 1 };
+var _hoisted_54 = ["innerHTML"];
 // src/main.js
 createApp({
 	__name: "App",
@@ -12951,6 +12958,20 @@ createApp({
 			"\"": "&quot;",
 			"'": "&#39;"
 		})[c]);
+		function fmtDateTime(value) {
+			if (!value) return "—";
+			const d = new Date(value);
+			if (Number.isNaN(d.getTime())) return String(value);
+			return d.toLocaleString("zh-CN", {
+				year: "numeric",
+				month: "2-digit",
+				day: "2-digit",
+				hour: "2-digit",
+				minute: "2-digit",
+				second: "2-digit",
+				hour12: false
+			});
+		}
 		const state = /* @__PURE__ */ reactive({
 			config: null,
 			strategy: "S3",
@@ -12975,6 +12996,7 @@ createApp({
 			history: [],
 			historyLoaded: false,
 			historyError: "",
+			authUser: null,
 			explanation: null,
 			explanationLoading: false,
 			explanationError: "",
@@ -13066,6 +13088,7 @@ createApp({
 		function sortedRunStrategies() {
 			return Object.keys(state.runs).sort((a, b) => STRAT_ORDER.indexOf(a) - STRAT_ORDER.indexOf(b));
 		}
+		const isAdmin = computed(() => state.authUser?.role === "admin");
 		const scenarioBadgeText = computed(() => {
 			const sc = state.config?.scenario;
 			if (!sc) return "正在读取场景…";
@@ -13185,7 +13208,11 @@ createApp({
 		const historyHtml = computed(() => {
 			if (state.historyError) return `历史记录读取失败：${esc(state.historyError)}`;
 			if (!state.history.length) return state.historyLoaded ? "还没有历史记录：运行一次后会自动保存。" : "正在读取历史…";
-			return state.history.slice(0, 20).map((r) => `<div class="history-item"><div class="hmain"><span class="hid">${esc(r.run_id)}</span><span>${esc(r.strategy)} ${esc(INFO[r.strategy]?.name || "")}</span><span class="hmeta">种子 ${r.seed} · ε ${r.epsilon}</span><span class="hk1">准时率 ${pct(r.k1)}</span></div><button class="btn-small open-history" data-run="${esc(r.run_id)}">打开结果</button></div>`).join("");
+			return state.history.map((r) => {
+				const name = r.name ? `<span class="hname">${esc(r.name)}</span>` : "";
+				const manage = isAdmin.value ? `<button class="btn-small rename-history" data-run="${esc(r.run_id)}">重命名</button><button class="btn-small danger delete-history" data-run="${esc(r.run_id)}">删除</button>` : "";
+				return `<div class="history-item"><div class="hmain"><span class="hid">${esc(r.run_id)}</span>${name}<span>${esc(r.strategy)} ${esc(INFO[r.strategy]?.name || "")}</span><span class="hmeta">${esc(fmtDateTime(r.created_at))} · 种子 ${r.seed} · ε ${r.epsilon}</span><span class="hk1">准时率 ${pct(r.k1)}</span></div><div class="history-actions"><button class="btn-small open-history" data-run="${esc(r.run_id)}">打开结果</button>${manage}</div></div>`;
+			}).join("");
 		});
 		const historyClass = computed(() => state.history.length ? "history-list" : "history-empty");
 		const orderSummaryText = computed(() => `共 ${state.orders.length} 单，点击任意一单`);
@@ -13242,9 +13269,66 @@ createApp({
 			}
 		}
 		function onHistoryClick(e) {
-			const btn = e.target.closest(".open-history");
-			if (!btn) return;
-			openHistory(btn.dataset.run);
+			const openBtn = e.target.closest(".open-history");
+			if (openBtn) {
+				openHistory(openBtn.dataset.run);
+				return;
+			}
+			const renameBtn = e.target.closest(".rename-history");
+			if (renameBtn) {
+				renameHistory(renameBtn.dataset.run);
+				return;
+			}
+			const deleteBtn = e.target.closest(".delete-history");
+			if (deleteBtn) deleteHistory(deleteBtn.dataset.run);
+		}
+		async function renameHistory(runId) {
+			if (!isAdmin.value) {
+				setStatus("需要管理员权限才能重命名历史记录。", true);
+				return;
+			}
+			const row = state.history.find((item) => item.run_id === runId);
+			const nextName = window.prompt(`为运行 ${runId} 设置名称（留空清除）`, row?.name || "");
+			if (nextName === null) return;
+			try {
+				const resp = await api("/api/runs/" + runId, {
+					method: "PATCH",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ name: nextName })
+				});
+				if (state.current?.run_id === runId) state.current.name = resp.name || "";
+				await loadHistory();
+				setStatus(`已更新 ${runId} 的名称。`);
+			} catch (e) {
+				setStatus("重命名失败：" + e.message, true);
+			}
+		}
+		async function deleteHistory(runId) {
+			if (!isAdmin.value) {
+				setStatus("需要管理员权限才能删除历史记录。", true);
+				return;
+			}
+			if (!window.confirm(`删除运行 ${runId}？删除后不可恢复。`)) return;
+			try {
+				await api("/api/runs/" + runId, { method: "DELETE" });
+				if (state.current?.run_id === runId) {
+					stopPlay();
+					state.current = null;
+					state.runs = {};
+					state.frames = [];
+					state.orders = [];
+					state.selectedOrder = null;
+					state.explanation = null;
+					state.frameIndex = 0;
+				}
+				await loadHistory();
+				setStatus(`已删除运行 ${runId}。`);
+			} catch (e) {
+				setStatus("删除失败：" + e.message, true);
+			}
+		}
+		function onAuthChanged(user) {
+			state.authUser = user || null;
 		}
 		function onOrderListClick(e) {
 			const btn = e.target.closest(".order-btn");
@@ -13540,7 +13624,7 @@ createApp({
 			if (!c) return;
 			try {
 				await downloadFrom(`/api/runs/${c.run_id}/export/metrics.csv`, c.run_id + "-metrics.csv");
-				setStatus(`已导出 ${c.run_id} 指标 CSV。`);
+				setStatus(`已开始下载 ${c.run_id}-metrics.csv，请到浏览器下载目录查看。`);
 			} catch (e) {
 				setStatus("导出失败：" + e.message, true);
 			}
@@ -13550,7 +13634,7 @@ createApp({
 			if (!c) return;
 			try {
 				await downloadFrom(`/api/runs/${c.run_id}/export/metrics.json`, c.run_id + "-metrics.json");
-				setStatus(`已导出 ${c.run_id} 指标 JSON。`);
+				setStatus(`已开始下载 ${c.run_id}-metrics.json，请到浏览器下载目录查看。`);
 			} catch (e) {
 				setStatus("导出失败：" + e.message, true);
 			}
@@ -13560,7 +13644,7 @@ createApp({
 			if (!c) return;
 			try {
 				await downloadFrom(`/api/runs/${c.run_id}/export/replay.json`, c.run_id + "-replay.json");
-				setStatus(`已导出 ${c.run_id} 回放 JSON。`);
+				setStatus(`已开始下载 ${c.run_id}-replay.json，请到浏览器下载目录查看。`);
 			} catch (e) {
 				setStatus("导出失败：" + e.message, true);
 			}
@@ -13570,7 +13654,7 @@ createApp({
 			if (!c) return;
 			try {
 				await downloadFrom(`/api/runs/${c.run_id}/export/result.json`, c.run_id + "-result.json");
-				setStatus(`已导出 ${c.run_id} 完整结果 JSON。`);
+				setStatus(`已开始下载 ${c.run_id}-result.json，请到浏览器下载目录查看。`);
 			} catch (e) {
 				setStatus("导出失败：" + e.message, true);
 			}
@@ -13585,7 +13669,7 @@ createApp({
 			try {
 				const oid = state.selectedOrder;
 				await downloadFrom(`/api/runs/${c.run_id}/export/explanation/${oid}.json`, c.run_id + "-order-" + oid + "-reason.json");
-				setStatus(`已导出 ${c.run_id} 订单 #${oid} 的派单理由 JSON。`);
+				setStatus(`已开始下载 ${c.run_id}-order-${oid}-reason.json，请到浏览器下载目录查看。`);
 			} catch (e) {
 				setStatus("导出失败：" + e.message, true);
 			}
@@ -13626,7 +13710,7 @@ createApp({
 				].map(csvCell).join(","));
 			}
 			downloadBlob(`compare-seed${currentSeed()}-eps${currentEps()}.csv`, "﻿" + lines.join("\r\n"), "text/csv;charset=utf-8");
-			setStatus("已导出当前对比表 CSV。");
+			setStatus(`已开始下载 compare-seed${currentSeed()}-eps${currentEps()}.csv，请到浏览器下载目录查看。`);
 		}
 		watch(() => state.frameIndex, () => draw());
 		watch(() => state.frames, () => draw());
@@ -13645,6 +13729,12 @@ createApp({
 					"S3"
 				].includes(cfg.default_strategy)) state.strategy = cfg.default_strategy;
 				state.spacingM = Number(cfg.scenario?.spacing_m) || 120;
+				try {
+					const me = await api("/api/auth/me");
+					state.authUser = me.user || null;
+				} catch {
+					state.authUser = null;
+				}
 				selectStrategy(state.strategy);
 				setStatus("已就绪：正在自动运行一次四策略对比，马上出结果…");
 				draw();
@@ -13771,12 +13861,13 @@ createApp({
 							id: "exportCompareBtn",
 							onClick: exportCompareCsv
 						}, "对比表 CSV")
-					])
+					]),
+					_cache[18] || (_cache[18] = createBaseVNode("div", { class: "export-hint" }, "导出文件由浏览器下载，默认保存在浏览器下载目录（通常为本机 Downloads）；如浏览器启用了“下载前询问保存位置”，会弹出保存对话框。", -1))
 				]),
 				createBaseVNode("section", _hoisted_26, [
-					createBaseVNode("div", _hoisted_27, [_cache[18] || (_cache[18] = createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum orange" }, "3"), createTextVNode("策略对比")], -1)), createBaseVNode("span", _hoisted_28, toDisplayString(compareSubjectText.value), 1)]),
-					_cache[20] || (_cache[20] = createBaseVNode("p", { class: "lead" }, "运行 S0–S3 对比后，下表使用同一组订单、同一种子、同一 ε；绿色表示该列最优。", -1)),
-					createBaseVNode("div", _hoisted_29, [createBaseVNode("table", _hoisted_30, [_cache[19] || (_cache[19] = createBaseVNode("thead", null, [createBaseVNode("tr", null, [
+					createBaseVNode("div", _hoisted_27, [_cache[19] || (_cache[19] = createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum orange" }, "3"), createTextVNode("策略对比")], -1)), createBaseVNode("span", _hoisted_28, toDisplayString(compareSubjectText.value), 1)]),
+					_cache[21] || (_cache[21] = createBaseVNode("p", { class: "lead" }, "运行 S0–S3 对比后，下表使用同一组订单、同一种子、同一 ε；绿色表示该列最优。", -1)),
+					createBaseVNode("div", _hoisted_29, [createBaseVNode("table", _hoisted_30, [_cache[20] || (_cache[20] = createBaseVNode("thead", null, [createBaseVNode("tr", null, [
 						createBaseVNode("th", null, "策略"),
 						createBaseVNode("th", null, "准时率 K1 ↑"),
 						createBaseVNode("th", null, "P95 送达 ↓"),
@@ -13794,12 +13885,12 @@ createApp({
 						class: "emptyhint",
 						style: normalizeStyle({ display: compareEmptyVisible.value ? "block" : "none" })
 					}, "尚无对比结果：请点击上方“运行 S0–S3 对比”。", 4),
-					_cache[21] || (_cache[21] = createBaseVNode("div", { class: "legendnote" }, "说明：K1 越高越好；P95、空驶率、等餐、超时单越低越好。这里是小场景演示，不是千单主实验。", -1))
+					_cache[22] || (_cache[22] = createBaseVNode("div", { class: "legendnote" }, "说明：K1 越高越好；P95、空驶率、等餐、超时单越低越好。这里是小场景演示，不是千单主实验。", -1))
 				]),
 				createBaseVNode("section", _hoisted_32, [
-					_cache[26] || (_cache[26] = createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum navy" }, "4"), createTextVNode("轨迹回放与派单解释")], -1)),
-					_cache[27] || (_cache[27] = createBaseVNode("p", { class: "lead" }, "拖动时间条或播放回放；选择右侧订单可查看成本分解与派单理由。", -1)),
-					createBaseVNode("div", _hoisted_33, [_cache[22] || (_cache[22] = createTextVNode("当前回放对象：", -1)), createBaseVNode("b", null, toDisplayString(replaySubjectText.value), 1)]),
+					_cache[27] || (_cache[27] = createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum navy" }, "4"), createTextVNode("轨迹回放与派单解释")], -1)),
+					_cache[28] || (_cache[28] = createBaseVNode("p", { class: "lead" }, "拖动时间条或播放回放；选择右侧订单可查看成本分解与派单理由。", -1)),
+					createBaseVNode("div", _hoisted_33, [_cache[23] || (_cache[23] = createTextVNode("当前回放对象：", -1)), createBaseVNode("b", null, toDisplayString(replaySubjectText.value), 1)]),
 					createBaseVNode("div", _hoisted_34, [createBaseVNode("div", _hoisted_35, [
 						createBaseVNode("div", _hoisted_36, [createBaseVNode("button", {
 							class: normalizeClass(["btn-small", { active: !state.mapMode }]),
@@ -13831,7 +13922,7 @@ createApp({
 							"spacing-m",
 							"selected-order"
 						])) : createCommentVNode("", true),
-						_cache[24] || (_cache[24] = createStaticVNode("<div class=\"legend\"><span><i class=\"dot\" style=\"background:#8896a8;\"></i>空闲骑手</span><span><i class=\"dot\" style=\"background:#1f6feb;\"></i>在途骑手</span><span><i class=\"dot\" style=\"background:#f59e0b;\"></i>取货点</span><span><i class=\"dot\" style=\"background:#10b981;\"></i>送达点</span></div>", 1)),
+						_cache[25] || (_cache[25] = createStaticVNode("<div class=\"legend\"><span><i class=\"dot\" style=\"background:#8896a8;\"></i>空闲骑手</span><span><i class=\"dot\" style=\"background:#1f6feb;\"></i>在途骑手</span><span><i class=\"dot\" style=\"background:#f59e0b;\"></i>取货点</span><span><i class=\"dot\" style=\"background:#10b981;\"></i>送达点</span></div>", 1)),
 						createBaseVNode("div", _hoisted_37, [
 							createBaseVNode("div", _hoisted_38, [
 								createBaseVNode("button", {
@@ -13872,7 +13963,7 @@ createApp({
 										"font-size": "12px"
 									},
 									onChange: onSpeedChange
-								}, [..._cache[23] || (_cache[23] = [
+								}, [..._cache[24] || (_cache[24] = [
 									createBaseVNode("option", { value: 240 }, "慢速", -1),
 									createBaseVNode("option", { value: 120 }, "中速", -1),
 									createBaseVNode("option", { value: 45 }, "快速", -1)
@@ -13887,7 +13978,7 @@ createApp({
 							createBaseVNode("div", _hoisted_43, toDisplayString(frameInfoText.value), 1)
 						])
 					]), createBaseVNode("div", _hoisted_44, [
-						createBaseVNode("div", _hoisted_45, [_cache[25] || (_cache[25] = createTextVNode("订单列表 ", -1)), createBaseVNode("span", _hoisted_46, toDisplayString(orderSummaryText.value), 1)]),
+						createBaseVNode("div", _hoisted_45, [_cache[26] || (_cache[26] = createTextVNode("订单列表 ", -1)), createBaseVNode("span", _hoisted_46, toDisplayString(orderSummaryText.value), 1)]),
 						createBaseVNode("div", {
 							class: "orders",
 							id: "orderList",
@@ -13902,18 +13993,25 @@ createApp({
 					])])
 				]),
 				createBaseVNode("section", _hoisted_50, [
-					_cache[28] || (_cache[28] = createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum teal" }, "5"), createTextVNode("历史运行记录")], -1)),
-					_cache[29] || (_cache[29] = createBaseVNode("p", { class: "lead" }, "每次运行都会存进本机 SQLite。关掉服务再打开仍然在，可点“打开结果”恢复指标、回放和理由。", -1)),
+					_cache[30] || (_cache[30] = createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum teal" }, "5"), createTextVNode("历史运行记录")], -1)),
+					_cache[31] || (_cache[31] = createBaseVNode("p", { class: "lead" }, "每次运行都会存进本机 SQLite（含时间、运行编号、策略、种子与 ε）；管理员可重命名或删除记录。", -1)),
+					createBaseVNode("div", _hoisted_51, [isAdmin.value ? (openBlock(), createElementBlock("span", _hoisted_52, "管理员：" + toDisplayString(state.authUser.display_name) + "，可直接重命名或删除历史记录", 1)) : (openBlock(), createElementBlock("span", _hoisted_53, [..._cache[29] || (_cache[29] = [createTextVNode("历史管理需要管理员权限 ", -1), createBaseVNode("a", {
+						href: "#adminPanel",
+						class: "btn-small"
+					}, "管理员登录", -1)])]))]),
 					createBaseVNode("div", {
 						id: "historyList",
 						class: normalizeClass(historyClass.value),
 						innerHTML: historyHtml.value,
 						onClick: onHistoryClick
-					}, null, 10, _hoisted_51)
+					}, null, 10, _hoisted_54)
 				]),
-				createVNode(BusinessAdmin_default, { onRunCreated: onAdminRunCreated }),
+				createVNode(BusinessAdmin_default, {
+					onRunCreated: onAdminRunCreated,
+					onAuthChanged
+				}),
 				createVNode(BatchPanel_default),
-				_cache[30] || (_cache[30] = createBaseVNode("div", { class: "foot" }, "同城即时配送智能派单系统 V1.0 · 可交互调度台 · 运行历史保存在本机 SQLite（results/web_state），重启仍在", -1))
+				_cache[32] || (_cache[32] = createBaseVNode("div", { class: "foot" }, "同城即时配送智能派单系统 V1.0 · 可交互调度台 · 运行历史保存在本机 SQLite（results/web_state），重启仍在", -1))
 			])], 64);
 		};
 	}
