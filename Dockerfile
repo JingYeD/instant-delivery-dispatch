@@ -5,7 +5,8 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    DISPATCH_WEB_CONFIG=/app/configs/experiment-smoke.yaml
+    DISPATCH_WEB_CONFIG=/app/configs/experiment-smoke.yaml \
+    DISPATCH_WEB_DATA_DIR=/app/results/web_state
 
 WORKDIR /app
 COPY pyproject.toml README.md ./
@@ -14,6 +15,7 @@ COPY configs ./configs
 
 RUN pip install --no-cache-dir . \
     && useradd --create-home --uid 10001 dispatch \
+    && mkdir -p /app/results/web_state \
     && chown -R dispatch:dispatch /app
 USER dispatch
 

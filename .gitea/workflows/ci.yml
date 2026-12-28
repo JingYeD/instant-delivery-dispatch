@@ -66,6 +66,14 @@ jobs:
             if curl -fsS http://127.0.0.1:8000/api/health; then ok=1; break; fi
             sleep 1
           done
+          assets_ok=0
+          if [ "$ok" = 1 ] && curl -fsS http://127.0.0.1:8000/ -o /tmp/index.html && grep -q 'id="app"' /tmp/index.html; then
+            asset=$(grep -o '/assets/[^"]*\.js' /tmp/index.html | head -n 1)
+            if [ -n "$asset" ] && curl -fsS "http://127.0.0.1:8000$asset" > /dev/null; then
+              assets_ok=1
+            fi
+          fi
           docker logs dispatch-ci || true
           docker rm -f dispatch-ci
           test "$ok" = 1
+          test "$assets_ok" = 1
