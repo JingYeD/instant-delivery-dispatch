@@ -1,0 +1,17 @@
+{
+  "strategy": "S3",
+  "seed": 2001,
+  "epsilon": 0.1,
+  "network_size": 200,
+  "riders": 60,
+  "table_cache_size": 256,
+  "horizon_s": 86400.0,
+  "wall_seconds": 260.75777119997656,
+  "peak_memory_mb": 0.0,
+  "distance_tables": 256,
+  "table_evictions": 2434,
+  "cache_hit_rate": 0.9970725358151845,
+  "k1_on_time_rate": 0.5912334352701325,
+  "k2_p95_delivery_s": 4898.620572981687,
+  "total_orders": 987
+}

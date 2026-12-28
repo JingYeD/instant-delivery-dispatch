@@ -1,0 +1,145 @@
+{
+  "seed": 1001,
+  "epsilon": 0.1,
+  "exploratory": true,
+  "rows": [
+    {
+      "name": "S0_baseline",
+      "policy": {
+        "w_mileage": 0.4,
+        "w_slack": 0.4,
+        "w_waiting": 0.2,
+        "w_sla": 0.2,
+        "virtual_cost": 0.8,
+        "use_prediction": false,
+        "use_sla": false
+      },
+      "metrics": {
+        "K1_on_time_rate": 0.9843444227005871,
+        "K2_p95_delivery_s": 2291.3601173494408,
+        "K3_mean_positive_wait_s": 341.1716422097622,
+        "K4_empty_mileage_rate": 0.10798334086005319,
+        "K5_regional_gini": 0.007916716211089367,
+        "delivered_count": 1022,
+        "timed_out_count": 16,
+        "cancelled_count": 14,
+        "unfinished_count": 0
+      }
+    },
+    {
+      "name": "S3_current",
+      "policy": {
+        "w_mileage": 0.4,
+        "w_slack": 0.4,
+        "w_waiting": 0.2,
+        "w_sla": 0.2,
+        "virtual_cost": 0.8,
+        "use_prediction": true,
+        "use_sla": true
+      },
+      "metrics": {
+        "K1_on_time_rate": 0.974559686888454,
+        "K2_p95_delivery_s": 2464.144556705389,
+        "K3_mean_positive_wait_s": 158.65561161365034,
+        "K4_empty_mileage_rate": 0.23897458616939868,
+        "K5_regional_gini": 0.01055830920653474,
+        "delivered_count": 1022,
+        "timed_out_count": 26,
+        "cancelled_count": 14,
+        "unfinished_count": 0
+      }
+    },
+    {
+      "name": "S3_w_m.30_s.30_wait.05_sla.35",
+      "policy": {
+        "w_mileage": 0.3,
+        "w_slack": 0.3,
+        "w_waiting": 0.05,
+        "w_sla": 0.35,
+        "virtual_cost": 0.8,
+        "use_prediction": true,
+        "use_sla": true
+      },
+      "metrics": {
+        "K1_on_time_rate": 0.9853228962818004,
+        "K2_p95_delivery_s": 2398.9912084844095,
+        "K3_mean_positive_wait_s": 279.66792148085733,
+        "K4_empty_mileage_rate": 0.15361656906414634,
+        "K5_regional_gini": 0.00797103732160154,
+        "delivered_count": 1022,
+        "timed_out_count": 15,
+        "cancelled_count": 14,
+        "unfinished_count": 0
+      }
+    },
+    {
+      "name": "S3_w_m.30_s.30_wait.00_sla.40",
+      "policy": {
+        "w_mileage": 0.3,
+        "w_slack": 0.3,
+        "w_waiting": 0.0,
+        "w_sla": 0.4,
+        "virtual_cost": 0.8,
+        "use_prediction": true,
+        "use_sla": true
+      },
+      "metrics": {
+        "K1_on_time_rate": 0.9931506849315068,
+        "K2_p95_delivery_s": 2245.648229466387,
+        "K3_mean_positive_wait_s": 330.04764400985175,
+        "K4_empty_mileage_rate": 0.11713982801272235,
+        "K5_regional_gini": 0.005082328330227012,
+        "delivered_count": 1022,
+        "timed_out_count": 7,
+        "cancelled_count": 14,
+        "unfinished_count": 0
+      }
+    },
+    {
+      "name": "S3_prediction_only_wait.10_no_sla",
+      "policy": {
+        "w_mileage": 0.4,
+        "w_slack": 0.4,
+        "w_waiting": 0.1,
+        "w_sla": 0.2,
+        "virtual_cost": 0.8,
+        "use_prediction": true,
+        "use_sla": false
+      },
+      "metrics": {
+        "K1_on_time_rate": 0.9706457925636007,
+        "K2_p95_delivery_s": 2519.791895327813,
+        "K3_mean_positive_wait_s": 274.83637620785936,
+        "K4_empty_mileage_rate": 0.18930923903622812,
+        "K5_regional_gini": 0.013610766138027171,
+        "delivered_count": 1022,
+        "timed_out_count": 30,
+        "cancelled_count": 14,
+        "unfinished_count": 0
+      }
+    },
+    {
+      "name": "S2_w_m.30_s.30_wait.05_sla.35",
+      "policy": {
+        "w_mileage": 0.3,
+        "w_slack": 0.3,
+        "w_waiting": 0.05,
+        "w_sla": 0.35,
+        "virtual_cost": 0.8,
+        "use_prediction": true,
+        "use_sla": true
+      },
+      "metrics": {
+        "K1_on_time_rate": 0.9863013698630136,
+        "K2_p95_delivery_s": 2345.939311115994,
+        "K3_mean_positive_wait_s": 274.3077364420808,
+        "K4_empty_mileage_rate": 0.14087427830800048,
+        "K5_regional_gini": 0.008271526756814208,
+        "delivered_count": 1022,
+        "timed_out_count": 14,
+        "cancelled_count": 14,
+        "unfinished_count": 0
+      }
+    }
+  ]
+}

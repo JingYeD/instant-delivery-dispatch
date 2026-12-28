@@ -1,0 +1,66 @@
+[
+  {
+    "strategy": "S0",
+    "orders": 16,
+    "riders": 60,
+    "trials": 3,
+    "cold_times_s": [
+      0.21310819999780506,
+      0.167184800026007,
+      0.19788579997839406
+    ],
+    "warm_time_s": 0.033615500025916845,
+    "cold_max_s": 0.21310819999780506,
+    "cold_mean_s": 0.19272626666740203,
+    "warm_target_s": 1.5,
+    "passed_cold": true
+  },
+  {
+    "strategy": "S1",
+    "orders": 16,
+    "riders": 60,
+    "trials": 3,
+    "cold_times_s": [
+      0.24916989996563643,
+      0.19944950001081452,
+      0.21301830001175404
+    ],
+    "warm_time_s": 0.06011199997738004,
+    "cold_max_s": 0.24916989996563643,
+    "cold_mean_s": 0.22054589999606833,
+    "warm_target_s": 1.5,
+    "passed_cold": true
+  },
+  {
+    "strategy": "S2",
+    "orders": 16,
+    "riders": 60,
+    "trials": 3,
+    "cold_times_s": [
+      0.18456839997088537,
+      0.23983790003694594,
+      0.1575963000068441
+    ],
+    "warm_time_s": 0.04450760001782328,
+    "cold_max_s": 0.23983790003694594,
+    "cold_mean_s": 0.19400086667155847,
+    "warm_target_s": 1.5,
+    "passed_cold": true
+  },
+  {
+    "strategy": "S3",
+    "orders": 16,
+    "riders": 60,
+    "trials": 3,
+    "cold_times_s": [
+      0.21529620001092553,
+      0.17242359998635948,
+      0.23730069998418912
+    ],
+    "warm_time_s": 0.09854739997535944,
+    "cold_max_s": 0.23730069998418912,
+    "cold_mean_s": 0.20834016666049138,
+    "warm_target_s": 1.5,
+    "passed_cold": true
+  }
+]

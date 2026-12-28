@@ -1,0 +1,30 @@
+{
+  "network_size": 200,
+  "orders": 16,
+  "riders": 60,
+  "strategy": "S3",
+  "network_build_seconds": 0.4720200999872759,
+  "cold_seconds": 14.583100699994247,
+  "warm_seconds": 0.47637659998144954,
+  "tables_cold": 32,
+  "tables_warm": 32,
+  "cache_hits": 21880,
+  "cache_misses": 32,
+  "peak_memory_mb": 36.515052795410156,
+  "pruning": {
+    "strategy": "S3",
+    "orders": 8,
+    "pruning_active_orders": 8,
+    "regret_orders": 0,
+    "regret_rate": 0.0,
+    "mismatch_rate": 0.0,
+    "mean_gap": 0.0,
+    "max_gap": 0.0,
+    "max_relative_gap": 0.0,
+    "mean_candidates_exact": 300.0,
+    "mean_candidates_pruned": 160.0,
+    "max_candidates_per_rider": 8,
+    "exact_seconds": 8.679368000011891,
+    "pruned_seconds": 2.036666299973149
+  }
+}

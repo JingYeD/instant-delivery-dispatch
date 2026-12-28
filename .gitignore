@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pydeps/
+.tmp-pip/
+.tmp-pw/
+results/web_state/
+.tmp-web-state/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+dist/
+build/
+
+# Frontend tooling
+node_modules/
+frontend/.pnpm-store/
+frontend/.tmp/
+frontend/.pnpm-home/
+
+# Env / editors
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+
+# Runtime outputs (experiment artifacts may be committed deliberately later)
+runs/
+results/tmp/
+*.log

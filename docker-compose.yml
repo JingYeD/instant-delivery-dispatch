@@ -1,0 +1,9 @@
+services:
+  dispatch-web:
+    build: .
+    image: dispatch-web:0.1.0
+    ports:
+      - "8000:8000"
+    environment:
+      DISPATCH_WEB_CONFIG: /app/configs/experiment-smoke.yaml
+    restart: unless-stopped

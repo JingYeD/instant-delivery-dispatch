@@ -1,0 +1,46 @@
+[
+  {
+    "strategy": "S0",
+    "seed": 42,
+    "epsilon": 0.1,
+    "digest_run1": "2e2300f5283cc9e7c65d609af6173d0d7992ededc2acddb5de114c32b63965fd",
+    "digest_run2": "2e2300f5283cc9e7c65d609af6173d0d7992ededc2acddb5de114c32b63965fd",
+    "events_identical": true,
+    "orders_identical": true,
+    "metrics_identical": true,
+    "match": true
+  },
+  {
+    "strategy": "S1",
+    "seed": 42,
+    "epsilon": 0.1,
+    "digest_run1": "48260e0cc4e9103ee9588583e10575dc091ced72de4677a7788ca3056ebe3d80",
+    "digest_run2": "48260e0cc4e9103ee9588583e10575dc091ced72de4677a7788ca3056ebe3d80",
+    "events_identical": true,
+    "orders_identical": true,
+    "metrics_identical": true,
+    "match": true
+  },
+  {
+    "strategy": "S2",
+    "seed": 42,
+    "epsilon": 0.1,
+    "digest_run1": "d4bef1a6a42d7cf12ba1f035af4d3efce58d00108579abfb5de8be0191ac8c12",
+    "digest_run2": "d4bef1a6a42d7cf12ba1f035af4d3efce58d00108579abfb5de8be0191ac8c12",
+    "events_identical": true,
+    "orders_identical": true,
+    "metrics_identical": true,
+    "match": true
+  },
+  {
+    "strategy": "S3",
+    "seed": 42,
+    "epsilon": 0.1,
+    "digest_run1": "2a800fff07cdc39e8be792f6484fbd742f15da3f50f5ae547d9bf4b8e2de1c61",
+    "digest_run2": "2a800fff07cdc39e8be792f6484fbd742f15da3f50f5ae547d9bf4b8e2de1c61",
+    "events_identical": true,
+    "orders_identical": true,
+    "metrics_identical": true,
+    "match": true
+  }
+]

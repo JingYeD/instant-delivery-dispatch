@@ -1,0 +1,60 @@
+{
+  "name": "reassignment-validation-5seed",
+  "scenario": {
+    "seed": 42,
+    "network_size": 60,
+    "spacing_m": 120.0,
+    "network_seed": 0,
+    "cache_size": 8192,
+    "horizon_s": 86400.0,
+    "drain_s": 7200.0,
+    "dispatch_interval_s": 300.0,
+    "snapshot_interval_s": 3600.0,
+    "riders": 60,
+    "rider_capacity": 3,
+    "base_rate_per_s": 0.0073,
+    "peak_windows": [
+      [
+        25200.0,
+        32400.0
+      ],
+      [
+        39600.0,
+        46800.0
+      ],
+      [
+        61200.0,
+        72000.0
+      ]
+    ],
+    "peak_multiplier": 3.0,
+    "promise_window_s": 2700.0,
+    "meal_prep_mean_s": 600.0,
+    "meal_prep_sigma_s": 180.0,
+    "meal_prep_min_s": 60.0,
+    "cancel_probability": 0.02,
+    "cancel_delay_min_s": 30.0,
+    "cancel_delay_max_s": 300.0,
+    "travel_noise_sigma": 0.1,
+    "travel_noise_min": 0.7,
+    "travel_noise_max": 1.5,
+    "region_side": 4,
+    "rider_start_nodes": null
+  },
+  "strategies": [
+    "S2",
+    "S2r",
+    "S3",
+    "S3r"
+  ],
+  "seeds": [
+    2001,
+    2002,
+    2003,
+    2004,
+    2005
+  ],
+  "epsilons": [
+    0.1
+  ]
+}

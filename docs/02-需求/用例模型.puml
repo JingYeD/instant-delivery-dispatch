@@ -1,0 +1,63 @@
+@startuml
+title 同城即时配送智能派单系统 - 用例模型 v0.1
+
+left to right direction
+
+actor "调度运营人员" as OP
+actor "算法视角使用者" as ANALYST
+actor "开发者（本组）" as DEV
+actor "指导教师" as TEACHER
+
+rectangle "同城即时配送智能派单系统 V1.0" {
+  usecase "UC-01\n生成订单与场景" as UC01
+  usecase "UC-02\n在线派单\n（插入 + 匹配）" as UC02
+  usecase "UC-03\n推进离散事件\n（暂停 / 继续 / 回放）" as UC03
+  usecase "UC-04\n采集指标与归因" as UC04
+  usecase "SC-1\n策略对比" as SC1
+  usecase "SC-2\n单次复盘" as SC2
+  usecase "SC-3\n敏感性扫描" as SC3
+  usecase "SC-4\n200×200 压测" as SC4
+}
+
+OP --> SC1
+OP --> SC2
+ANALYST --> SC1
+ANALYST --> SC2
+DEV --> SC3
+DEV --> SC4
+TEACHER --> SC1
+TEACHER --> SC4
+
+SC1 ..> UC01 : <<include>>
+SC1 ..> UC02 : <<include>>
+SC1 ..> UC03 : <<include>>
+SC1 ..> UC04 : <<include>>
+SC2 ..> UC02 : <<include>>
+SC2 ..> UC03 : <<include>>
+SC2 ..> UC04 : <<include>>
+SC3 ..> UC01 : <<include>>
+SC3 ..> UC04 : <<include>>
+SC4 ..> UC01 : <<include>>
+SC4 ..> UC03 : <<include>>
+
+note right of SC1
+  同一种子依次运行 S0-S3
+  比较 K1-K7 与效应分解
+end note
+
+note right of SC2
+  回放轨迹
+  查看某单的成本分解、候选集与指派理由
+end note
+
+note right of SC3
+  ε in {0, 10%, 20%}
+  其他条件固定
+end note
+
+note right of SC4
+  路网 200×200 仅改配置
+  压测可开剪枝并报遗憾率
+end note
+
+@enduml

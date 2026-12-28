@@ -1,0 +1,56 @@
+{
+  "url": "http://127.0.0.1:8766",
+  "auto_status": "四策略对比完成（种子 101，ε 0.1）。点击对比表右侧“看回放 / 理由”可切换任意策略。（页面打开时自动跑了一次）",
+  "strategy_buttons": 4,
+  "cards": [
+    "准时率\nK1\n100.0%\n23 单准时 · 0 单超时",
+    "P95 送达时长\nK2\n833.8 秒\n95% 的已送达订单不超过这个时长",
+    "空驶率\nK4\n37.9%\n没载任何订单时跑的路程 ÷ 总里程",
+    "平均等餐\nK3\n6.1 秒\n骑手到店后等出餐的平均时长（只计正等待）"
+  ],
+  "compare_rows_before": 4,
+  "compare_preview": [
+    "S0 逐单贪心\n基线\n\t95.7%\t831.1 秒\t40.8%\t—\t1\t看回放 / 理由",
+    "S1 批量匹配\n算法\n\t100.0%\t833.8 秒\t37.9%\t6.1 秒\t0\t看回放 / 理由"
+  ],
+  "run_tag": "run-0004 · S3 匹配 + 预测 · 种子 101 · ε 0.1",
+  "frames_max": 225,
+  "frame_slider_mid": "113 / 226 帧 · 总时长 1324.0 秒",
+  "frame_time": "仿真时间 600.0 秒",
+  "frame_info": "订单已派给骑手 · 订单 #14 · 骑手 #1",
+  "order_clicked": 1,
+  "explanation_preview": "第 1 次判断 · 仿真 120.0 秒 · 派给骑手 #2\n批量匹配：全局分配最优 · 总分 0.000（越小越好） · 比较了 4 个候选插入位置\nΔ里程（多跑的路）\n1560 米\nΔ松弛度（耽误的时间）\n0.0 秒\nΔ等餐（到店等待）\n0.0 秒\nSLA 惩罚项\n0.0 秒",
+  "export_info": {
+    "icsv": {
+      "name": "run-0004-metrics.csv",
+      "has_k1": true
+    },
+    "replay": {
+      "name": "run-0004-replay.json",
+      "frames": 226,
+      "expected": 226
+    },
+    "explain": {
+      "name": "run-0004-order-1-reason.json",
+      "attempts": 1,
+      "order": 1
+    },
+    "compare": {
+      "name": "compare-seed101-eps0.1.csv",
+      "rows": 5,
+      "has_s3": true
+    }
+  },
+  "export_ok": true,
+  "history_items_before": 4,
+  "history_items_after_reload": 8,
+  "ids_persisted_after_reload": true,
+  "status_after_open_history": "已从历史记录打开 run-0004（S3 匹配 + 预测，种子 101，ε 0.1）。",
+  "run_tag_after_select_s1": "run-0009 · S1 批量匹配 · 种子 101 · ε 0.1",
+  "status_after_select_s1": "已完成：S1 批量匹配。可以继续对比或切换策略。",
+  "verdict_after_select_s1": "S1 批量匹配：准时率 100.0%，共 23 单送达，其中 0 单超时，空驶率 37.9%。",
+  "compare_rows_after": 2,
+  "screenshot": "D:\\Users\\gcz\\软件工程\\dispatch\\results\\screenshots\\mvp_dashboard.png",
+  "js_errors": [],
+  "passed": true
+}

@@ -1,0 +1,30 @@
+# 200×200 完整日压测补充：seed 2001、S0（基础成本），与 S3 记录对照。
+name: stress-200x200-day-s0
+scenario:
+  network_size: 200
+  spacing_m: 120
+  network_seed: 0
+  cache_size: 8192
+  table_cache_size: 256
+  horizon_s: 86400
+  drain_s: 7200
+  dispatch_interval_s: 300
+  snapshot_interval_s: 3600
+  riders: 60
+  rider_capacity: 3
+  base_rate_per_s: 0.0073
+  peak_multiplier: 3.0
+  promise_window_s: 2700
+  meal_prep_mean_s: 600
+  meal_prep_sigma_s: 180
+  meal_prep_min_s: 60
+  cancel_probability: 0.02
+  travel_noise_sigma: 0.10
+  region_side: 4
+  peak_windows:
+    - [25200, 32400]
+    - [39600, 46800]
+    - [61200, 72000]
+strategies: [S0]
+seeds: [2001]
+epsilons: [0.1]

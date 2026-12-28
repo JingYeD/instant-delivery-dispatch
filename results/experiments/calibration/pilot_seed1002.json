@@ -1,0 +1,49 @@
+{
+  "seed": 1002,
+  "epsilon": 0.1,
+  "exploratory": true,
+  "rows": [
+    {
+      "name": "S0_baseline",
+      "metrics": {
+        "K1_on_time_rate": 0.9810756972111554,
+        "K2_p95_delivery_s": 2367.3027292210563,
+        "K3_mean_positive_wait_s": 338.15964718454717,
+        "K4_empty_mileage_rate": 0.10516652875465453,
+        "K5_regional_gini": 0.01240653912212289,
+        "delivered_count": 1004,
+        "timed_out_count": 19,
+        "cancelled_count": 8,
+        "unfinished_count": 0
+      }
+    },
+    {
+      "name": "S2_sla_focus",
+      "metrics": {
+        "K1_on_time_rate": 0.9970119521912351,
+        "K2_p95_delivery_s": 2173.2927896204324,
+        "K3_mean_positive_wait_s": 330.66043990495194,
+        "K4_empty_mileage_rate": 0.11674389480275517,
+        "K5_regional_gini": 0.0033815271672841874,
+        "delivered_count": 1004,
+        "timed_out_count": 3,
+        "cancelled_count": 8,
+        "unfinished_count": 0
+      }
+    },
+    {
+      "name": "S3_sla_focus",
+      "metrics": {
+        "K1_on_time_rate": 0.9890438247011952,
+        "K2_p95_delivery_s": 2295.561111959675,
+        "K3_mean_positive_wait_s": 336.20864684720624,
+        "K4_empty_mileage_rate": 0.12391751590832975,
+        "K5_regional_gini": 0.007452686520580982,
+        "delivered_count": 1004,
+        "timed_out_count": 11,
+        "cancelled_count": 8,
+        "unfinished_count": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+# 改派（K6）验证：主场景、全新验证种子 2001–2005，对照关闭/开启改派的 S2/S3。
+# S2r/S3r 使用与 S2/S3 相同的校准成本权重，仅额外启用“已派未取订单改派”。
+name: reassignment-validation-5seed
+scenario:
+  network_size: 60
+  spacing_m: 120
+  network_seed: 0
+  horizon_s: 86400
+  drain_s: 7200
+  dispatch_interval_s: 300
+  snapshot_interval_s: 3600
+  riders: 60
+  rider_capacity: 3
+  base_rate_per_s: 0.0073
+  peak_multiplier: 3.0
+  promise_window_s: 2700
+  meal_prep_mean_s: 600
+  meal_prep_sigma_s: 180
+  meal_prep_min_s: 60
+  cancel_probability: 0.02
+  travel_noise_sigma: 0.10
+  region_side: 4
+  peak_windows:
+    - [25200, 32400]
+    - [39600, 46800]
+    - [61200, 72000]
+strategies: [S2, S2r, S3, S3r]
+seeds: [2001, 2002, 2003, 2004, 2005]
+epsilons: [0.1]

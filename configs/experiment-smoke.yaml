@@ -1,0 +1,22 @@
+# 快速冒烟实验（几十秒内完成）：只验证 runner / 导出链路，不作为结论证据
+name: smoke
+scenario:
+  network_size: 12
+  riders: 4
+  rider_capacity: 2
+  horizon_s: 600
+  drain_s: 600
+  dispatch_interval_s: 120
+  snapshot_interval_s: 300
+  base_rate_per_s: 0.04
+  peak_windows: []
+  peak_multiplier: 1.0
+  promise_window_s: 900
+  meal_prep_mean_s: 120
+  meal_prep_sigma_s: 30
+  cancel_probability: 0.02
+  travel_noise_sigma: 0.1
+  region_side: 2
+strategies: [S0, S1, S2, S3]
+seeds: [101, 102]
+epsilons: [0.1]

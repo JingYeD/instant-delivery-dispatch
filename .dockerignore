@@ -1,0 +1,15 @@
+.git
+.gitignore
+.pydeps
+.tmp-pip
+.venv
+.pytest_cache
+.mypy_cache
+.ruff_cache
+__pycache__
+*.pyc
+*.egg-info
+results
+docs
+tests
+frontend

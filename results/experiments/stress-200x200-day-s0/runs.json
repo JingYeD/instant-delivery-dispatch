@@ -1,0 +1,47 @@
+[
+  {
+    "strategy": "S0",
+    "seed": 2001,
+    "epsilon": 0.1,
+    "metrics": {
+      "K1_on_time_rate": 0.46381243628950053,
+      "K2_p95_delivery_s": 5714.331214049296,
+      "K3_mean_positive_wait_s": 260.11446330515713,
+      "K4_empty_mileage_rate": 0.1040959860533085,
+      "K5_regional_gini": 0.11885515669767686,
+      "K6_mean_reassignment": 0.0,
+      "K7_timeout_attribution_counts": {
+        "meal_delay": 350,
+        "capacity_shortage": 0,
+        "decision_error": 176
+      },
+      "K7_timeout_attribution_shares": {
+        "meal_delay": 0.6653992395437263,
+        "capacity_shortage": 0.0,
+        "decision_error": 0.33460076045627374
+      },
+      "K8_max_decision_s": 5.328641399974003,
+      "K8_mean_decision_s": 0.7961875802210494,
+      "K8_p95_decision_s": 1.867638909991365,
+      "cache_hit_rate": 0.9932790484154315,
+      "total_orders": 987,
+      "delivered_count": 981,
+      "on_time_count": 455,
+      "timed_out_count": 526,
+      "cancelled_count": 6,
+      "unfinished_count": 0,
+      "positive_wait_samples": 404,
+      "delivered_duration_samples": 981,
+      "decision_sample_count": 268,
+      "total_distance_m": 14042040.0,
+      "empty_distance_m": 1461720.0,
+      "avg_delivery_s": 3033.6936563298373,
+      "mean_reassignment": 0.0,
+      "timeout_total": 526
+    },
+    "deterministic_digest": "c065fcac78e2fa176954d3cd743583b5e3fc17c09b73d8f19652a45ba708ea11",
+    "wall_time_s": 230.0000586999813,
+    "event_count": 9658,
+    "decision_count": 268
+  }
+]
