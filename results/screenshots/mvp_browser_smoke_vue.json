@@ -50,7 +50,7 @@
   "status_after_select_s1": "已完成：S1 批量匹配。可以继续对比或切换策略。",
   "verdict_after_select_s1": "S1 批量匹配：准时率 100.0%，共 23 单送达，其中 0 单超时，空驶率 37.9%。",
   "compare_rows_after": 2,
-  "screenshot": "results\\screenshots\\vue_dashboard_full.png",
+  "screenshot": "results\\screenshots\\mvp_dashboard.png",
   "js_errors": [],
   "passed": true
 }

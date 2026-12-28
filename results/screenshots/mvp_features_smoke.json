@@ -1,0 +1,11 @@
+{
+  "url": "http://127.0.0.1:8000",
+  "created_user": "smoke_customer_220300-640",
+  "created_order_note": "smoke-order-220300-640",
+  "tile_count": 12,
+  "logged_out": true,
+  "screenshot": "C:\\Users\\PC\\Documents\\deepseek-harness\\default-workspace\\myproject\\dispatch\\results\\screenshots\\mvp_admin_panel.png",
+  "map_screenshot": "C:\\Users\\PC\\Documents\\deepseek-harness\\default-workspace\\myproject\\dispatch\\results\\screenshots\\mvp_real_map.png",
+  "js_errors": [],
+  "passed": true
+}

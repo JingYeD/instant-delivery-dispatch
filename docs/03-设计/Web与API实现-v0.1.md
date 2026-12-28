@@ -1,6 +1,6 @@
-# Web 与 API 实现 v0.2（MVP 交互改版）
+# Web 与 API 实现 v0.3（MVP 交互 + 业务扩展）
 
-更新：2026-12-28。对应代码：`src/dispatch/web/app.py`、`src/dispatch/web/store.py`、`frontend/`（Vue 3 + Vite）、`src/dispatch/web/static/`（构建产物）、`src/dispatch/simulation/replay.py`。
+更新：2026-12-28（用户管理 / 订单 CRUD / 真实地图扩展）。对应代码：`src/dispatch/web/app.py`、`src/dispatch/web/store.py`、`src/dispatch/web/business.py`、`frontend/`（Vue 3 + Vite + Leaflet）、`src/dispatch/web/static/`（构建产物）、`src/dispatch/simulation/replay.py`。
 
 ## 已实现接口
 
@@ -21,6 +21,20 @@
 | GET | `/api/runs/{id}/export/replay.json` | 完整回放帧 JSON 下载 |
 | GET | `/api/runs/{id}/export/result.json` | 完整结果 JSON（摘要/指标/回放/全部解释） |
 | GET | `/api/runs/{id}/export/explanation/{order_id}.json` | 单订单派单理由 JSON 下载 |
+| POST | `/api/auth/login` | body `{username,password}`；验证后设置 HttpOnly 会话 Cookie `dispatch_session` |
+| POST | `/api/auth/logout` | 删除当前会话并清 Cookie |
+| GET | `/api/auth/me` | 返回 `{user}`；未登录/会话失效时 `user=null`（200，避免前端控制台账 401） |
+| GET | `/api/users` | admin 列出用户（含 order_count；不返回 password_hash）；可选 `role` 过滤 |
+| GET | `/api/users/{id}` | admin 查看单个用户 |
+| POST | `/api/users` | admin 创建用户（username/display_name/phone/role/password/active） |
+| PATCH | `/api/users/{id}` | admin 修改用户（可选改密、角色、启停用、手机等；保护最后一个活跃管理员和当前登录管理员） |
+| DELETE | `/api/users/{id}` | admin 删除用户；不能删当前用户；有订单的用户返回 409 |
+| GET | `/api/customers` | admin/dispatcher 列出 `customer` 角色用户（供订单客户选择） |
+| GET | `/api/orders` | admin/dispatcher 列出订单；可选 `customer_id`、`status` 过滤；订单带 customer_name |
+| GET | `/api/orders/{id}` | admin/dispatcher 查看单个订单 |
+| POST | `/api/orders` | admin/dispatcher 创建订单（customer_id、取/送节点、created_s、promised_s、status、note） |
+| PATCH | `/api/orders/{id}` | admin/dispatcher 修改订单；校验 customer 角色、节点范围、承诺时间不早于下单时间 |
+| DELETE | `/api/orders/{id}` | admin/dispatcher 删除订单 |
 
 ## 新版前端（2026-12-28 重做）
 
@@ -32,11 +46,17 @@
 6. **订单理由**：右侧订单列表直接点击，不再手输订单号；显示派给哪个骑手、候选数、总分与 Δ里程 / Δ松弛度 / Δ等餐 / SLA 四项成本分解。
 7. **导出按钮**：指标 CSV、指标 JSON、回放 JSON、完整结果 JSON、当前订单理由 JSON、对比表 CSV（前端生成）。
 8. **历史运行记录**：每次运行（含自动对比产生的 4 条）写入本机 SQLite；刷新页面/重启服务后记录仍在，可点“打开结果”恢复指标、回放和理由。默认数据库 `results/web_state/runs.sqlite3`（gitignore），可用 `DISPATCH_WEB_DATA_DIR` 或 `create_app(data_dir=...)` 改位置。
+9. **真实地图**（2026-12-28 扩展）：回放区提供 `Canvas 俯视图 / 真实地图（OpenStreetMap）` 切换；Leaflet 以 OSM 为底图，按当前帧绘制骑手/取送点/在途线和选中订单轨迹。合成路网投影到固定演示锚点（上海）；地理坐标只用于可视化，不改变仿真距离/指标。
+10. **业务后台**（2026-12-28 扩展）：`BusinessAdmin` 组件提供登录、用户管理（admin/dispatcher/customer）、订单 CRUD；admin 可管理用户，admin/dispatcher 可管理订单；customer 仅作为订单客户。默认管理员 `admin / admin123`（`DISPATCH_ADMIN_USERNAME`/`DISPATCH_ADMIN_PASSWORD` 可覆盖）。
 
 ## 功能边界
 
-- 运行存储：本地 SQLite（标准库 sqlite3，WAL），仅本地单进程；没有用户/权限/并发写入保证；PostgreSQL 未接。
-- 前端已迁移 **Vue 3 + Vite**（`frontend/`），构建到 `src/dispatch/web/static/`；旧原生页面保留在 `/legacy`；本环境无法在真实浏览器复测，已通过 Vite build、Vitest/jsdom 组件测试和 FastAPI 静态资源测试验证。
+- 运行存储：本地 SQLite（标准库 sqlite3，WAL），仅本地单进程；PostgreSQL 未接。
+- 用户/会话/订单存储：`results/web_state/business.sqlite3`（与 runs.sqlite3 分文件）。密码使用 PBKDF2-SHA256（16 字节盐、200k 迭代）；会话 token 仅以 SHA-256 摘要入库，Cookie 为 HttpOnly/SameSite=Lax、7 天有效。属于本地 MVP 认证，不含找回密码/验证码/限流/CSRF 专用令牌/审计与生产级权限矩阵。
+- 角色：`admin`（可管理用户与订单）、`dispatcher`（可管理订单、可读客户列表）、`customer`（作为订单客户的账号；可登录但无后台权限）。
+- 订单 CRUD 是业务订单台账，**与仿真场景生成解耦**：订单不会自动进入当前仿真运行；真实地图回放仍使用配置/种子生成订单。订单取/送节点受当前 Web 配置的网络规模校验。
+- 真实地图依赖浏览器访问 OpenStreetMap 瓦片；合成路网是演示地理锚点投影，非真实城市路网。
+- 前端已迁移 **Vue 3 + Vite**（`frontend/`，另加 Leaflet 1.9.4），构建到 `src/dispatch/web/static/`；旧原生页面保留在 `/legacy`；基础页与扩展功能均已用本机 Edge 无头 Playwright 复测。
 - 默认只加载小规模 smoke 配置以保证交互响应 <1s；可通过 `DISPATCH_WEB_CONFIG` 或 `--config` 指向 `experiment-main.yaml`（注意单次交互运行约 10–30 秒，历史帧体积也会变大）。
 - 页面导出的是**单次运行**数据；全套 5 种子实验/ε 扫描仍用命令行 `python -m dispatch experiment`。
 - 启动：`python -m dispatch web --port 8000`，或双击仓库根 `start-mvp.cmd`。
@@ -44,6 +64,9 @@
 ## 自动化验证
 
 - `tests/unit/test_web_api.py`：Vue 入口与 `/assets`、`/legacy`、health/config、未知策略/非法 ε、单次运行、回放（完整/仅决策/截断）、解释、所有导出接口、**关闭并重开 app 后 SQLite 历史仍在且 run 编号继续递增**、404。
-- `frontend/tests/App.spec.js`（Vitest + jsdom）：自动四策略对比、指标/对比/回放/解释/历史渲染、启用改派开关；已通过。
+- `tests/unit/test_auth_users_orders.py`：密码哈希、登录/me/登出、admin 用户 CRUD、角色与最后一个管理员保护、订单 CRUD 与节点/时间/客户校验、订单关联用户删除保护、dispatcher 权限与改密。
+- `frontend/tests/App.spec.js`（Vitest + jsdom）：自动四策略对比、指标/对比/回放/解释/历史渲染、启用改派开关。
+- `frontend/tests/BusinessAdmin.spec.js`（Vitest + jsdom）：登录、创建用户、切换订单页、创建订单。
 - `tests/unit/test_pause_replay.py`：暂停/继续与连续运行等价、回放最终状态一致。
-- `scripts/smoke_web_playwright.py`：迁移前原生页面的 Edge headless 冒烟记录于 `results/screenshots/mvp_browser_smoke.json`（`passed=true`，JS 错误 0）；Vue 新版尚未在本环境真实浏览器复测。
+- `scripts/smoke_web_playwright.py`：基础 Vue 页 Edge headless 冒烟；`results/screenshots/mvp_browser_smoke.json` 与 `mvp_browser_smoke_vue.json`（`passed=true`，JS 错误 0）。
+- `scripts/smoke_features_playwright.py`：扩展功能 Edge headless 冒烟（真实地图瓦片、登录、建用户、建订单、退出）；`results/screenshots/mvp_features_smoke.json`（`passed=true`，JS 错误 0）。

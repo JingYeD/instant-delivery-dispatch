@@ -2,7 +2,7 @@
 
 日期：2026-12-25（2026-12-28 同步）　　状态：结项材料候选稿（需求/设计评审会签、用户试用/视频待补）
 
-> 2026-12-28 同步：项目实践报告/答辩 PPT 已按 D-010 校准验证、S0n 最近骑手基线、旧 seeds 校准 ε 扫描、200×200 多种子/多策略矩阵与峰值内存、Vue 3 + Vite、Docker/CI 实测及最新测试计数重建；旧 v0.1 负结果保留为过程证据。当前代码与最新结论以 [根 README](../README.md)、[HANDOFF](../HANDOFF.md)、`docs/04-测试/` 和性能基线报告为准。
+> 2026-12-28 同步：项目实践报告/答辩 PPT 已按 D-010 校准验证、S0n 最近骑手基线、旧 seeds 校准 ε 扫描、200×200 多种子/多策略矩阵与峰值内存、Vue 3 + Vite、Docker/CI 实测、用户管理/订单 CRUD/真实地图扩展及最新测试计数重建；旧 v0.1 负结果保留为过程证据。当前代码与最新结论以 [根 README](../README.md)、[HANDOFF](../HANDOFF.md)、`docs/04-测试/` 和性能基线报告为准。
 
 ## 正式文档（可编辑源 + PDF 预览）
 
@@ -19,7 +19,7 @@
 
 ## 测试、实验与性能证据
 
-- [测试报告](../docs/04-测试/测试报告-v0.1.md)：79 Python tests + 1 Vue/Vitest 项，覆盖率 88.12%，ruff/mypy 通过
+- [测试报告](../docs/04-测试/测试报告-v0.1.md)：84 Python tests + 2 Vue/Vitest 项，覆盖率 87.65%，ruff/mypy 通过
 - [主实验报告](../results/experiments/main-5seed-eps010/report.md)：5种子×4策略，20次（旧 v0.1 权重历史结果）；原始 `runs.json/csv`、聚合 `aggregate.csv`、效应 `effects.csv`
 - [ε 扫描报告](../results/experiments/epsilon-scan-5seed/report.md)：ε∈{0,.1,.2}，60次（旧权重历史）
 - [权重校准验证](../docs/04-测试/权重校准验证-v0.1.md)：D-010 校准权重在全新 seeds 2001–2005 验证优于 S0
@@ -48,5 +48,6 @@ python -m dispatch web --port 8000
 1. 两段实际录制视频（3–5 分钟成果、5–8 分钟开发过程）；本包只有 5 分钟讲稿。
 2. 需求/设计评审双方签字的正式 v1.0 会签、4 次迭代评审记录、用户试用报告。
 3. 用户/部署手册仍为 v0.1 草案（当前部署手册覆盖运行方式），未写独立完整用户手册。
-4. PostgreSQL 持久化未做；本地 Web 历史已使用 SQLite。
+4. PostgreSQL 持久化未做；本地 Web 运行历史、用户/会话、订单均使用 SQLite（`runs.sqlite3` + `business.sqlite3`）。
 5. K7 归因规则、K10/K11 指标口径与取消规则仍需评审冻结；旧 seeds 42–46 主实验目录保留 v0.1 历史数据，D-010 校准验证与校准 ε 扫描结果见 `results/experiments/`。
+6. 用户管理/订单 CRUD 已实现，但认证是本地 MVP 级别；订单台账与仿真场景生成解耦；真实地图依赖 OSM 外网瓦片，合成路网为上海演示锚点投影。

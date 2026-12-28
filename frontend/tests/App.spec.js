@@ -62,6 +62,9 @@ describe('Vue dashboard', () => {
     runs = new Map()
     global.fetch = vi.fn(async (url, opts = {}) => {
       const method = (opts.method || 'GET').toUpperCase()
+      if (url === '/api/auth/me') {
+        return { ok: true, status: 200, json: async () => ({ user: null }) }
+      }
       if (url === '/api/config') {
         return {
           ok: true, status: 200,

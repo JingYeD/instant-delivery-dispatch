@@ -93,7 +93,20 @@
       <p class="lead">下面显示当前选中策略的一次运行：拖动时间条或点播放；右边点任意订单，立刻看到它的成本分解和派单理由。</p>
       <div class="replay-grid">
         <div class="canvas-box">
-          <canvas ref="canvasRef" id="canvas" width="820" height="580"></canvas>
+          <div class="view-switch">
+            <button class="btn-small" :class="{ active: !state.mapMode }" @click="setMapMode(false)">Canvas 俯视图</button>
+            <button class="btn-small" :class="{ active: state.mapMode }" @click="setMapMode(true)">真实地图（OpenStreetMap）</button>
+          </div>
+          <canvas v-show="!state.mapMode" ref="canvasRef" id="canvas" width="820" height="580"></canvas>
+          <MapView
+            v-if="state.mapMode"
+            :frames="state.frames"
+            :frame-index="state.frameIndex"
+            :orders="state.orders"
+            :network-size="state.networkSize"
+            :spacing-m="state.spacingM"
+            :selected-order="state.selectedOrder"
+          />
           <div class="legend">
             <span><i class="dot" style="background:#8896a8"></i>空闲骑手</span>
             <span><i class="dot" style="background:#1f6feb"></i>在途骑手</span>
@@ -131,12 +144,16 @@
       <div id="historyList" :class="historyClass" v-html="historyHtml" @click="onHistoryClick"></div>
     </section>
 
+    <BusinessAdmin />
+
     <div class="foot">同城即时配送智能派单系统 · 可交互 MVP · 运行历史保存在本机 SQLite（results/web_state），重启仍在</div>
   </main>
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import BusinessAdmin from './components/BusinessAdmin.vue'
+import MapView from './components/MapView.vue'
 
 const CARD_STRATS = [
   { id: 'S0', mark: '基线', name: '逐单贪心', desc: '逐单选择成本最低的骑手 · 只用基础信息' },
@@ -192,6 +209,8 @@ const state = reactive({
   frames: [],
   orders: [],
   networkSize: 12,
+  spacingM: 120,
+  mapMode: false,
   frameIndex: 0,
   timer: null,
   selectedOrder: null,
@@ -229,6 +248,10 @@ function onReassignToggle(e) {
   state.runs = {}
   state.runKey = runKey()
   setStatus(state.reassignOn ? '已启用改派：S2/S3 将按 S2r/S3r 运行（点击运行或一键对比）。' : '已关闭改派：恢复 S0–S3 原策略。')
+}
+function setMapMode(on) {
+  state.mapMode = on
+  if (!on) nextTick(() => draw())
 }
 
 async function api(path, opts) {
@@ -695,6 +718,7 @@ onMounted(async () => {
     if (cfg.seeds && cfg.seeds.length) state.seed = cfg.seeds[0]
     if (cfg.epsilons && cfg.epsilons.length) state.epsilon = String(cfg.epsilons[0])
     if (cfg.default_strategy && ['S0', 'S1', 'S2', 'S3'].includes(cfg.default_strategy)) state.strategy = cfg.default_strategy
+    state.spacingM = Number(cfg.scenario?.spacing_m) || 120
     selectStrategy(state.strategy)
     setStatus('已就绪：正在自动运行一次四策略对比，马上出结果…')
     draw()
@@ -731,6 +755,7 @@ table.compare{width:100%;border-collapse:collapse;font-size:13px}table.compare t
 .exportbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px;padding-top:11px;border-top:1px solid #edf1f6;font-size:12px;color:var(--muted)}.exportbar button{font-size:12px;padding:5px 10px;border-radius:7px;background:#f8fbff}.exportbar button:hover{border-color:var(--primary);color:#1e5aa8}
 .history-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.history-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:#fbfdff;font-size:12px}.history-item .hmain{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.history-item .hid{font-weight:700;color:var(--navy)}.history-item .hmeta{color:var(--muted)}.history-item .hk1{font-weight:700;color:var(--green)}.history-empty{font-size:12px;color:var(--muted);padding:10px;background:#f8fafc;border-radius:8px}
 .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}.muted{color:var(--muted)}.mono{font-variant-numeric:tabular-nums}
+.view-switch{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.view-switch .active{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
 @media(max-width:1050px){.strategy-grid{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.replay-grid{grid-template-columns:1fr}.orderpanel{border-left:0;padding-left:0;border-top:1px solid #edf1f6;padding-top:15px}}
 @media(max-width:640px){.wrap{padding:14px}.panel{padding:17px}.topbar{padding:18px}.strategy-grid,.cards,.history-list{grid-template-columns:1fr}}
 </style>

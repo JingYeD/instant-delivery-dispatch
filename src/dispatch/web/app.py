@@ -15,10 +15,10 @@ from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from dispatch import __version__
 from dispatch.dispatch.strategies import DEFAULT_REGISTRY
@@ -26,18 +26,67 @@ from dispatch.experiment.config import load_experiment_spec
 from dispatch.experiment.runner import ExperimentSpec, flatten_metrics
 from dispatch.simulation.engine import run_simulation
 from dispatch.simulation.scenario import generate_scenario
+from dispatch.web.business import ORDER_STATUSES, ROLES, SESSION_TTL, BusinessStore
 from dispatch.web.store import RunStore
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _DEFAULT_CONFIG = _REPO_ROOT / "configs" / "experiment-smoke.yaml"
 _DEFAULT_DATA_DIR = _REPO_ROOT / "results" / "web_state"
 _STATIC = Path(__file__).resolve().parent / "static" / "index.html"
+SESSION_COOKIE = "dispatch_session"
+ROLE_PATTERN = r"^(admin|dispatcher|customer)$"
+ORDER_STATUS_PATTERN = r"^(pending|assigned|picked_up|delivering|delivered|timed_out|cancelled)$"
 
 
 class RunRequest(BaseModel):
     strategy: str = "S3"
     seed: int | None = None
     epsilon: float | None = None
+
+
+class LoginRequest(BaseModel):
+    username: str = Field(min_length=1, max_length=64)
+    password: str = Field(min_length=1, max_length=128)
+
+
+class UserCreate(BaseModel):
+    username: str = Field(min_length=3, max_length=32, pattern=r"^[A-Za-z0-9_.-]+$")
+    display_name: str = Field(min_length=1, max_length=64)
+    phone: str = Field(default="", max_length=32)
+    role: str = Field(default="customer", pattern=ROLE_PATTERN)
+    password: str = Field(min_length=6, max_length=128)
+    active: bool = True
+
+
+class UserUpdate(BaseModel):
+    username: str | None = Field(
+        default=None, min_length=3, max_length=32, pattern=r"^[A-Za-z0-9_.-]+$"
+    )
+    display_name: str | None = Field(default=None, min_length=1, max_length=64)
+    phone: str | None = Field(default=None, max_length=32)
+    role: str | None = Field(default=None, pattern=ROLE_PATTERN)
+    active: bool | None = None
+    password: str | None = Field(default=None, min_length=6, max_length=128)
+
+
+class OrderCreate(BaseModel):
+    customer_id: int = Field(ge=1)
+    pickup_node: int = Field(ge=0)
+    dropoff_node: int = Field(ge=0)
+    created_s: float = Field(ge=0)
+    promised_s: float
+    status: str = Field(default="pending", pattern=ORDER_STATUS_PATTERN)
+    note: str = Field(default="", max_length=500)
+
+
+class OrderUpdate(BaseModel):
+    customer_id: int | None = Field(default=None, ge=1)
+    pickup_node: int | None = Field(default=None, ge=0)
+    dropoff_node: int | None = Field(default=None, ge=0)
+    created_s: float | None = Field(default=None, ge=0)
+    promised_s: float | None = None
+    status: str | None = Field(default=None, pattern=ORDER_STATUS_PATTERN)
+    note: str | None = Field(default=None, max_length=500)
 
 
 def _attachment(filename: str) -> dict[str, str]:
@@ -51,12 +100,43 @@ def create_app(
     spec: ExperimentSpec = load_experiment_spec(path)
     data_root = Path(data_dir or os.environ.get("DISPATCH_WEB_DATA_DIR") or _DEFAULT_DATA_DIR)
     store = RunStore(data_root / "runs.sqlite3")
+    business = BusinessStore(data_root / "business.sqlite3")
+    business.ensure_admin(
+        os.environ.get("DISPATCH_ADMIN_USERNAME", "admin"),
+        os.environ.get("DISPATCH_ADMIN_PASSWORD", "admin123"),
+    )
     app = FastAPI(title="dispatch 同城即时配送智能派单系统", version=__version__)
     app.state.spec = spec
     app.state.store = store
+    app.state.business = business
+    network_size = spec.scenario.network_size
+    max_node = network_size * network_size
     assets_dir = _STATIC.parent / "assets"
     if assets_dir.is_dir():
         app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
+    def _session_user(request: Request) -> dict[str, Any]:
+        token = request.cookies.get(SESSION_COOKIE)
+        if not token:
+            raise HTTPException(401, "请先登录")
+        user = business.user_for_session(token)
+        if user is None:
+            raise HTTPException(401, "登录已失效，请重新登录")
+        return user
+
+    def _staff(user: dict[str, Any] = Depends(_session_user)) -> dict[str, Any]:
+        if user.get("role") not in ("admin", "dispatcher"):
+            raise HTTPException(403, "需要运营或管理员权限")
+        return user
+
+    def _admin(user: dict[str, Any] = Depends(_session_user)) -> dict[str, Any]:
+        if user.get("role") != "admin":
+            raise HTTPException(403, "需要管理员权限")
+        return user
+
+    def _validate_node(node: int, label: str) -> None:
+        if not 0 <= node < max_node:
+            raise HTTPException(400, f"{label}越界（0..{max_node - 1}）")
 
     def payload_or_404(run_id: str) -> dict[str, Any]:
         try:
@@ -179,6 +259,194 @@ def create_app(
             content=explanation,
             headers=_attachment(f"{run_id}-order-{order_id}.json"),
         )
+
+    @app.post("/api/auth/login")
+    def auth_login(body: LoginRequest, response: Response) -> dict[str, object]:
+        user = business.authenticate(body.username, body.password)
+        if user is None:
+            raise HTTPException(401, "用户名或密码错误")
+        token = business.create_session(int(user["id"]))
+        response.set_cookie(
+            SESSION_COOKIE,
+            token,
+            max_age=int(SESSION_TTL.total_seconds()),
+            httponly=True,
+            samesite="lax",
+            path="/",
+        )
+        return {"user": user}
+
+    @app.post("/api/auth/logout")
+    def auth_logout(request: Request, response: Response) -> dict[str, object]:
+        token = request.cookies.get(SESSION_COOKIE)
+        if token:
+            business.delete_session(token)
+        response.delete_cookie(SESSION_COOKIE, path="/")
+        return {"ok": True}
+
+    @app.get("/api/auth/me")
+    def auth_me(request: Request) -> dict[str, object]:
+        token = request.cookies.get(SESSION_COOKIE)
+        user = business.user_for_session(token) if token else None
+        return {"user": user}
+
+    @app.get("/api/users")
+    def list_users(
+        role: str | None = Query(default=None),
+        _: dict[str, Any] = Depends(_admin),
+    ) -> list[dict[str, Any]]:
+        if role is not None and role not in ROLES:
+            raise HTTPException(400, f"未知角色: {role}")
+        return business.list_users(role=role)
+
+    @app.get("/api/users/{user_id}")
+    def get_user(user_id: int, _: dict[str, Any] = Depends(_admin)) -> dict[str, Any]:
+        try:
+            return business.get_user(user_id)
+        except KeyError as exc:
+            raise HTTPException(404, f"用户不存在: {user_id}") from exc
+
+    @app.post("/api/users")
+    def create_user(body: UserCreate, _: dict[str, Any] = Depends(_admin)) -> dict[str, Any]:
+        try:
+            return business.create_user(
+                username=body.username,
+                display_name=body.display_name,
+                phone=body.phone,
+                role=body.role,
+                password=body.password,
+                active=body.active,
+            )
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+
+    @app.patch("/api/users/{user_id}")
+    def update_user(
+        user_id: int,
+        body: UserUpdate,
+        admin: dict[str, Any] = Depends(_admin),
+    ) -> dict[str, Any]:
+        try:
+            target = business.get_user(user_id)
+        except KeyError as exc:
+            raise HTTPException(404, f"用户不存在: {user_id}") from exc
+        new_role = body.role if body.role is not None else target["role"]
+        new_active = body.active if body.active is not None else target["active"]
+        if (
+            target["role"] == "admin"
+            and target["active"]
+            and (new_role != "admin" or not new_active)
+            and business.count_active_admins() <= 1
+        ):
+            raise HTTPException(400, "不能停用或降级最后一个活跃管理员")
+        if user_id == int(admin["id"]) and (new_role != "admin" or not new_active):
+            raise HTTPException(400, "不能停用或降级当前登录的管理员")
+        if (
+            target["role"] == "customer"
+            and new_role != "customer"
+            and int(target.get("order_count", 0)) > 0
+        ):
+            raise HTTPException(409, "该用户存在订单，不能修改角色")
+        try:
+            return business.update_user(
+                user_id,
+                username=body.username,
+                display_name=body.display_name,
+                phone=body.phone,
+                role=body.role,
+                active=body.active,
+                password=body.password,
+            )
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+
+    @app.delete("/api/users/{user_id}")
+    def delete_user(user_id: int, admin: dict[str, Any] = Depends(_admin)) -> dict[str, object]:
+        try:
+            target = business.get_user(user_id)
+        except KeyError as exc:
+            raise HTTPException(404, f"用户不存在: {user_id}") from exc
+        if user_id == int(admin["id"]):
+            raise HTTPException(400, "不能删除当前登录用户")
+        if target["role"] == "admin" and target["active"] and business.count_active_admins() <= 1:
+            raise HTTPException(400, "不能删除最后一个活跃管理员")
+        try:
+            business.delete_user(user_id)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        return {"ok": True}
+
+    @app.get("/api/customers")
+    def list_customers(_: dict[str, Any] = Depends(_staff)) -> list[dict[str, Any]]:
+        return business.list_users(role="customer")
+
+    @app.get("/api/orders")
+    def list_orders(
+        customer_id: int | None = Query(default=None, ge=1),
+        status: str | None = Query(default=None),
+        _: dict[str, Any] = Depends(_staff),
+    ) -> list[dict[str, Any]]:
+        if status is not None and status not in ORDER_STATUSES:
+            raise HTTPException(400, f"未知订单状态: {status}")
+        return business.list_orders(customer_id=customer_id, status=status)
+
+    @app.get("/api/orders/{order_id}")
+    def get_order(order_id: int, _: dict[str, Any] = Depends(_staff)) -> dict[str, Any]:
+        try:
+            return business.get_order(order_id)
+        except KeyError as exc:
+            raise HTTPException(404, f"订单不存在: {order_id}") from exc
+
+    @app.post("/api/orders")
+    def create_order(body: OrderCreate, _: dict[str, Any] = Depends(_staff)) -> dict[str, Any]:
+        _validate_node(body.pickup_node, "取货节点")
+        _validate_node(body.dropoff_node, "送达节点")
+        try:
+            return business.create_order(
+                customer_id=body.customer_id,
+                pickup_node=body.pickup_node,
+                dropoff_node=body.dropoff_node,
+                created_s=body.created_s,
+                promised_s=body.promised_s,
+                status=body.status,
+                note=body.note,
+            )
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @app.patch("/api/orders/{order_id}")
+    def update_order(
+        order_id: int,
+        body: OrderUpdate,
+        _: dict[str, Any] = Depends(_staff),
+    ) -> dict[str, Any]:
+        if body.pickup_node is not None:
+            _validate_node(body.pickup_node, "取货节点")
+        if body.dropoff_node is not None:
+            _validate_node(body.dropoff_node, "送达节点")
+        try:
+            return business.update_order(
+                order_id,
+                customer_id=body.customer_id,
+                pickup_node=body.pickup_node,
+                dropoff_node=body.dropoff_node,
+                created_s=body.created_s,
+                promised_s=body.promised_s,
+                status=body.status,
+                note=body.note,
+            )
+        except KeyError as exc:
+            raise HTTPException(404, f"订单不存在: {order_id}") from exc
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @app.delete("/api/orders/{order_id}")
+    def delete_order(order_id: int, _: dict[str, Any] = Depends(_staff)) -> dict[str, object]:
+        try:
+            business.delete_order(order_id)
+        except KeyError as exc:
+            raise HTTPException(404, f"订单不存在: {order_id}") from exc
+        return {"ok": True}
 
     @app.get("/legacy", response_class=HTMLResponse)
     def legacy_dashboard() -> HTMLResponse:

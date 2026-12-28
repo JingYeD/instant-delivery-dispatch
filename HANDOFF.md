@@ -86,7 +86,7 @@ python -m dispatch web --port 8000
 - 200×200 压测（2026-12-28）：单批 16单/60骑手冷决策 14.58s、热 0.48s、32 张距离表、峰值约 36.5MB；完整日（seed 2001、S3、`table_cache_size=256`、987 单）260.8s（另一次 223.4s），距离表保留 256 张/淘汰 2434 张，`cache_hit_rate` 99.71%，K1=0.591 仅压测记录；补充 S0 完整日 230.0s、K1=0.464（`scripts/run_pruning_benchmark.py`、`scripts/run_stress_200.py`、`scripts/run_stress_200_day.py`）
 - 200×200 多种子/多策略完整日矩阵（2026-12-28）：3 seed（2001–2003）× 4 策略（S0–S3），每组合独立子进程测量进程峰值 RSS；峰值 233.3–234.5MB（基线约25MB），LRU 256 每次生效；墙钟均值 S0 280.1s、S1 269.7s、S2 239.6s、S3 234.8s（`scripts/run_stress_200_day_matrix.py`、`results/benchmarks/stress-200x200-day-matrix.json`、`results/experiments/stress-200x200-day-matrix/report.md`）
 
-### 2.5 Web MVP（Vue 3 + Vite + Canvas）
+### 2.5 Web MVP（Vue 3 + Vite + Canvas / Leaflet）
 
 - 页面打开自动跑同种子/ε 的 **S0–S3 四策略对比**
 - 四张策略卡、单独运行、一键对比、改种子/ε 重跑；参数行可选“启用改派”（S2→S2r、S3→S3r）
@@ -96,11 +96,13 @@ python -m dispatch web --port 8000
 - 订单列表直接点击看派单理由（派给谁、得分、候选数、成本分项）
 - **结果导出**：指标 CSV/JSON、回放 JSON、完整结果 JSON、当前订单理由 JSON、对比表 CSV
 - **SQLite 历史运行记录**：`results/web_state/runs.sqlite3`，刷新/重启后仍在，可打开历史恢复指标/回放/理由
-- 自动浏览器验证记录：`results/screenshots/mvp_browser_smoke.json`（JS 错误 0，导出下载与刷新持久化均通过）
+- **真实地图回放（2026-12-28 扩展）**：回放区切换 Leaflet + OpenStreetMap，显示当前帧骑手/订单与合成路网演示边界；需要浏览器访问 OSM 瓦片
+- **业务后台（2026-12-28 扩展）**：本地登录（PBKDF2 + HttpOnly 会话 Cookie）、admin/dispatcher/customer 用户 CRUD、订单 CRUD；用户/会话/订单在 `results/web_state/business.sqlite3`；默认管理员 `admin / admin123`（环境变量可覆盖）
+- 自动浏览器验证记录：`results/screenshots/mvp_browser_smoke.json`（基础链路，JS 错误 0）；扩展功能 `mvp_features_smoke.json`（地图瓦片加载、登录、建用户、建订单、退出均通过）
 
 ### 2.6 质量与文档
 
-- **79 Python tests passed + 1 Vue/Vitest 组件测试；覆盖率 88.12%；ruff / mypy --strict 通过**
+- **84 Python tests passed + 2 Vue/Vitest 组件测试；覆盖率 87.65%；ruff / mypy --strict 通过**
 - 已有文档：SRS/信息结构表/指标字典/用例模型、架构/接口契约/算法设计/仿真设计/Web API、测试报告、性能基线、实验分析、部署手册、结项报告/PPT（2026-12-28 已同步候选稿，见 `docs/`、`submission/`）
 - 运行说明与截图：`MVP使用说明.md`、`results/screenshots/mvp_dashboard.png`
 
@@ -120,7 +122,7 @@ python -m dispatch web --port 8000
 
 - 前端已迁移 **Vue 3 + Vite**；旧原生页面保留 `/legacy`。新版 Vue 页面已通过 Vite build、Vitest/jsdom、FastAPI 静态资源测试，并完成真实 Edge 无头 Playwright 端到端冒烟（`results/screenshots/mvp_browser_smoke_vue.json`，passed=true，JS 错误 0）
 - 页面只做单次小场景运行/对比与历史查看；多 seed 5 次批量实验、ε 扫描仍靠命令行，页面没有任务队列/进度条
-- 仅有本地 SQLite 历史；**PostgreSQL 未接**；无登录/权限/并发保证（MVP 范围外）
+- 本地 SQLite 已拆分 `runs.sqlite3`（仿真历史）与 `business.sqlite3`（用户/会话/订单）；**PostgreSQL 未接**；登录、用户管理、订单 CRUD 已实现，但认证是 MVP 级别（无找回密码/验证码/限流/CSRF 专用令牌），仍是本地单进程，无并发/高可用保证
 - Dockerfile / docker-compose / CI workflow 已有；GitHub Actions `ci` 已实际执行并通过（run 52291346299），含前端构建/测试、Python 检查、Docker build 与容器 `/api/health` + Vue 页面/JS 资源冒烟；本地无 Docker，因此未做本地镜像构建
 - 没有正式火焰图 / 深度性能剖析
 
@@ -136,7 +138,7 @@ python -m dispatch web --port 8000
 
 ## 4. 你接手后建议优先
 
-1. 先按第 1 节跑起来，确认你能复现 `79 passed` 和浏览器页面（若有旧页面按 `Ctrl+F5`）
+1. 先按第 1 节跑起来，确认你能复现 `84 passed` 和浏览器页面（若有旧页面按 `Ctrl+F5`）
 2. 若近期要面对老师：审阅已更新的结项报告/PPT，检查图表与讲稿一致（旧负结果作为校准过程保留）
 3. 若要继续加功能，优先级建议：**用户试用/视频/会签材料** → 体验/流程完善（批量实验页面、报告同步）
 4. 任何改动请开分支、跑 `pytest`、ruff/mypy；新增实验固定 seed，记录原始输出
@@ -146,9 +148,9 @@ python -m dispatch web --port 8000
 ## 5. 关键目录
 
 - `src/dispatch/`：核心代码（domain/dispatch/simulation/experiment/web）
-- `tests/unit/`：79 个测试
+- `tests/unit/`：84 个测试
 - `configs/`：实验场景 YAML（smoke/main/epsilon/reassignment/stress-200 系列）
-- `scripts/`：校准验证、最近骑手基线验证、校准 ε 扫描、200×200 矩阵、图表/报告生成、Edge 浏览器冒烟
+- `scripts/`：校准验证、最近骑手基线验证、校准 ε 扫描、200×200 矩阵、图表/报告生成、Edge 浏览器冒烟（基础链路 + 扩展功能）
 - `results/experiments/calibrated-validation-5seed/`：D-010 校准验证原始结果
 - `results/experiments/nearest-baseline-validation-5seed/`：S0n 字面基线验证原始结果
 - `results/experiments/epsilon-scan-calibrated-5seed/`：校准权重旧 seeds ε 扫描；`results/experiments/stress-200x200-day-matrix/`：200×200 矩阵

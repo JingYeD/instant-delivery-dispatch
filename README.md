@@ -14,6 +14,8 @@
 - 中文结论 + 4 张大号指标卡 + 可展开 K1–K8 明细；对比表绿色标最优；
 - Canvas 轨迹回放 + 点订单列表直接看成本分解/派单理由；
 - 结果导出：指标 CSV/JSON、回放 JSON、完整结果 JSON、当前订单理由 JSON、对比表 CSV；
+- **真实地图**：轨迹回放区可切换 **真实地图（OpenStreetMap）**，显示当前帧骑手/订单标记与合成路网演示锚点；
+- **业务后台**：默认管理员 `admin / admin123`，登录后可做**用户管理、订单 CRUD**（SQLite `results/web_state/business.sqlite3`，gitignore）；
 - **历史运行记录**：存本机 SQLite（`results/web_state/runs.sqlite3`，gitignore），刷新/重启仍在，可“打开结果”。
 
 详细步骤、边界与截图见 [MVP使用说明](MVP使用说明.md)。本机依赖在 `.pydeps/`（gitignore）；
@@ -22,8 +24,8 @@
 ## 当前状态
 
 - 核心：领域模型/状态机、异质路网（60×60 可配 200×200、限速/单行/拥堵快照、A*+反图距离表、可选 LRU 距离表缓存上限）、成本/穷举插入/容量匹配（容量复制+虚拟列+匈牙利）、S0–S3 以及启用改派的 S2r/S3r、可选候选剪枝（默认关闭）、五路随机流离散事件仿真、暂停继续/回放、K1–K8、批量实验 runner/CLI、K8 benchmark、K9 复现性。
-- Web：FastAPI API + **Vue 3 + Vite** 三视图调度台（`frontend/` 构建到 `src/dispatch/web/static`）；旧原生 HTML/JS 页面保留在 `/legacy`；SQLite 历史持久化；导出接口；参数行可选启用改派（S2→S2r、S3→S3r），K6 可在指标明细中查看。
-- 质量：**79 Python tests passed** + **1 个 Vue/Vitest 组件测试**，整体覆盖率 **88.12%**（门槛70%；核心算法均 ≥85%，多数 89–97%），ruff/mypy 通过；**Vue 新版已通过真实 Edge 无头浏览器端到端冒烟**（`results/screenshots/mvp_browser_smoke_vue.json`，passed=true，JS 错误 0）。
+- Web：FastAPI API + **Vue 3 + Vite** 调度台（`frontend/` 构建到 `src/dispatch/web/static`）；旧原生 HTML/JS 页面保留在 `/legacy`；SQLite 历史持久化；导出接口；参数行可选启用改派（S2→S2r、S3→S3r），K6 可在指标明细中查看；**真实地图（Leaflet + OSM）**；**业务后台**含登录（PBKDF2 + 会话 Cookie）、用户管理（admin/dispatcher/customer）与订单 CRUD（本地 SQLite）。
+- 质量：**84 Python tests passed** + **2 个 Vue/Vitest 组件测试**，整体覆盖率 **87.65%**（门槛70%；核心算法多数 89–97%），ruff/mypy 通过；**Vue 新版已通过真实 Edge 无头浏览器端到端冒烟**（`results/screenshots/mvp_browser_smoke_vue.json`，passed=true，JS 错误 0），扩展功能冒烟见 `results/screenshots/mvp_features_smoke.json`。
 - **算法结论（2026-12-28 更新，D-010）**：旧 v0.1 权重下 S2/S3 不如 S0（历史负结果）；经 seeds 1001/1002 探索、**全新验证 seeds 2001–2005** 独立验证，校准权重
   `w_mileage=.30, w_slack=.30, w_waiting=0, w_sla=.40` 显著优于 S0。**已提升为当前 S2/S3 默认 `CostPolicy.enhanced()`**，旧权重保留为 `legacy_enhanced()` / 历史报告。
 
@@ -68,7 +70,7 @@ S2r 相对 S2 的 K1 +0.06pp、P95 −21.0s（CI 跨 0）、K6 0.031。详见
 ```powershell
 $env:PYTHONPATH = "$PWD\.pydeps;$PWD\src"; $env:PYTHONUTF8 = "1"
 .\start-mvp.ps1                                   # MVP 调度台 http://127.0.0.1:8000
-python -m pytest -q                               # 79 tests
+python -m pytest -q                               # 84 tests
 python -m dispatch experiment --config configs/experiment-smoke.yaml --out results/demo   # 冒烟 8 次运行 <1s
 python -m dispatch benchmark --out results/benchmarks/k8-single-batch.json                # K8 16单/60骑手
 python -m dispatch repro --config configs/experiment-main.yaml --seeds 42                # K9 同种子复跑一致
@@ -86,7 +88,9 @@ pnpm build        # 输出到 ../src/dispatch/web/static
 pnpm test         # Vitest 组件测试
 ```
 
-> 浏览器端到端冒烟需额外安装 `playwright`（`python -m pip install -e ".[e2e]"`）并使用本机 Edge；Vue 新版冒烟结果见 `results/screenshots/mvp_browser_smoke_vue.json`。
+> 浏览器端到端冒烟需额外安装 `playwright`（`python -m pip install -e ".[e2e]"`）并使用本机 Edge；Vue 新版基础冒烟见 `results/screenshots/mvp_browser_smoke_vue.json`，扩展功能冒烟用 `python scripts/smoke_features_playwright.py --url http://127.0.0.1:8000`（结果见 `mvp_features_smoke.json`）。
+> 真实地图瓦片来自 OpenStreetMap，需要浏览器能访问外网；合成路网按固定演示锚点（上海）投影，不是真实城市路网。
+> 业务后台默认管理员为 `admin / admin123`，可用环境变量 `DISPATCH_ADMIN_USERNAME`、`DISPATCH_ADMIN_PASSWORD` 覆盖；这是本地 MVP 的简单会话认证，不是生产级安全实现。
 > 图表、Word 报告与答辩 PPT 重建需安装 `.[docs]`（`matplotlib`/`python-docx`/`python-pptx`）；本机可把 `MPLCONFIGDIR` 指向可写目录。
 > `experiment-main.yaml` 使用当前（D-010）默认权重；旧 v0.1 报告需用 `CostPolicy.legacy_enhanced()` 才可复现。
 > 最近校准验证使用独立脚本 `scripts/run_calibrated_validation.py`（S2c/S3c 命名）。
@@ -97,7 +101,7 @@ pnpm test         # Vitest 组件测试
 - 需求（v0.1 草案）：[SRS](docs/02-需求/SRS-v0.1.md)、[信息结构表](docs/02-需求/信息结构表-v0.1.md)、[指标字典](docs/02-需求/指标字典-v0.1.md)、[用例模型](docs/02-需求/用例模型.puml)、[需求跟踪矩阵](docs/02-需求/需求跟踪矩阵.md)
 - 设计：[领域模型与架构](docs/03-设计/领域模型与架构-v0.1.md)、[接口数据契约](docs/03-设计/接口数据契约-v0.1.md)、[算法设计（含 D-010 更新）](docs/03-设计/算法设计-v0.1.md)、[仿真与场景设计](docs/03-设计/仿真与场景设计-v0.1.md)、[Web与API实现](docs/03-设计/Web与API实现-v0.1.md)、[openapi.json](docs/03-设计/openapi.json)
 - 测试与实验：[测试报告](docs/04-测试/测试报告-v0.1.md)、[性能基线报告](docs/04-测试/性能基线报告-v0.1.md)、[权重校准验证](docs/04-测试/权重校准验证-v0.1.md)、[改派验证](docs/04-测试/改派验证-v0.1.md)、[实验分析（旧权重历史）](docs/04-测试/实验分析-v0.1.md)、`results/`
-- 过程/提交：[部署手册](docs/05-过程/部署手册-v0.1.md)、[提交包索引](submission/README.md)（含报告 docx/pdf、答辩 pptx/pdf、讲稿；部分为 D-010 前候选稿，需按新结论更新）
+- 过程/提交：[部署手册](docs/05-过程/部署手册-v0.1.md)、[提交包索引](submission/README.md)（含报告 docx/pdf、答辩 pptx/pdf、讲稿；已按 D-010 与扩展功能重建）
 - 计划与台账：[项目规划书](docs/01-规划/项目规划书-v1.0.docx)、[任务台账](docs/05-过程/任务台账.md)、[需求评审问题清单](docs/05-过程/需求评审问题清单.md)
 
 ## 仓库结构
@@ -110,13 +114,13 @@ dispatch/
 │   ├── dispatch/               cost, insertion, matching, strategies
 │   ├── simulation/             rng, scenario, engine, result, replay
 │   ├── experiment/             metrics, runner, config, benchmark, calibrated, pruning, stress
-│   └── web/                    app(FastAPI), store(SQLite), static/index.html
+│   └── web/                    app(FastAPI), store(SQLite runs), business(SQLite users/orders), static
 ├── frontend/                   Vue 3 + Vite 调度台（构建到 src/dispatch/web/static）
-├── tests/unit/                 79 Python tests
+├── tests/unit/                 84 Python tests
 ├── configs/                    experiment-{main,epsilon,smoke,reassignment,stress-200,stress-200-s0,stress-200-matrix}.yaml
 ├── scripts/                    生成图/报告、校准验证、改派/剪枝/200×200 压测（含矩阵 RSS）、浏览器 smoke
 ├── results/                    实验/benchmark/截图/图（web_state SQLite 被 gitignore）
-├── submission/                 结项材料候选稿（未按 D-010 全面重写）
+├── submission/                 结项材料候选稿（已按 D-010 与扩展功能重建）
 ├── start-mvp.cmd / .ps1        一键启动 MVP
 └── pyproject.toml / README.md
 ```
