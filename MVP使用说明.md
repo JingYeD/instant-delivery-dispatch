@@ -53,7 +53,7 @@ python -m pip install --target .pydeps -r requirements.txt  # 或本机使用的
 - 页面导出的是当前小场景单次运行/当前对比表；大规模 5 种子实验与 ε 扫描仍需命令行 `python -m dispatch experiment`；
 - 校准权重只在独立验证 seeds 2001–2005 上验证过，尚未重跑旧的 60 次 ε 扫描和旧结项报告；
 - 改动后的 S2r/S3r 改派实验仍需在 Web 之外用命令行 `configs/experiment-reassignment.yaml` 做批量/多种子验证；页面默认仍是不带改派的 S0–S3；
-- Docker 未在本机实际构建；视频、正式评审、用户手册等结项材料后置。
+- Docker 镜像已由 GitHub Actions 实际构建并通过容器冒烟（本机无 Docker）；视频、正式评审、用户手册等结项材料后置。
 
 ## 运行验证（本机真实浏览器）
 

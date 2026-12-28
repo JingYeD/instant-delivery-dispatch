@@ -1,0 +1,468 @@
+{
+  "config": "configs\\experiment-stress-200-matrix.yaml",
+  "network_size": 200,
+  "strategies": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+  ],
+  "seeds": [
+    2001,
+    2002,
+    2003
+  ],
+  "epsilon": 0.1,
+  "measurement": "process peak RSS (PeakWorkingSetSize on Windows; ru_maxrss on POSIX)",
+  "generated_at": "2026-12-28T21:05:32+08:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.14",
+  "runs": [
+    {
+      "strategy": "S0",
+      "seed": 2001,
+      "epsilon": 0.1,
+      "network_size": 200,
+      "riders": 60,
+      "table_cache_size": 256,
+      "horizon_s": 86400.0,
+      "wall_seconds": 286.7552775000222,
+      "peak_memory_mb": 0.0,
+      "distance_tables": 256,
+      "table_evictions": 2533,
+      "cache_hit_rate": 0.9932790484154315,
+      "k1_on_time_rate": 0.46381243628950053,
+      "k2_p95_delivery_s": 5714.331214049296,
+      "total_orders": 987,
+      "memory_measurement": "rss",
+      "baseline_rss_mb": 25.0,
+      "peak_rss_mb": 233.26953125,
+      "peak_rss_delta_mb": 208.26953125
+    },
+    {
+      "strategy": "S0",
+      "seed": 2002,
+      "epsilon": 0.1,
+      "network_size": 200,
+      "riders": 60,
+      "table_cache_size": 256,
+      "horizon_s": 86400.0,
+      "wall_seconds": 262.0214573999983,
+      "peak_memory_mb": 0.0,
+      "distance_tables": 256,
+      "table_evictions": 2627,
+      "cache_hit_rate": 0.9932938048527452,
+      "k1_on_time_rate": 0.4301397205588822,
+      "k2_p95_delivery_s": 5702.743247210364,
+      "total_orders": 1013,
+      "memory_measurement": "rss",
+      "baseline_rss_mb": 24.875,
+      "peak_rss_mb": 233.9921875,
+      "peak_rss_delta_mb": 209.1171875
+    },
+    {
+      "strategy": "S0",
+      "seed": 2003,
+      "epsilon": 0.1,
+      "network_size": 200,
+      "riders": 60,
+      "table_cache_size": 256,
+      "horizon_s": 86400.0,
+      "wall_seconds": 291.64271819998976,
+      "peak_memory_mb": 0.0,
+      "distance_tables": 256,
+      "table_evictions": 2710,
+      "cache_hit_rate": 0.9934622226238838,
+      "k1_on_time_rate": 0.43133462282398455,
+      "k2_p95_delivery_s": 5804.812977428823,
+      "total_orders": 1051,
+      "memory_measurement": "rss",
+      "baseline_rss_mb": 24.94140625,
+      "peak_rss_mb": 234.09375,
+      "peak_rss_delta_mb": 209.15234375
+    },
+    {
+      "strategy": "S1",
+      "seed": 2001,
+      "epsilon": 0.1,
+      "network_size": 200,
+      "riders": 60,
+      "table_cache_size": 256,
+      "horizon_s": 86400.0,
+      "wall_seconds": 263.4450911999447,
+      "peak_memory_mb": 0.0,
+      "distance_tables": 256,
+      "table_evictions": 2500,
+      "cache_hit_rate": 0.9965733667541975,
+      "k1_on_time_rate": 0.509683995922528,
+      "k2_p95_delivery_s": 5746.518488173511,
+      "total_orders": 987,
+      "memory_measurement": "rss",
+      "baseline_rss_mb": 24.859375,
+      "peak_rss_mb": 233.8125,
+      "peak_rss_delta_mb": 208.953125
+    },
+    {
+      "strategy": "S1",
+      "seed": 2002,
+      "epsilon": 0.1,
+      "network_size": 200,
+      "riders": 60,
+      "table_cache_size": 256,
+      "horizon_s": 86400.0,
+      "wall_seconds": 265.6505811000243,
+      "peak_memory_mb": 0.0,
+      "distance_tables": 256,
+      "table_evictions": 2597,
+      "cache_hit_rate": 0.9966308694081053,
+      "k1_on_time_rate": 0.4550898203592814,
+      "k2_p95_delivery_s": 5800.898860252365,
+      "total_orders": 1013,
+      "memory_measurement": "rss",
+      "baseline_rss_mb": 24.7421875,
+      "peak_rss_mb": 233.8515625,
+      "peak_rss_delta_mb": 209.109375
+    },
+    {
+      "strategy": "S1",
+      "seed": 2003,
+      "epsilon": 0.1,
+      "network_size": 200,
+      "riders": 60,
+      "table_cache_size": 256,
+      "horizon_s": 86400.0,
+      "wall_seconds": 280.1405588000198,
+      "peak_memory_mb": 0.0,
+      "distance_tables": 256,
+      "table_evictions": 2700,
+      "cache_hit_rate": 0.9965469185687235,
+      "k1_on_time_rate": 0.46034816247582205,
+      "k2_p95_delivery_s": 6003.460474099002,
+      "total_orders": 1051,
+      "memory_measurement": "rss",
+      "baseline_rss_mb": 24.875,
+      "peak_rss_mb": 234.3671875,
+      "peak_rss_delta_mb": 209.4921875
+    },
+    {
+      "strategy": "S2",
+      "seed": 2001,
+      "epsilon": 0.1,
+      "network_size": 200,
+      "riders": 60,
+      "table_cache_size": 256,
+      "horizon_s": 86400.0,
+      "wall_seconds": 237.84789229999296,
+      "peak_memory_mb": 0.0,
+      "distance_tables": 256,
+      "table_evictions": 2416,
+      "cache_hit_rate": 0.994485218238407,
+      "k1_on_time_rate": 0.601427115188583,
+      "k2_p95_delivery_s": 4773.575029449086,
+      "total_orders": 987,
+      "memory_measurement": "rss",
+      "baseline_rss_mb": 24.9609375,
+      "peak_rss_mb": 233.55859375,
+      "peak_rss_delta_mb": 208.59765625
+    },
+    {
+      "strategy": "S2",
+      "seed": 2002,
+      "epsilon": 0.1,
+      "network_size": 200,
+      "riders": 60,
+      "table_cache_size": 256,
+      "horizon_s": 86400.0,
+      "wall_seconds": 246.4810997999739,
+      "peak_memory_mb": 0.0,
+      "distance_tables": 256,
+      "table_evictions": 2510,
+      "cache_hit_rate": 0.9943218792403717,
+      "k1_on_time_rate": 0.5409181636726547,
+      "k2_p95_delivery_s": 4838.730744591804,
+      "total_orders": 1013,
+      "memory_measurement": "rss",
+      "baseline_rss_mb": 25.0078125,
+      "peak_rss_mb": 233.99609375,
+      "peak_rss_delta_mb": 208.98828125
+    },
+    {
+      "strategy": "S2",
+      "seed": 2003,
+      "epsilon": 0.1,
+      "network_size": 200,
+      "riders": 60,
+      "table_cache_size": 256,
+      "horizon_s": 86400.0,
+      "wall_seconds": 234.36536199995317,
+      "peak_memory_mb": 0.0,
+      "distance_tables": 256,
+      "table_evictions": 2572,
+      "cache_hit_rate": 0.9944197353518053,
+      "k1_on_time_rate": 0.539651837524178,
+      "k2_p95_delivery_s": 4971.2854159457165,
+      "total_orders": 1051,
+      "memory_measurement": "rss",
+      "baseline_rss_mb": 24.76171875,
+      "peak_rss_mb": 234.28125,
+      "peak_rss_delta_mb": 209.51953125
+    },
+    {
+      "strategy": "S3",
+      "seed": 2001,
+      "epsilon": 0.1,
+      "network_size": 200,
+      "riders": 60,
+      "table_cache_size": 256,
+      "horizon_s": 86400.0,
+      "wall_seconds": 187.92263380001532,
+      "peak_memory_mb": 0.0,
+      "distance_tables": 256,
+      "table_evictions": 2434,
+      "cache_hit_rate": 0.9970725358151845,
+      "k1_on_time_rate": 0.5912334352701325,
+      "k2_p95_delivery_s": 4898.620572981687,
+      "total_orders": 987,
+      "memory_measurement": "rss",
+      "baseline_rss_mb": 24.953125,
+      "peak_rss_mb": 234.1953125,
+      "peak_rss_delta_mb": 209.2421875
+    },
+    {
+      "strategy": "S3",
+      "seed": 2002,
+      "epsilon": 0.1,
+      "network_size": 200,
+      "riders": 60,
+      "table_cache_size": 256,
+      "horizon_s": 86400.0,
+      "wall_seconds": 247.58660979999695,
+      "peak_memory_mb": 0.0,
+      "distance_tables": 256,
+      "table_evictions": 2514,
+      "cache_hit_rate": 0.997014622958735,
+      "k1_on_time_rate": 0.530938123752495,
+      "k2_p95_delivery_s": 4977.27662481514,
+      "total_orders": 1013,
+      "memory_measurement": "rss",
+      "baseline_rss_mb": 25.0078125,
+      "peak_rss_mb": 233.984375,
+      "peak_rss_delta_mb": 208.9765625
+    },
+    {
+      "strategy": "S3",
+      "seed": 2003,
+      "epsilon": 0.1,
+      "network_size": 200,
+      "riders": 60,
+      "table_cache_size": 256,
+      "horizon_s": 86400.0,
+      "wall_seconds": 268.8062270999653,
+      "peak_memory_mb": 0.0,
+      "distance_tables": 256,
+      "table_evictions": 2570,
+      "cache_hit_rate": 0.9970044615079664,
+      "k1_on_time_rate": 0.5309477756286267,
+      "k2_p95_delivery_s": 4997.5429911384945,
+      "total_orders": 1051,
+      "memory_measurement": "rss",
+      "baseline_rss_mb": 24.734375,
+      "peak_rss_mb": 234.53125,
+      "peak_rss_delta_mb": 209.796875
+    }
+  ],
+  "summary_by_strategy": {
+    "S0": {
+      "runs": 3,
+      "wall_seconds": {
+        "mean": 280.13981770000345,
+        "min": 262.0214573999983,
+        "max": 291.64271819998976
+      },
+      "baseline_rss_mb": {
+        "mean": 24.938802083333332,
+        "min": 24.875,
+        "max": 25.0
+      },
+      "peak_rss_mb": {
+        "mean": 233.78515625,
+        "min": 233.26953125,
+        "max": 234.09375
+      },
+      "peak_rss_delta_mb": {
+        "mean": 208.84635416666666,
+        "min": 208.26953125,
+        "max": 209.15234375
+      },
+      "k1_on_time_rate": {
+        "mean": 0.4417622598907891,
+        "min": 0.4301397205588822,
+        "max": 0.46381243628950053
+      },
+      "k2_p95_delivery_s": {
+        "mean": 5740.629146229494,
+        "min": 5702.743247210364,
+        "max": 5804.812977428823
+      },
+      "distance_tables": {
+        "mean": 256.0,
+        "min": 256.0,
+        "max": 256.0
+      },
+      "table_evictions": {
+        "mean": 2623.3333333333335,
+        "min": 2533.0,
+        "max": 2710.0
+      },
+      "total_orders": {
+        "mean": 1017.0,
+        "min": 987.0,
+        "max": 1051.0
+      }
+    },
+    "S1": {
+      "runs": 3,
+      "wall_seconds": {
+        "mean": 269.74541036666295,
+        "min": 263.4450911999447,
+        "max": 280.1405588000198
+      },
+      "baseline_rss_mb": {
+        "mean": 24.825520833333332,
+        "min": 24.7421875,
+        "max": 24.875
+      },
+      "peak_rss_mb": {
+        "mean": 234.01041666666666,
+        "min": 233.8125,
+        "max": 234.3671875
+      },
+      "peak_rss_delta_mb": {
+        "mean": 209.18489583333334,
+        "min": 208.953125,
+        "max": 209.4921875
+      },
+      "k1_on_time_rate": {
+        "mean": 0.47504065958587716,
+        "min": 0.4550898203592814,
+        "max": 0.509683995922528
+      },
+      "k2_p95_delivery_s": {
+        "mean": 5850.292607508292,
+        "min": 5746.518488173511,
+        "max": 6003.460474099002
+      },
+      "distance_tables": {
+        "mean": 256.0,
+        "min": 256.0,
+        "max": 256.0
+      },
+      "table_evictions": {
+        "mean": 2599.0,
+        "min": 2500.0,
+        "max": 2700.0
+      },
+      "total_orders": {
+        "mean": 1017.0,
+        "min": 987.0,
+        "max": 1051.0
+      }
+    },
+    "S2": {
+      "runs": 3,
+      "wall_seconds": {
+        "mean": 239.56478469997333,
+        "min": 234.36536199995317,
+        "max": 246.4810997999739
+      },
+      "baseline_rss_mb": {
+        "mean": 24.91015625,
+        "min": 24.76171875,
+        "max": 25.0078125
+      },
+      "peak_rss_mb": {
+        "mean": 233.9453125,
+        "min": 233.55859375,
+        "max": 234.28125
+      },
+      "peak_rss_delta_mb": {
+        "mean": 209.03515625,
+        "min": 208.59765625,
+        "max": 209.51953125
+      },
+      "k1_on_time_rate": {
+        "mean": 0.5606657054618053,
+        "min": 0.539651837524178,
+        "max": 0.601427115188583
+      },
+      "k2_p95_delivery_s": {
+        "mean": 4861.197063328869,
+        "min": 4773.575029449086,
+        "max": 4971.2854159457165
+      },
+      "distance_tables": {
+        "mean": 256.0,
+        "min": 256.0,
+        "max": 256.0
+      },
+      "table_evictions": {
+        "mean": 2499.3333333333335,
+        "min": 2416.0,
+        "max": 2572.0
+      },
+      "total_orders": {
+        "mean": 1017.0,
+        "min": 987.0,
+        "max": 1051.0
+      }
+    },
+    "S3": {
+      "runs": 3,
+      "wall_seconds": {
+        "mean": 234.7718235666592,
+        "min": 187.92263380001532,
+        "max": 268.8062270999653
+      },
+      "baseline_rss_mb": {
+        "mean": 24.8984375,
+        "min": 24.734375,
+        "max": 25.0078125
+      },
+      "peak_rss_mb": {
+        "mean": 234.23697916666666,
+        "min": 233.984375,
+        "max": 234.53125
+      },
+      "peak_rss_delta_mb": {
+        "mean": 209.33854166666666,
+        "min": 208.9765625,
+        "max": 209.796875
+      },
+      "k1_on_time_rate": {
+        "mean": 0.5510397782170847,
+        "min": 0.530938123752495,
+        "max": 0.5912334352701325
+      },
+      "k2_p95_delivery_s": {
+        "mean": 4957.813396311773,
+        "min": 4898.620572981687,
+        "max": 4997.5429911384945
+      },
+      "distance_tables": {
+        "mean": 256.0,
+        "min": 256.0,
+        "max": 256.0
+      },
+      "table_evictions": {
+        "mean": 2506.0,
+        "min": 2434.0,
+        "max": 2570.0
+      },
+      "total_orders": {
+        "mean": 1017.0,
+        "min": 987.0,
+        "max": 1051.0
+      }
+    }
+  }
+}

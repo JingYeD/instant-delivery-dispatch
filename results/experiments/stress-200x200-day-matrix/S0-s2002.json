@@ -1,0 +1,21 @@
+{
+  "strategy": "S0",
+  "seed": 2002,
+  "epsilon": 0.1,
+  "network_size": 200,
+  "riders": 60,
+  "table_cache_size": 256,
+  "horizon_s": 86400.0,
+  "wall_seconds": 262.0214573999983,
+  "peak_memory_mb": 0.0,
+  "distance_tables": 256,
+  "table_evictions": 2627,
+  "cache_hit_rate": 0.9932938048527452,
+  "k1_on_time_rate": 0.4301397205588822,
+  "k2_p95_delivery_s": 5702.743247210364,
+  "total_orders": 1013,
+  "memory_measurement": "rss",
+  "baseline_rss_mb": 24.875,
+  "peak_rss_mb": 233.9921875,
+  "peak_rss_delta_mb": 209.1171875
+}

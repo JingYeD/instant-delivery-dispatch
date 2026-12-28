@@ -84,6 +84,7 @@ python -m dispatch web --port 8000
 - 性能：初版千单/日 >180s 未完成 → 反图距离表优化后 S0 冷表约 28s、后续 3–15s；K8 16单/60骑手冷缓存 2026-12-28 复测全部 ≤0.249s（首次记录≤0.157s；目标 1.5s）
 - 候选剪枝（E3，2026-12-28）：`PruningConfig` opt-in、默认关闭（K=8），批量实验入口断言剪枝关闭；60×60 压测平均相对遗憾 S1 0.23%/S3 0.59%，均 <2%
 - 200×200 压测（2026-12-28）：单批 16单/60骑手冷决策 14.58s、热 0.48s、32 张距离表、峰值约 36.5MB；完整日（seed 2001、S3、`table_cache_size=256`、987 单）260.8s（另一次 223.4s），距离表保留 256 张/淘汰 2434 张，`cache_hit_rate` 99.71%，K1=0.591 仅压测记录；补充 S0 完整日 230.0s、K1=0.464（`scripts/run_pruning_benchmark.py`、`scripts/run_stress_200.py`、`scripts/run_stress_200_day.py`）
+- 200×200 多种子/多策略完整日矩阵（2026-12-28）：3 seed（2001–2003）× 4 策略（S0–S3），每组合独立子进程测量进程峰值 RSS；峰值 233.3–234.5MB（基线约25MB），LRU 256 每次生效；墙钟均值 S0 280.1s、S1 269.7s、S2 239.6s、S3 234.8s（`scripts/run_stress_200_day_matrix.py`、`results/benchmarks/stress-200x200-day-matrix.json`、`results/experiments/stress-200x200-day-matrix/report.md`）
 
 ### 2.5 Web MVP（Vue 3 + Vite + Canvas）
 
@@ -111,7 +112,7 @@ python -m dispatch web --port 8000
 
 - **改派已实现且 Web 提供开关**（默认关闭，`S2r/S3r` 开启；K6 可 >0）；原 `S0–S3` 结果 K6 仍为 0，不要和改派结果混用
 - **候选剪枝与遗憾率 E3 已实现（opt-in）**：`PruningConfig` 默认关闭，批量实验入口强制断言关闭；60×60 压测遗憾率通过（S1 0.23%/S3 0.59% 均值，最大 1.50%），原始数据见 `results/benchmarks/pruning-e3.json` 与性能基线报告
-- **200×200 已完成单批 + 单 seed 完整日压测（S3、S0）**：S3 约 261s、距离表 LRU 上限 256（淘汰 2434 次）、cache_hit_rate 99.71%，S0 230.0s；**尚未做多种子/多策略压测与完整日峰值内存测量**（tracemalloc 会明显拖慢 200×200 完整日）
+- **200×200 已完成单批 + 完整日多种子/多策略矩阵压测**：单批 14.58s；单 seed S3/S0 历史记录 260.8s/230.0s；2026-12-28 完成 3 seed（2001–2003）× 4 策略（S0–S3）矩阵，每个组合独立子进程用进程峰值 RSS 测量（不使用会明显拖慢的 tracemalloc），峰值 **233.3–234.5MB**（基线约25MB），LRU 256 每次生效；墙钟均值 S0 280.1s、S1 269.7s、S2 239.6s、S3 234.8s，详见 `results/benchmarks/stress-200x200-day-matrix.json` 与 `results/experiments/stress-200x200-day-matrix/report.md`
 - 校准权重后的**旧 seeds 42–46 主实验/ε 扫描未重跑**；它们仍是旧 v0.1 权重历史数据，不要与当前默认数字混在一张表里
 - K7 超时归因规则是暂定启发式；K10/K11 原规划书缺定义，尚未补全
 
@@ -120,7 +121,7 @@ python -m dispatch web --port 8000
 - 前端已迁移 **Vue 3 + Vite**；旧原生页面保留 `/legacy`。新版 Vue 页面已通过 Vite build、Vitest/jsdom、FastAPI 静态资源测试，并完成真实 Edge 无头 Playwright 端到端冒烟（`results/screenshots/mvp_browser_smoke_vue.json`，passed=true，JS 错误 0）
 - 页面只做单次小场景运行/对比与历史查看；多 seed 5 次批量实验、ε 扫描仍靠命令行，页面没有任务队列/进度条
 - 仅有本地 SQLite 历史；**PostgreSQL 未接**；无登录/权限/并发保证（MVP 范围外）
-- Dockerfile / docker-compose / CI workflow 已有，CI 已补前端构建/测试、Docker 构建与容器健康检查步骤；但**本机无 Docker、无 git/远端，未实际构建运行，CI 未在远端执行**
+- Dockerfile / docker-compose / CI workflow 已有；GitHub Actions `ci` 已实际执行并通过（run 52291346299），含前端构建/测试、Python 检查、Docker build 与容器 `/api/health` + Vue 页面/JS 资源冒烟；本地无 Docker，因此未做本地镜像构建
 - 没有正式火焰图 / 深度性能剖析
 
 ### 3.3 结项/过程

@@ -56,6 +56,8 @@ S2r 相对 S2 的 K1 +0.06pp、P95 −21.0s（CI 跨 0）、K6 0.031。详见
 200×200、16 单/60 骑手单批冷决策 **14.58s**、热决策 0.48s、32 张距离表、峰值约 36.5MB（`results/benchmarks/stress-200x200.json`）。
 新增距离表 LRU 上限 `table_cache_size`（默认 0 不限）；200×200 完整日（seed 2001、S3、上限 256，987 单）实测 **260.8s**（另一次记录 223.4s），缓存淘汰 2434 次，`cache_hit_rate` 99.71%，K1=0.591 仅作压测记录（网络跨度为 24km，不与 60×60 业务结果比较）；补充 S0 完整日 230.0s、K1=0.464。原始数据 `results/benchmarks/stress-200x200-day.json` 与 `results/experiments/stress-200x200-day/`、`stress-200x200-day-s0/`。详见 [性能基线报告 E3](docs/04-测试/性能基线报告-v0.1.md)。
 
+**200×200 多种子/多策略矩阵（2026-12-28）**：3 seed（2001–2003）× 4 策略（S0–S3）完整日，每组独立进程测量进程峰值工作集 RSS（基线约 25MB）：峰值 **233.3–234.5MB**（增量约 208.3–209.8MB），LRU 256 每次生效；墙钟均值 S0 280.1s、S1 269.7s、S2 239.6s、S3 234.8s。K1/P95 仅作压测记录。原始数据 `results/benchmarks/stress-200x200-day-matrix.json`，逐次/汇总见 `results/experiments/stress-200x200-day-matrix/report.md`。
+
 **历史 v0.1 结果**（旧权重，保留原始数据但不再是当前默认）：`results/experiments/main-5seed-eps010/`、`epsilon-scan-5seed/`；
 分析见 [实验分析 v0.1](docs/04-测试/实验分析-v0.1.md)（顶部有 D-010 更新说明）。
 
@@ -71,7 +73,8 @@ python -m dispatch repro --config configs/experiment-main.yaml --seeds 42       
 python -m dispatch experiment --config configs/experiment-reassignment.yaml --out results/experiments/reassignment-validation-5seed  # 改派 S2/S2r/S3/S3r 对照
 python scripts/run_pruning_benchmark.py         # E3 候选剪枝遗憾率（60×60，5 seed）
 python scripts/run_stress_200.py                # 200×200 单批压测记录
-python scripts/run_stress_200_day.py --no-memory # 200×200 完整日压测（约 4 分钟）
+python scripts/run_stress_200_day.py --no-memory # 200×200 完整日单次压测（约 4 分钟）
+python scripts/run_stress_200_day_matrix.py      # 200×200 3 seed × 4 策略完整日矩阵（约 50 分钟）
 
 # Vue 3 + Vite 前端
 cd frontend
@@ -106,8 +109,8 @@ dispatch/
 │   └── web/                    app(FastAPI), store(SQLite), static/index.html
 ├── frontend/                   Vue 3 + Vite 调度台（构建到 src/dispatch/web/static）
 ├── tests/unit/                 79 Python tests
-├── configs/                    experiment-{main,epsilon,smoke,reassignment,stress-200,stress-200-s0}.yaml
-├── scripts/                    生成图/报告、校准验证、改派/剪枝/200×200 压测、浏览器 smoke
+├── configs/                    experiment-{main,epsilon,smoke,reassignment,stress-200,stress-200-s0,stress-200-matrix}.yaml
+├── scripts/                    生成图/报告、校准验证、改派/剪枝/200×200 压测（含矩阵 RSS）、浏览器 smoke
 ├── results/                    实验/benchmark/截图/图（web_state SQLite 被 gitignore）
 ├── submission/                 结项材料候选稿（未按 D-010 全面重写）
 ├── start-mvp.cmd / .ps1        一键启动 MVP
@@ -116,5 +119,5 @@ dispatch/
 
 ## 明确未做 / 后续
 
-Docker 实际构建与 CI 远端执行（workflow 已补前端构建/测试、Docker 构建与容器健康检查步骤，但本机无 Docker/git 环境未能执行）、200×200 多种子/多策略压测与完整日峰值内存测量、用户试用、视频、正式评审会签、按 D-010 重跑旧 60 次 ε 扫描/更新结项报告与 PPT。
+GitHub Actions 已实际执行 Docker 构建与容器冒烟（`ci` run 52291346299，badge passing；含前端构建/测试、Python 检查、Vue 首页与 JS 资源检查）；本机无 Docker，未做本地镜像构建。尚未完成：用户试用、视频、正式评审会签、按 D-010 重跑旧 60 次 ε 扫描/更新结项报告与 PPT。
 （MVP 目标已完成；以上为按需追加功能，不是当前 MVP 的阻断项。）

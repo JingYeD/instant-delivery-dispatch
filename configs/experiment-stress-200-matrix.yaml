@@ -1,0 +1,31 @@
+# 200×200 完整日矩阵压测（SC-4）：多种子、多策略，用于性能基线。
+# 与 experiment-stress-200.yaml 相同场景参数，距离表 LRU 上限 256。
+name: stress-200x200-day-matrix
+scenario:
+  network_size: 200
+  spacing_m: 120
+  network_seed: 0
+  cache_size: 8192
+  table_cache_size: 256
+  horizon_s: 86400
+  drain_s: 7200
+  dispatch_interval_s: 300
+  snapshot_interval_s: 3600
+  riders: 60
+  rider_capacity: 3
+  base_rate_per_s: 0.0073
+  peak_multiplier: 3.0
+  promise_window_s: 2700
+  meal_prep_mean_s: 600
+  meal_prep_sigma_s: 180
+  meal_prep_min_s: 60
+  cancel_probability: 0.02
+  travel_noise_sigma: 0.10
+  region_side: 4
+  peak_windows:
+    - [25200, 32400]
+    - [39600, 46800]
+    - [61200, 72000]
+strategies: [S0, S1, S2, S3]
+seeds: [2001, 2002, 2003]
+epsilons: [0.1]

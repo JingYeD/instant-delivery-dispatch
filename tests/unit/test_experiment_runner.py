@@ -166,6 +166,11 @@ def test_load_experiment_config_and_reject_typos(tmp_path: Path) -> None:
     assert stress.scenario.network_size == 200
     assert stress.scenario.table_cache_size == 256
     assert stress.strategies == ("S3",) and stress.seeds == (2001,)
+    matrix = load_experiment_spec(repo / "configs" / "experiment-stress-200-matrix.yaml")
+    assert matrix.strategies == ("S0", "S1", "S2", "S3")
+    assert matrix.seeds == (2001, 2002, 2003)
+    assert matrix.scenario.network_size == 200
+    assert matrix.scenario.table_cache_size == 256
     bad = tmp_path / "bad.yaml"
     bad.write_text("name: x\nscenario:\n  network_size: 8\n  nope: 1\n", encoding="utf-8")
     with pytest.raises(ValueError, match="未知"):
