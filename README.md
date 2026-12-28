@@ -122,5 +122,5 @@ dispatch/
 
 ## 明确未做 / 后续
 
-GitHub Actions 已实际执行 Docker 构建与容器冒烟（`ci` run 52291346299，badge passing；含前端构建/测试、Python 检查、Vue 首页与 JS 资源检查）；本机无 Docker，未做本地镜像构建。尚未完成：用户试用、视频、正式评审会签、更新结项报告与 PPT。
+GitHub Actions 已实际执行 Docker 构建与容器冒烟（`ci` run 52291346299，badge passing；含前端构建/测试、Python 检查、Vue 首页与 JS 资源检查）；本机无 Docker，未做本地镜像构建。尚未完成：用户试用、视频、正式评审会签。
 （MVP 目标已完成；以上为按需追加功能，不是当前 MVP 的阻断项。）

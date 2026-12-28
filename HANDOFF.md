@@ -101,7 +101,7 @@ python -m dispatch web --port 8000
 ### 2.6 质量与文档
 
 - **79 Python tests passed + 1 Vue/Vitest 组件测试；覆盖率 88.12%；ruff / mypy --strict 通过**
-- 已有文档：SRS/信息结构表/指标字典/用例模型、架构/接口契约/算法设计/仿真设计/Web API、测试报告、性能基线、实验分析、部署手册、结项报告/PPT 候选稿（见 `docs/`、`submission/`）
+- 已有文档：SRS/信息结构表/指标字典/用例模型、架构/接口契约/算法设计/仿真设计/Web API、测试报告、性能基线、实验分析、部署手册、结项报告/PPT（2026-12-28 已同步候选稿，见 `docs/`、`submission/`）
 - 运行说明与截图：`MVP使用说明.md`、`results/screenshots/mvp_dashboard.png`
 
 ---
@@ -129,7 +129,7 @@ python -m dispatch web --port 8000
 - 需求/设计还是 v0.1 草案，Q-001～Q-010 未确认，未双方评审签字冻结
 - 4 次迭代纪要、评审记录、变更/风险/缺陷台账未正式补齐；测试计划/用例文档、正式用户手册未做；用户试用未做
 - 两段视频（成果 3–5min、开发过程 5–8min）**未录制**
-- **`submission/` 里的项目实践报告 docx/PDF、答辩 PPT 是 D-010 校准前的候选稿**（还写 S3 不如 S0），若用于正式提交需按最新校准/基线结论更新；README 已注明
+- **`submission/` 里的项目实践报告 docx/PDF、答辩 PPT 已于 2026-12-28 按 D-010 校准验证、S0n、校准 ε 扫描、200×200 矩阵、Vue、Docker/CI 重建；旧 v0.1 负结果作为过程证据保留；仍需最终审阅。**
 - 最终按“学号-姓名”命名与提交包核对未做
 
 ---
@@ -137,8 +137,8 @@ python -m dispatch web --port 8000
 ## 4. 你接手后建议优先
 
 1. 先按第 1 节跑起来，确认你能复现 `79 passed` 和浏览器页面（若有旧页面按 `Ctrl+F5`）
-2. 若近期要面对老师：先更新结项报告/PPT 到 D-010 新结论（旧负结果作为校准过程保留）
-3. 若要继续加功能，优先级建议：**Docker/CI 在具备环境处实际执行** → 体验/流程完善（批量实验页面、报告同步）
+2. 若近期要面对老师：审阅已更新的结项报告/PPT，检查图表与讲稿一致（旧负结果作为校准过程保留）
+3. 若要继续加功能，优先级建议：**用户试用/视频/会签材料** → 体验/流程完善（批量实验页面、报告同步）
 4. 任何改动请开分支、跑 `pytest`、ruff/mypy；新增实验固定 seed，记录原始输出
 
 ---
@@ -146,14 +146,15 @@ python -m dispatch web --port 8000
 ## 5. 关键目录
 
 - `src/dispatch/`：核心代码（domain/dispatch/simulation/experiment/web）
-- `tests/unit/`：62 个测试
-- `configs/`：实验场景 YAML（smoke/main/epsilon）
-- `scripts/`：校准验证、最近骑手基线验证、图表/报告生成、Edge 浏览器冒烟
+- `tests/unit/`：79 个测试
+- `configs/`：实验场景 YAML（smoke/main/epsilon/reassignment/stress-200 系列）
+- `scripts/`：校准验证、最近骑手基线验证、校准 ε 扫描、200×200 矩阵、图表/报告生成、Edge 浏览器冒烟
 - `results/experiments/calibrated-validation-5seed/`：D-010 校准验证原始结果
 - `results/experiments/nearest-baseline-validation-5seed/`：S0n 字面基线验证原始结果
+- `results/experiments/epsilon-scan-calibrated-5seed/`：校准权重旧 seeds ε 扫描；`results/experiments/stress-200x200-day-matrix/`：200×200 矩阵
 - `results/experiments/main-5seed-eps010/`、`epsilon-scan-5seed/`：**旧 v0.1 权重历史结果**
 - `results/benchmarks/`、`results/reproducibility/`、`results/screenshots/`、`results/figures/`
-- `docs/`：需求、设计、测试、过程、结项文档；`submission/`：报告/PPT 候选稿
+- `docs/`：需求、设计、测试、过程、结项文档；`submission/`：已同步的候选报告/PPT
 - `wip/weight-calibration` 分支是早期探索，已由 `main` 的校准提交吸收，可忽略
 
 有任何不清楚的先看 `README.md` / `MVP使用说明.md`，或者直接问我。

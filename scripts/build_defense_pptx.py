@@ -169,8 +169,8 @@ def build() -> None:
     add_text(slide, 1.0, 2.05, 11.4, 1.0, "同城即时配送智能派单系统", 44, WHITE, True)
     add_text(slide, 1.0, 3.15, 11.2, 0.6, "异质路网上的在线调度决策与仿真实验平台", 24, RGBColor(0xD6, 0xE4, 0xF5))
     add_box(slide, 1.0, 4.1, 1.4, 0.06, ORANGE, shape=MSO_SHAPE.RECTANGLE)
-    add_text(slide, 1.0, 4.55, 10.5, 1.1, "汇报人：谷承泽 2024302111388　段景涵 2024302111394\n《软件工程》课程项目实践 · 2026-12-25", 17, RGBColor(0xD6, 0xE4, 0xF5))
-    add_text(slide, 1.0, 6.55, 10.5, 0.35, "仓库：dispatch/　|　58 tests passed　|　覆盖率 87.31%　|　K8 0.157s ≤ 1.5s", 13, RGBColor(0x9F, 0xD8, 0xF0))
+    add_text(slide, 1.0, 4.55, 10.5, 1.1, "汇报人：谷承泽 2024302111388　段景涵 2024302111394\n《软件工程》课程项目实践 · 2026-12-28", 17, RGBColor(0xD6, 0xE4, 0xF5))
+    add_text(slide, 1.0, 6.55, 10.5, 0.35, "仓库：dispatch/　|　79 Python + 1 Vue tests　|　覆盖率 88.12%　|　K8 0.249s ≤ 1.5s", 13, RGBColor(0x9F, 0xD8, 0xF0))
 
     # ---------- 2 problem ----------
     slide = new_slide(prs, "01 · 问题", "四个约束同时成立，才是这道题")
@@ -191,7 +191,7 @@ def build() -> None:
     # ---------- 3 architecture ----------
     slide = new_slide(prs, "02 · 方案", "五个模块 + 一项横切能力")
     add_image_fit(slide, FIG / "fig_architecture.png", 0.55, 1.5, 12.2, 5.2)
-    add_text(slide, 0.65, 6.72, 12.0, 0.3, "依赖方向清晰：domain ← dispatch ← simulation ← experiment ← web；S0–S3 通过同一策略注册表接入", 13, GRAY)
+    add_text(slide, 0.65, 6.72, 12.0, 0.3, "依赖方向清晰：domain ← dispatch ← simulation ← experiment ← web；S0–S3/S0n/S2r/S3r 通过同一注册表接入", 13, GRAY)
 
     # ---------- 4 core algorithm ----------
     slide = new_slide(prs, "03 · 派单核心", "外层容量匹配 × 内层取送插入")
@@ -212,21 +212,21 @@ def build() -> None:
         "Δ 松弛度 = 新单绕行 + 既有单被推迟秒数",
         "Δ 等餐：预测出餐 − 到达商家的等待增量",
     ], 16, NAVY, ORANGE, 6)
-    add_text(slide, 7.1, 5.45, 5.25, 0.7, "暂定权重 w=(0.4,0.4,0.2)，w_sla=0.2\n（Q-004 未会签；负结果的根因假设之一）", 13, GRAY)
+    add_text(slide, 7.1, 5.45, 5.25, 0.7, "D-010 校准权重 w=(.30,.30,0,+.40)\n初版 w=(.4,.4,.2,.2) 的负结果保留为历史", 13, GRAY)
 
     # ---------- 5 strategy design ----------
     slide = new_slide(prs, "04 · 策略", "四种策略：2×2 消融，同种子配对")
     rows = [
         ["", "逐单贪心（greedy）", "批量匹配 + 插入"],
         ["仅基础信息", "S0  基线", "S1  算法净效应 = S1−S0"],
-        ["基础 + 出餐预测 + SLA", "S2  信息净效应 = S2−S0", "S3  完整方案；交互 ≈ S3−S2"],
+        ["基础 + 出餐预测 + SLA", "S2 / S2c  信息净效应", "S3 / S3c  完整方案；交互 ≈ S3c−S2c"],
     ]
     add_table(slide, 0.75, 1.75, 11.85, 2.7, rows, [2.55, 4.3, 5.0], 18)
     add_text(slide, 0.85, 4.85, 11.7, 0.35, "同 seed 共用同一订单流、出餐真值、行程噪声、取消（CRN）", 18, NAVY, True)
-    add_bullets(slide, 0.85, 5.3, 11.7, 1.0, [
+    add_bullets(slide, 0.85, 5.3, 11.7, 1.1, [
+        "D-010 后 S2/S3 默认使用校准权重，验证口径记为 S2c/S3c；另补 S0n 字面最近骑手基线",
         "每组 ≥5 seeds，报告均值与 95% t 置信区间；消融关闭候选剪枝",
-        "策略信息等级由 DecisionContext 强制：basic 上下文构造时拒绝预测/SLA 字段",
-    ], 15, NAVY, TEAL, 3)
+    ], 14, NAVY, TEAL, 3)
 
     # ---------- 6 simulation ----------
     slide = new_slide(prs, "05 · 仿真与实验平台", "可复现是硬指标，不是口号")
@@ -245,52 +245,52 @@ def build() -> None:
     add_text(slide, 0.9, 5.32, 11.5, 1.1, "K9 复现性实测：主场景 seed=42，S0–S3 各连续运行两次——\n事件日志一致 ✓　订单生命周期记录一致 ✓　确定性指标摘要相同 ✓", 18, WHITE, True)
 
     # ---------- 7 main results ----------
-    slide = new_slide(prs, "06 · 主消融结果", "S0 反而最好：S3 没有如预期胜出")
+    slide = new_slide(prs, "06 · 主结果", "D-010 校准验证：S2c 守住准时率并缩短长尾")
     add_image_fit(slide, FIG / "fig_k1_main.png", 0.55, 1.55, 6.4, 4.75)
     rows = [
         ["策略", "K1 准时率", "K2 P95(s)", "K4 空驶率"],
-        ["S0", "0.989 ± 0.007", "2302.8 ± 52.5", "0.109 ± 0.005"],
-        ["S1", "0.984 ± 0.003", "2312.2 ± 36.2", "0.112 ± 0.002"],
-        ["S2", "0.971 ± 0.009", "2559.2 ± 35.9", "0.233 ± 0.006"],
-        ["S3", "0.968 ± 0.006", "2547.6 ± 59.0", "0.242 ± 0.004"],
+        ["S0", "0.988 ± 0.005", "2294.4 ± 63.7", "0.109 ± 0.007"],
+        ["S1", "0.984 ± 0.006", "2289.7 ± 93.1", "0.111 ± 0.004"],
+        ["S2c", "0.996 ± 0.003", "2136.8 ± 90.8", "0.121 ± 0.004"],
+        ["S3c", "0.994 ± 0.004", "2169.3 ± 76.8", "0.121 ± 0.004"],
     ]
     add_table(slide, 7.1, 1.7, 5.55, 2.65, rows, [0.65, 1.55, 1.75, 1.6], 12.5)
-    add_text(slide, 7.1, 4.55, 5.55, 1.75, "S3−S0（配对）：K1 −2.13 个百分点\nP95 +244.9 秒　|　空驶率 +0.132\n等餐 338 → 142–165 秒，但代价是空驶翻倍\n\n负结果，如实报告；不宣称“S3 有效”", 14.5, RED, True)
+    add_text(slide, 7.1, 4.45, 5.55, 1.9, "S2c−S0（配对）：K1 +0.83 个百分点\nP95 −157.5 秒　|　空驶率 +0.012\n初版 v0.1 负结果保留为过程证据\nD-010 验证 seeds 2001–2005 一次通过", 14.5, TEAL, True)
     add_text(slide, 7.1, 6.35, 5.55, 0.4, "均值 ± 95% CI，n=5 seeds；ε=0.10；1000 单/日", 10.5, GRAY)
 
     # ---------- 8 epsilon ----------
-    slide = new_slide(prs, "07 · ε 敏感性", "预测越不准，增强策略越差")
+    slide = new_slide(prs, "07 · ε 敏感性", "校准后 S2c 在三个 ε 下均高于 S0")
     add_image_fit(slide, FIG / "fig_epsilon_k1.png", 0.55, 1.55, 7.2, 4.75)
     add_bullets(slide, 8.0, 1.75, 4.8, 4.0, [
-        ("S0 / S1 完全平：", "不使用预测，三档 ε 相同；CRN 校验通过"),
-        ("S2：", "K1 0.980 → 0.971 → 0.962"),
-        ("S3：", "K1 0.975 → 0.968 → 0.965"),
-        ("ε=0 也未超过 S0：", "问题不只在预测误差，更在成本权重/归一化"),
-    ], 16.5, NAVY, TEAL, 10)
+        ("S0 / S1 完全平：", "不使用预测，三档 ε 相同；CRN 校验"),
+        ("S2c：", "K1 0.997 → 0.996 → 0.998"),
+        ("S3c：", "K1 0.993 → 0.992 → 0.993"),
+        ("S2c−S0：", "K1 +0.73~0.92pp，P95 −160~−185s，CI 不跨 0"),
+    ], 16.0, NAVY, TEAL, 9)
     add_box(slide, 8.0, 5.55, 4.75, 1.05, LIGHT, line=ORANGE)
-    add_text(slide, 8.18, 5.7, 4.4, 0.75, "信息净效应 S2−S0 单调变差：\n−1.85 / −3.12 / −3.59 个百分点（CI 均不含0）", 13.5, ORANGE, True)
+    add_text(slide, 8.18, 5.7, 4.4, 0.75, "旧 v0.1：S2/S3 随 ε 变差，ε=0 也不如 S0\nD-010 校准后该负结果消失（5 seed）", 13.5, ORANGE, True)
 
     # ---------- 9 diagnosis ----------
-    slide = new_slide(prs, "08 · 怎么解释负结果", "不是“没跑通”，是目标函数没对齐")
+    slide = new_slide(prs, "08 · 诊断与修正", "不是没跑通，是目标函数没对齐")
     add_bullets(slide, 0.75, 1.65, 11.9, 3.7, [
-        ("权重/归一化：", "等餐、SLA 与里程/松弛同处 min-max 同一层级；省 196s 预测等餐压过准时风险 → 空驶 0.109→0.242，P95 +245s"),
-        ("S0 已近天花板：", "K1=0.989，仅约 10.6 个超时 / 千单；承诺窗口 2700s 偏宽，辨别力有限"),
-        ("S0 操作化偏离字面：", "D-009 将 S0/S2 统一为逐单最小增量贪心，而非字面“最近骑手”；真正基线仍需补测"),
-        ("不做事后调参冒充验证：", "权重/窗口改动须预注册、用独立校准种子，再在验证种子上确认"),
-    ], 18, NAVY, TEAL, 12)
+        ("初版根因：", "等餐/SLA 与里程/松弛同层 min-max；省等餐压过准时风险 → 空驶 .109→.242，P95 +245s"),
+        ("校准验证：", "探索 seeds 1001/1002 选 D-010；验证 seeds 2001–2005 未参与调参，S2c K1 +0.83pp、P95 −157.5s"),
+        ("字面基线：", "S0n 最近骑手 K1 仅 0.921；S2c 相对 S0n K1 +7.53pp、P95 −888s（5/5 种子）"),
+        ("代价：", "S2c 空驶率 +0.012（0.109→0.121）；K1/P95 改善更大，按目标优先级可接受"),
+    ], 17.5, NAVY, TEAL, 10)
     add_box(slide, 0.75, 5.75, 11.85, 0.9, NAVY)
-    add_text(slide, 1.0, 5.92, 11.4, 0.55, "结论：当前数据不支持“S3 相对 S0 更好”；这本身是可解释、可复现的发现。", 18, WHITE, True)
+    add_text(slide, 1.0, 5.92, 11.4, 0.55, "结论：权重是主因；校准后预测/SLA 增强提升 K1 与 P95，S2c 最稳。", 18, WHITE, True)
 
     # ---------- 10 engineering ----------
     slide = new_slide(prs, "09 · 工程质量", "能跑、可测、可复现、可解释")
     add_bullets(slide, 0.7, 1.65, 6.25, 4.8, [
-        ("58 个测试全部通过：", "9 个测试文件（含参数化），pytest"),
-        ("覆盖率 87.31%：", "核心模块 89–97%；ruff / mypy --strict 全过"),
-        ("K8 单批 ≤0.157s：", "16单/60骑手/冷缓存/3 trial，目标 ≤1.5s"),
-        ("性能：", "初版单日 >180s 未完成 → 反图距离表后 S0 28s、后续 3–15s"),
-        ("可解释：", "每次指派保留候选成本分解、归一化分数与理由；回放可见"),
-        ("诚实边界：", "Docker 未实际构建、Vue 未迁移、视频未录制"),
-    ], 16.5, NAVY, TEAL, 8)
+        ("79 Python + 1 Vue 测试：", "11 个 Python 测试文件 + 组件测试，全部通过"),
+        ("覆盖率 88.12%：", "核心模块 89–97%；ruff / mypy --strict 全过"),
+        ("K8 单批 ≤0.249s：", "目标 ≤1.5s；200×200 矩阵峰值 RSS 233–235MB"),
+        ("性能：", "初版单日 >180s → 反图距离表后 S0 28s、后续 3–15s"),
+        ("工程：", "Docker/CI 由 GitHub Actions 构建并通过冒烟；Vue 3 + Vite"),
+        ("仍待完成：", "视频、用户试用与正式评审会签"),
+    ], 16.0, NAVY, TEAL, 8)
     add_image_fit(slide, FIG / "fig_k8_benchmark.png", 6.95, 1.85, 5.7, 4.4)
     add_text(slide, 7.0, 6.2, 5.6, 0.3, "图：K8 冷缓存单批耗时（原始数据 results/benchmarks）", 10.5, GRAY)
 
@@ -303,20 +303,21 @@ def build() -> None:
              "python -m dispatch experiment --config configs/experiment-main.yaml\n"
              "python -m dispatch repro --config configs/experiment-main.yaml\n"
              "python -m dispatch benchmark\n"
-             "python -m dispatch web --port 8000\n\n"
+             "python -m dispatch web --port 8000\n"
+             "python scripts/run_calibrated_epsilon_scan.py\n\n"
              "FastAPI：runs / replay / explanations\n"
-             "三视图：指标表 · Canvas 轨迹回放 · 策略切换",
-             14.5, NAVY)
+             "Vue 3 调度台：指标表 · Canvas 回放 · 策略切换",
+             14.0, NAVY)
     add_box(slide, 6.8, 1.65, 5.85, 4.9, LIGHT, line=BLUE)
     add_text(slide, 7.05, 1.83, 5.4, 0.4, "数据、文档与提交", 21, BLUE, True)
     add_text(slide, 7.05, 2.38, 5.4, 3.95,
-             "results/experiments：主消融20次 · ε扫描60次 · 完整原始JSON/CSV\n"
-             "results/benchmarks：K8 · K9：可复现性记录\n"
+             "results/experiments：D-010 验证 · S0n 基线 · 校准 ε 扫描 · 200×200 矩阵\n"
+             "results/benchmarks：K8 · 200×200 峰值 RSS\n"
              "docs/：规划/需求/设计/测试/过程/结项\n"
              "submission/：项目实践报告.docx · 结项答辩.pptx\n"
-             "tests/：58 测试；覆盖率报告\n"
-             "Dockerfile / docker-compose / CI workflows（未实测Docker）",
-             14.5, NAVY)
+             "tests/：79 Python + 1 Vue；覆盖率报告\n"
+             "CI：GitHub Actions Docker build + 容器冒烟通过",
+             14.0, NAVY)
     add_text(slide, 0.75, 6.72, 11.8, 0.3, "所有图表由正式 results 数据生成；报告可编辑；原始实验可用固定 seed 重跑。", 12.5, GRAY)
 
     # ---------- 12 summary ----------
@@ -324,23 +325,23 @@ def build() -> None:
     add_box(slide, 0.65, 1.65, 5.9, 4.45, LIGHT, line=TEAL)
     add_text(slide, 0.9, 1.83, 5.4, 0.4, "已完成", 22, TEAL, True)
     add_bullets(slide, 0.9, 2.4, 5.4, 3.5, [
-        "异质路网 + 两层分解派单 + S0–S3",
-        "五路随机流离散事件仿真 + K1–K8",
-        "5 seed 主消融、3×ε 扫描、效应分解",
-        "暂停/继续/回放、解释 API、三视图原型",
-        "58 tests、87.31% 覆盖、K8/K9 通过",
-    ], 15.5, NAVY, TEAL, 8)
+        "异质路网 + 两层分解派单 + S0–S3 + 改派/剪枝",
+        "五路随机流 + K1–K8 + 批处理效应分解",
+        "D-010 校准验证 + S0n 基线 + 校准 ε 扫描",
+        "200×200 完整日矩阵 + 峰值 RSS；Vue/Docker/CI",
+        "79 Python + 1 Vue tests、88.12% 覆盖、K8/K9",
+    ], 15.0, NAVY, TEAL, 8)
     add_box(slide, 6.8, 1.65, 5.85, 4.45, LIGHT, line=ORANGE)
     add_text(slide, 7.05, 1.83, 5.4, 0.4, "下一步", 22, ORANGE, True)
     add_bullets(slide, 7.05, 2.4, 5.4, 3.5, [
-        "权重敏感性 + 真正最近骑手基线",
-        "预注册后 5 验证种子复测",
-        "200×200 压测 / 剪枝遗憾率 / 改派",
-        "需求设计会签、Vue 迁移、Docker 实测",
-        "补视频、用户试用与最终提交包",
-    ], 15.5, NAVY, ORANGE, 8)
+        "最终报告/PPT 审阅与提交",
+        "需求设计会签",
+        "用户试用、视频与最终提交包",
+        "更多种子/规模的扩展验证（可选）",
+        "K7 归因口径与取消规则评审",
+    ], 15.0, NAVY, ORANGE, 8)
     add_box(slide, 0.65, 6.25, 12.0, 0.6, NAVY)
-    add_text(slide, 0.9, 6.36, 11.5, 0.4, "请老师和同学批评指正　·　同城即时配送智能派单系统　·　2026-12-25", 16, WHITE, True, PP_ALIGN.CENTER)
+    add_text(slide, 0.9, 6.36, 11.5, 0.4, "请老师和同学批评指正　·　同城即时配送智能派单系统　·　2026-12-28", 16, WHITE, True, PP_ALIGN.CENTER)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     prs.save(OUT)
