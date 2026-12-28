@@ -16,8 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "docs" / "06-结项" / "项目实践报告-v1.0.md"
 OUT = ROOT / "submission" / "项目实践报告-同城即时配送智能派单系统-v1.0.docx"
 
-NAVY = RGBColor(0x1F, 0x38, 0x64)
-GRAY = RGBColor(0x59, 0x59, 0x59)
+BLACK = RGBColor(0, 0, 0)
+NAVY = BLACK
+GRAY = BLACK
 
 
 def set_cn_font(run, name: str = "宋体", size: float | None = None, bold: bool | None = None) -> None:
@@ -60,7 +61,7 @@ def add_rich(paragraph, text: str, size: float | None = None) -> None:
                 run = paragraph.add_run(sub[1:-1] if sub.startswith("`") else sub)
                 if sub.startswith("`"):
                     run.font.name = "Consolas"
-                    run.font.color.rgb = RGBColor(0x1F, 0x4E, 0x79)
+                    run.font.color.rgb = BLACK
                 else:
                     set_cn_font(run, size=size)
                 if size is not None:
@@ -113,7 +114,7 @@ def add_table(doc: Document, rows: list[list[str]]) -> None:
             p = cell.paragraphs[0]
             add_rich(p, row[ci] if ci < len(row) else "", size=8.5)
             if ri == 0:
-                shade_cell(cell, "D9E2F3")
+                shade_cell(cell, "D9D9D9")
                 for run in p.runs:
                     run.bold = True
     header_row = table.rows[0]._tr.get_or_add_trPr()
@@ -149,25 +150,9 @@ def read_cover_meta(md: list[str]) -> dict[str, str]:
 
 def add_cover(doc: Document, meta: dict[str, str], title: str, subtitle: str) -> None:
     """按实验报告封面格式生成独立封面页。"""
-    grade = doc.add_table(rows=2, cols=3)
-    grade.style = "Table Grid"
-    grade.alignment = WD_TABLE_ALIGNMENT.RIGHT
-    grade.autofit = False
-    for ci, label in enumerate(("验收成绩", "报告成绩", "总评成绩")):
-        cell = grade.cell(0, ci)
-        cell.width = Inches(1.2)
-        grade.columns[ci].width = Inches(1.2)
-        p = cell.paragraphs[0]
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        run = p.add_run(label)
-        set_mixed_font(run, size=10.5, bold=True)
-    for ci in range(3):
-        grade.cell(1, ci).width = Inches(1.2)
-        grade.columns[ci].width = Inches(1.2)
-
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(18)
+    p.paragraph_format.space_before = Pt(36)
     p.paragraph_format.space_after = Pt(2)
     run = p.add_run(meta.get("学校/学院", "武汉大学计算机学院"))
     set_mixed_font(run, size=26, bold=True)
@@ -196,7 +181,7 @@ def add_cover(doc: Document, meta: dict[str, str], title: str, subtitle: str) ->
     fields = [
         ("专 业 名 称", meta.get("专业名称", "计算机科学与技术")),
         ("课 程 名 称", meta.get("课程名称", "软件工程（2026 秋季学期）")),
-        ("指 导 教 师", meta.get("指导教师", "__________")),
+        ("指 导 教 师", meta.get("指导教师", "应时")),
         ("学 生 学 号", meta.get("学生学号", "2024302111388、2024302111394")),
         ("学 生 姓 名", meta.get("学生姓名", "谷承泽、段景涵")),
         ("项 目 版 本", meta.get("项目版本", "V1.0")),
