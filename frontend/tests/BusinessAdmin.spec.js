@@ -56,6 +56,11 @@ describe('BusinessAdmin', () => {
         orders.push(order)
         return ok(order)
       }
+      if (url === '/api/orders/dispatch' && method === 'POST') {
+        const pending = orders.filter((o) => o.status === 'pending')
+        pending.forEach((o) => { o.status = 'delivered' })
+        return ok({ run: { run_id: 'run-0001' }, order_ids: pending.map((o) => o.id) })
+      }
       return { ok: false, status: 404, json: async () => ({ detail: 'not found' }) }
     })
   })
@@ -95,5 +100,11 @@ describe('BusinessAdmin', () => {
     await flushPromises()
     await vi.waitFor(() => expect(wrapper.text()).toContain('测试订单'))
     expect(wrapper.findAll('tbody tr')).toHaveLength(1)
+
+    await wrapper.findAll('button').find((b) => b.text().includes('派单（')).trigger('click')
+    await flushPromises()
+    await vi.waitFor(() => expect(wrapper.emitted('run-created')).toBeTruthy())
+    expect(wrapper.emitted('run-created')[0]).toEqual(['run-0001'])
+    await vi.waitFor(() => expect(wrapper.text()).toContain('已送达'))
   })
 })

@@ -16,6 +16,7 @@
 - 结果导出：指标 CSV/JSON、回放 JSON、完整结果 JSON、当前订单理由 JSON、对比表 CSV；
 - **真实地图**：轨迹回放区可切换 **真实地图（OpenStreetMap）**，显示当前帧骑手/订单标记与合成路网演示锚点；
 - **业务后台**：默认管理员 `admin / admin123`，登录后可做**用户管理、订单 CRUD**（SQLite `results/web_state/business.sqlite3`，gitignore）；
+- **订单台账派单**：业务后台把 pending 订单一键作为仿真订单流运行（S0–S3），自动打开结果并回填订单状态；
 - **历史运行记录**：存本机 SQLite（`results/web_state/runs.sqlite3`，gitignore），刷新/重启仍在，可“打开结果”。
 
 详细步骤、边界与截图见 [MVP使用说明](MVP使用说明.md)。本机依赖在 `.pydeps/`（gitignore）；
@@ -24,8 +25,8 @@
 ## 当前状态
 
 - 核心：领域模型/状态机、异质路网（60×60 可配 200×200、限速/单行/拥堵快照、A*+反图距离表、可选 LRU 距离表缓存上限）、成本/穷举插入/容量匹配（容量复制+虚拟列+匈牙利）、S0–S3 以及启用改派的 S2r/S3r、可选候选剪枝（默认关闭）、五路随机流离散事件仿真、暂停继续/回放、K1–K8、批量实验 runner/CLI、K8 benchmark、K9 复现性。
-- Web：FastAPI API + **Vue 3 + Vite** 调度台（`frontend/` 构建到 `src/dispatch/web/static`）；旧原生 HTML/JS 页面保留在 `/legacy`；SQLite 历史持久化；导出接口；参数行可选启用改派（S2→S2r、S3→S3r），K6 可在指标明细中查看；**真实地图（Leaflet + OSM）**；**业务后台**含登录（PBKDF2 + 会话 Cookie）、用户管理（admin/dispatcher/customer）与订单 CRUD（本地 SQLite）。
-- 质量：**84 Python tests passed** + **2 个 Vue/Vitest 组件测试**，整体覆盖率 **87.65%**（门槛70%；核心算法多数 89–97%），ruff/mypy 通过；**Vue 新版已通过真实 Edge 无头浏览器端到端冒烟**（`results/screenshots/mvp_browser_smoke_vue.json`，passed=true，JS 错误 0），扩展功能冒烟见 `results/screenshots/mvp_features_smoke.json`。
+- Web：FastAPI API + **Vue 3 + Vite** 调度台（`frontend/` 构建到 `src/dispatch/web/static`）；旧原生 HTML/JS 页面保留在 `/legacy`；SQLite 历史持久化；导出接口；参数行可选启用改派（S2→S2r、S3→S3r），K6 可在指标明细中查看；**真实地图（Leaflet + OSM）**；**业务后台**含登录（PBKDF2 + 会话 Cookie）、用户管理（admin/dispatcher/customer）、订单 CRUD 与 **pending 订单一键派单**（本地 SQLite）。
+- 质量：**85 Python tests passed** + **2 个 Vue/Vitest 组件测试**，整体覆盖率 **87.63%**（门槛70%；核心算法多数 89–97%），ruff/mypy 通过；**Vue 新版已通过真实 Edge 无头浏览器端到端冒烟**（`results/screenshots/mvp_browser_smoke_vue.json`，passed=true，JS 错误 0），扩展功能冒烟见 `results/screenshots/mvp_features_smoke.json`。
 - **算法结论（2026-12-28 更新，D-010）**：旧 v0.1 权重下 S2/S3 不如 S0（历史负结果）；经 seeds 1001/1002 探索、**全新验证 seeds 2001–2005** 独立验证，校准权重
   `w_mileage=.30, w_slack=.30, w_waiting=0, w_sla=.40` 显著优于 S0。**已提升为当前 S2/S3 默认 `CostPolicy.enhanced()`**，旧权重保留为 `legacy_enhanced()` / 历史报告。
 
@@ -70,7 +71,7 @@ S2r 相对 S2 的 K1 +0.06pp、P95 −21.0s（CI 跨 0）、K6 0.031。详见
 ```powershell
 $env:PYTHONPATH = "$PWD\.pydeps;$PWD\src"; $env:PYTHONUTF8 = "1"
 .\start-mvp.ps1                                   # MVP 调度台 http://127.0.0.1:8000
-python -m pytest -q                               # 84 tests
+python -m pytest -q                               # 85 tests
 python -m dispatch experiment --config configs/experiment-smoke.yaml --out results/demo   # 冒烟 8 次运行 <1s
 python -m dispatch benchmark --out results/benchmarks/k8-single-batch.json                # K8 16单/60骑手
 python -m dispatch repro --config configs/experiment-main.yaml --seeds 42                # K9 同种子复跑一致
@@ -90,6 +91,7 @@ pnpm test         # Vitest 组件测试
 
 > 浏览器端到端冒烟需额外安装 `playwright`（`python -m pip install -e ".[e2e]"`）并使用本机 Edge；Vue 新版基础冒烟见 `results/screenshots/mvp_browser_smoke_vue.json`，扩展功能冒烟用 `python scripts/smoke_features_playwright.py --url http://127.0.0.1:8000`（结果见 `mvp_features_smoke.json`）。
 > 真实地图瓦片来自 OpenStreetMap，需要浏览器能访问外网；合成路网按固定演示锚点（上海）投影，不是真实城市路网。
+> 台账派单只运行选中的 pending 订单：系统用台账订单替换自动生成的订单流，出餐时长按配置 `meal_prep_mean_s` 固定估算；未混合两批订单。
 > 业务后台默认管理员为 `admin / admin123`，可用环境变量 `DISPATCH_ADMIN_USERNAME`、`DISPATCH_ADMIN_PASSWORD` 覆盖；这是本地 MVP 的简单会话认证，不是生产级安全实现。
 > 图表、Word 报告与答辩 PPT 重建需安装 `.[docs]`（`matplotlib`/`python-docx`/`python-pptx`）；本机可把 `MPLCONFIGDIR` 指向可写目录。
 > `experiment-main.yaml` 使用当前（D-010）默认权重；旧 v0.1 报告需用 `CostPolicy.legacy_enhanced()` 才可复现。
@@ -116,7 +118,7 @@ dispatch/
 │   ├── experiment/             metrics, runner, config, benchmark, calibrated, pruning, stress
 │   └── web/                    app(FastAPI), store(SQLite runs), business(SQLite users/orders), static
 ├── frontend/                   Vue 3 + Vite 调度台（构建到 src/dispatch/web/static）
-├── tests/unit/                 84 Python tests
+├── tests/unit/                 85 Python tests
 ├── configs/                    experiment-{main,epsilon,smoke,reassignment,stress-200,stress-200-s0,stress-200-matrix}.yaml
 ├── scripts/                    生成图/报告、校准验证、改派/剪枝/200×200 压测（含矩阵 RSS）、浏览器 smoke
 ├── results/                    实验/benchmark/截图/图（web_state SQLite 被 gitignore）

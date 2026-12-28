@@ -22,10 +22,11 @@ from pydantic import BaseModel, Field
 
 from dispatch import __version__
 from dispatch.dispatch.strategies import DEFAULT_REGISTRY
+from dispatch.domain.models import Order
 from dispatch.experiment.config import load_experiment_spec
 from dispatch.experiment.runner import ExperimentSpec, flatten_metrics
 from dispatch.simulation.engine import run_simulation
-from dispatch.simulation.scenario import generate_scenario
+from dispatch.simulation.scenario import OrderScenario, Scenario, generate_scenario
 from dispatch.web.business import ORDER_STATUSES, ROLES, SESSION_TTL, BusinessStore
 from dispatch.web.store import RunStore
 
@@ -87,6 +88,13 @@ class OrderUpdate(BaseModel):
     promised_s: float | None = None
     status: str | None = Field(default=None, pattern=ORDER_STATUS_PATTERN)
     note: str | None = Field(default=None, max_length=500)
+
+
+class OrderDispatchRequest(BaseModel):
+    strategy: str = "S3"
+    seed: int | None = None
+    epsilon: float | None = None
+    order_ids: list[int] | None = None
 
 
 def _attachment(filename: str) -> dict[str, str]:
@@ -389,6 +397,91 @@ def create_app(
         if status is not None and status not in ORDER_STATUSES:
             raise HTTPException(400, f"未知订单状态: {status}")
         return business.list_orders(customer_id=customer_id, status=status)
+
+    @app.post("/api/orders/dispatch")
+    def dispatch_orders(
+        body: OrderDispatchRequest,
+        _: dict[str, Any] = Depends(_staff),
+    ) -> dict[str, object]:
+        if body.strategy not in DEFAULT_REGISTRY:
+            raise HTTPException(400, f"未知策略 {body.strategy!r}")
+        seed = body.seed if body.seed is not None else spec.seeds[0]
+        epsilon = body.epsilon if body.epsilon is not None else spec.epsilons[0]
+        if epsilon < 0:
+            raise HTTPException(400, "epsilon 不能为负")
+        if body.order_ids is not None:
+            requested_ids = list(dict.fromkeys(body.order_ids))
+            if not requested_ids:
+                raise HTTPException(400, "order_ids 不能为空")
+            selected: list[dict[str, Any]] = []
+            for order_id in requested_ids:
+                try:
+                    order = business.get_order(order_id)
+                except KeyError as exc:
+                    raise HTTPException(404, f"订单不存在: {order_id}") from exc
+                if order["status"] != "pending":
+                    raise HTTPException(
+                        400,
+                        f"仅 pending 订单可派单，订单 #{order_id} 当前为 {order['status']}",
+                    )
+                selected.append(order)
+        else:
+            selected = business.list_orders(status="pending")
+            if not selected:
+                raise HTTPException(400, "没有 pending 订单")
+            selected = sorted(
+                selected,
+                key=lambda item: (float(item["created_s"]), int(item["id"])),
+            )
+        horizon = float(spec.scenario.horizon_s)
+        for order in selected:
+            if float(order["created_s"]) >= horizon:
+                raise HTTPException(
+                    400,
+                    f"订单 #{order['id']} 下单时间超过当前仿真 horizon ({horizon:g}s)",
+                )
+
+        base = generate_scenario(replace(spec.scenario, seed=seed))
+        prep_s = spec.scenario.meal_prep_mean_s
+        orders = tuple(
+            OrderScenario(
+                order=Order(
+                    order_id=int(order["id"]),
+                    pickup_node=int(order["pickup_node"]),
+                    dropoff_node=int(order["dropoff_node"]),
+                    created_at=float(order["created_s"]),
+                    promised_at=float(order["promised_s"]),
+                ),
+                true_ready_at=float(order["created_s"]) + prep_s,
+                cancel_at=None,
+            )
+            for order in selected
+        )
+        scenario = Scenario(
+            config=base.config,
+            seed_set=base.seed_set,
+            network=base.network,
+            riders=base.riders,
+            orders=orders,
+            snapshots=base.snapshots,
+        )
+        try:
+            result = run_simulation(scenario, body.strategy, epsilon=epsilon)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        run_id, _ = store.add(result)
+        by_id = result.order_by_id()
+        statuses: dict[int, str] = {}
+        for order in selected:
+            order_id = int(order["id"])
+            record = by_id.get(order_id)
+            if record is not None:
+                statuses[order_id] = record.state.value
+        business.set_order_statuses(statuses)
+        return {
+            "run": store.get_summary(run_id),
+            "order_ids": [int(order["id"]) for order in selected],
+        }
 
     @app.get("/api/orders/{order_id}")
     def get_order(order_id: int, _: dict[str, Any] = Depends(_staff)) -> dict[str, Any]:

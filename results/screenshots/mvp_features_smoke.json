@@ -1,8 +1,9 @@
 {
   "url": "http://127.0.0.1:8000",
-  "created_user": "smoke_customer_220300-640",
-  "created_order_note": "smoke-order-220300-640",
+  "created_user": "smoke_customer_222114-575",
+  "created_order_note": "smoke-order-222114-575",
   "tile_count": 12,
+  "dispatch_run_tag": "run-0014 · S3 匹配 + 预测 · 种子 101 · ε 0.1",
   "logged_out": true,
   "screenshot": "C:\\Users\\PC\\Documents\\deepseek-harness\\default-workspace\\myproject\\dispatch\\results\\screenshots\\mvp_admin_panel.png",
   "map_screenshot": "C:\\Users\\PC\\Documents\\deepseek-harness\\default-workspace\\myproject\\dispatch\\results\\screenshots\\mvp_real_map.png",

@@ -53,6 +53,7 @@ def main() -> None:
         page.get_by_role("button", name="真实地图（OpenStreetMap）").click()
         page.wait_for_selector(".leaflet-map", timeout=10000)
         page.wait_for_selector(".leaflet-tile-loaded", timeout=15000)
+        page.wait_for_timeout(2500)
         tile_count = page.locator(".leaflet-tile-loaded").count()
         page.screenshot(path=args.map_screenshot, full_page=False)
         page.get_by_role("button", name="Canvas 俯视图").click()
@@ -91,6 +92,13 @@ def main() -> None:
         )
         page.locator("#adminPanel").screenshot(path=args.screenshot)
 
+        page.locator("#adminPanel .dispatch-bar button").click()
+        page.wait_for_function(
+            "document.getElementById('status').textContent.includes('已从历史记录打开')",
+            timeout=15000,
+        )
+        dispatch_run_tag = page.locator("#runTag").inner_text()
+
         page.get_by_role("button", name="退出登录", exact=True).click()
         page.wait_for_selector('#adminPanel input[autocomplete="username"]', timeout=10000)
         logged_out = page.locator('#adminPanel input[autocomplete="username"]').count() == 1
@@ -101,11 +109,12 @@ def main() -> None:
         "created_user": username,
         "created_order_note": note,
         "tile_count": tile_count,
+        "dispatch_run_tag": dispatch_run_tag,
         "logged_out": logged_out,
         "screenshot": args.screenshot,
         "map_screenshot": args.map_screenshot,
         "js_errors": errors,
-        "passed": tile_count > 0 and logged_out and not errors,
+        "passed": tile_count > 0 and bool(dispatch_run_tag) and logged_out and not errors,
     }
     Path(args.json_out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.json_out).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")

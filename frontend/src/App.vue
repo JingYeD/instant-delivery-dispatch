@@ -144,7 +144,7 @@
       <div id="historyList" :class="historyClass" v-html="historyHtml" @click="onHistoryClick"></div>
     </section>
 
-    <BusinessAdmin />
+    <BusinessAdmin @run-created="onAdminRunCreated" />
 
     <div class="foot">同城即时配送智能派单系统 · 可交互 MVP · 运行历史保存在本机 SQLite（results/web_state），重启仍在</div>
   </main>
@@ -482,6 +482,10 @@ async function openHistory(runId) {
   } catch (e) {
     setStatus('打开历史记录失败：' + e.message, true)
   }
+}
+async function onAdminRunCreated(runId) {
+  await loadHistory()
+  if (runId) await openHistory(runId)
 }
 
 function stopPlay() {

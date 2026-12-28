@@ -98,11 +98,12 @@ python -m dispatch web --port 8000
 - **SQLite 历史运行记录**：`results/web_state/runs.sqlite3`，刷新/重启后仍在，可打开历史恢复指标/回放/理由
 - **真实地图回放（2026-12-28 扩展）**：回放区切换 Leaflet + OpenStreetMap，显示当前帧骑手/订单与合成路网演示边界；需要浏览器访问 OSM 瓦片
 - **业务后台（2026-12-28 扩展）**：本地登录（PBKDF2 + HttpOnly 会话 Cookie）、admin/dispatcher/customer 用户 CRUD、订单 CRUD；用户/会话/订单在 `results/web_state/business.sqlite3`；默认管理员 `admin / admin123`（环境变量可覆盖）
+- **台账派单（2026-12-28 扩展）**：业务后台把 pending 订单替换为本次仿真订单流（S0–S3），运行后写回订单终态并打开结果；出餐时长按 `meal_prep_mean_s` 固定估算，不混合自动生成订单
 - 自动浏览器验证记录：`results/screenshots/mvp_browser_smoke.json`（基础链路，JS 错误 0）；扩展功能 `mvp_features_smoke.json`（地图瓦片加载、登录、建用户、建订单、退出均通过）
 
 ### 2.6 质量与文档
 
-- **84 Python tests passed + 2 Vue/Vitest 组件测试；覆盖率 87.65%；ruff / mypy --strict 通过**
+- **85 Python tests passed + 2 Vue/Vitest 组件测试；覆盖率 87.63%；ruff / mypy --strict 通过**
 - 已有文档：SRS/信息结构表/指标字典/用例模型、架构/接口契约/算法设计/仿真设计/Web API、测试报告、性能基线、实验分析、部署手册、结项报告/PPT（2026-12-28 已同步候选稿，见 `docs/`、`submission/`）
 - 运行说明与截图：`MVP使用说明.md`、`results/screenshots/mvp_dashboard.png`
 
@@ -138,7 +139,7 @@ python -m dispatch web --port 8000
 
 ## 4. 你接手后建议优先
 
-1. 先按第 1 节跑起来，确认你能复现 `84 passed` 和浏览器页面（若有旧页面按 `Ctrl+F5`）
+1. 先按第 1 节跑起来，确认你能复现 `85 passed` 和浏览器页面（若有旧页面按 `Ctrl+F5`）
 2. 若近期要面对老师：审阅已更新的结项报告/PPT，检查图表与讲稿一致（旧负结果作为校准过程保留）
 3. 若要继续加功能，优先级建议：**用户试用/视频/会签材料** → 体验/流程完善（批量实验页面、报告同步）
 4. 任何改动请开分支、跑 `pytest`、ruff/mypy；新增实验固定 seed，记录原始输出
@@ -148,7 +149,7 @@ python -m dispatch web --port 8000
 ## 5. 关键目录
 
 - `src/dispatch/`：核心代码（domain/dispatch/simulation/experiment/web）
-- `tests/unit/`：84 个测试
+- `tests/unit/`：85 个测试
 - `configs/`：实验场景 YAML（smoke/main/epsilon/reassignment/stress-200 系列）
 - `scripts/`：校准验证、最近骑手基线验证、校准 ε 扫描、200×200 矩阵、图表/报告生成、Edge 浏览器冒烟（基础链路 + 扩展功能）
 - `results/experiments/calibrated-validation-5seed/`：D-010 校准验证原始结果

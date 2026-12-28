@@ -24,6 +24,19 @@
           <button :class="['tab-btn', { active: tab === 'orders' }]" @click="tab = 'orders'">订单管理</button>
         </div>
 
+        <div v-if="tab === 'orders'" class="dispatch-bar">
+          <label class="field">派单策略
+            <select v-model="dispatchStrategy">
+              <option v-for="s in ['S0', 'S1', 'S2', 'S3']" :key="s" :value="s">{{ s }}</option>
+            </select>
+          </label>
+          <button class="btn-primary" :disabled="busy || !pendingOrders.length" @click="dispatchOrders">
+            派单（{{ pendingOrders.length }} 张 pending）
+          </button>
+          <span v-if="dispatchMessage" class="dispatch-ok">{{ dispatchMessage }}</span>
+          <span class="muted">用台账 pending 订单替换本次仿真订单流，完成后打开结果。</span>
+        </div>
+
         <div v-if="isAdmin && tab === 'users'" class="admin-grid">
           <form class="admin-form" @submit.prevent="saveUser">
             <h3>{{ userForm.id ? `编辑用户 #${userForm.id}` : '新建用户' }}</h3>
@@ -123,6 +136,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
 
+const emit = defineEmits(['run-created'])
 const user = ref(null)
 const users = ref([])
 const customers = ref([])
@@ -130,12 +144,15 @@ const orders = ref([])
 const tab = ref('orders')
 const busy = ref(false)
 const error = ref('')
+const dispatchStrategy = ref('S3')
+const dispatchMessage = ref('')
 const loginForm = reactive({ username: '', password: '' })
 const userForm = reactive({ id: null, username: '', display_name: '', phone: '', role: 'customer', password: '', active: true })
 const orderForm = reactive({ id: null, customer_id: null, pickup_node: 0, dropoff_node: 1, created_s: 0, promised_s: 2700, status: 'pending', note: '' })
 
 const isAdmin = computed(() => user.value?.role === 'admin')
 const isStaff = computed(() => ['admin', 'dispatcher'].includes(user.value?.role))
+const pendingOrders = computed(() => orders.value.filter((o) => o.status === 'pending'))
 const statuses = ['pending', 'assigned', 'picked_up', 'delivering', 'delivered', 'timed_out', 'cancelled']
 const ROLE_LABELS = { admin: '管理员', dispatcher: '调度员', customer: '客户' }
 const STATUS_LABELS = {
@@ -181,6 +198,7 @@ async function login() {
 
 async function logout() {
   error.value = ''
+  dispatchMessage.value = ''
   try { await request('/api/auth/logout', { method: 'POST' }) } catch { /* ignore */ }
   user.value = null
   users.value = []
@@ -286,6 +304,25 @@ function editOrder(o) {
   error.value = ''
 }
 
+async function dispatchOrders() {
+  busy.value = true
+  error.value = ''
+  dispatchMessage.value = ''
+  try {
+    const data = await request(
+      '/api/orders/dispatch',
+      jsonOptions('POST', { strategy: dispatchStrategy.value }),
+    )
+    await loadOrders()
+    dispatchMessage.value = `已生成 ${data.run.run_id}（${data.order_ids.length} 张订单）`
+    emit('run-created', data.run.run_id)
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    busy.value = false
+  }
+}
+
 async function saveOrder() {
   if (!orderForm.customer_id) {
     error.value = '请选择订单客户（需为 customer 用户）'
@@ -351,6 +388,9 @@ onMounted(async () => {
 .admin-error { background: #fdf0f2; color: var(--red); border: 1px solid #f0c9d0; border-radius: 9px; padding: 9px 12px; margin: 10px 0; font-size: 13px; }
 .admin-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px; }
 .admin-tabs { display: flex; gap: 8px; margin: 4px 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.dispatch-bar { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; background: #fff7eb; border: 1px solid #f1d8af; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+.dispatch-bar .field { min-width: 95px; }
+.dispatch-ok { color: var(--green); font-size: 12px; font-weight: 700; }
 .tab-btn { background: #f8fafc; }
 .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 700; }
 .admin-grid { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px; align-items: start; }

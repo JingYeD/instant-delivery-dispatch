@@ -4878,51 +4878,64 @@ var _hoisted_10$1 = {
 var _hoisted_11$1 = { class: "admin-tabs" };
 var _hoisted_12$1 = {
 	key: 0,
-	class: "admin-grid"
+	class: "dispatch-bar"
 };
 var _hoisted_13$1 = { class: "field" };
-var _hoisted_14$1 = { class: "field" };
-var _hoisted_15$1 = { class: "field" };
-var _hoisted_16$1 = { class: "field" };
-var _hoisted_17$1 = { class: "field" };
-var _hoisted_18$1 = { class: "checkline" };
-var _hoisted_19$1 = { class: "form-actions" };
-var _hoisted_20$1 = ["disabled"];
-var _hoisted_21$1 = { class: "admin-table-wrap" };
-var _hoisted_22$1 = { class: "admin-table" };
-var _hoisted_23$1 = { class: "row-actions" };
-var _hoisted_24$1 = ["onClick"];
-var _hoisted_25$1 = ["onClick"];
-var _hoisted_26$1 = {
+var _hoisted_14$1 = ["value"];
+var _hoisted_15$1 = ["disabled"];
+var _hoisted_16$1 = {
+	key: 0,
+	class: "dispatch-ok"
+};
+var _hoisted_17$1 = {
 	key: 1,
 	class: "admin-grid"
 };
-var _hoisted_27$1 = { class: "field" };
-var _hoisted_28$1 = ["value"];
-var _hoisted_29$1 = { class: "two-fields" };
-var _hoisted_30$1 = { class: "field" };
-var _hoisted_31$1 = { class: "field" };
-var _hoisted_32$1 = { class: "two-fields" };
-var _hoisted_33$1 = { class: "field" };
-var _hoisted_34$1 = { class: "field" };
+var _hoisted_18$1 = { class: "field" };
+var _hoisted_19$1 = { class: "field" };
+var _hoisted_20$1 = { class: "field" };
+var _hoisted_21$1 = { class: "field" };
+var _hoisted_22$1 = { class: "field" };
+var _hoisted_23$1 = { class: "checkline" };
+var _hoisted_24$1 = { class: "form-actions" };
+var _hoisted_25$1 = ["disabled"];
+var _hoisted_26$1 = { class: "admin-table-wrap" };
+var _hoisted_27$1 = { class: "admin-table" };
+var _hoisted_28$1 = { class: "row-actions" };
+var _hoisted_29$1 = ["onClick"];
+var _hoisted_30$1 = ["onClick"];
+var _hoisted_31$1 = {
+	key: 2,
+	class: "admin-grid"
+};
+var _hoisted_32$1 = { class: "field" };
+var _hoisted_33$1 = ["value"];
+var _hoisted_34$1 = { class: "two-fields" };
 var _hoisted_35$1 = { class: "field" };
-var _hoisted_36$1 = ["value"];
-var _hoisted_37$1 = { class: "field" };
-var _hoisted_38$1 = { class: "form-actions" };
-var _hoisted_39$1 = ["disabled"];
-var _hoisted_40$1 = {
+var _hoisted_36$1 = { class: "field" };
+var _hoisted_37$1 = { class: "two-fields" };
+var _hoisted_38$1 = { class: "field" };
+var _hoisted_39$1 = { class: "field" };
+var _hoisted_40$1 = { class: "field" };
+var _hoisted_41$1 = ["value"];
+var _hoisted_42$1 = { class: "field" };
+var _hoisted_43$1 = { class: "form-actions" };
+var _hoisted_44$1 = ["disabled"];
+var _hoisted_45$1 = {
 	key: 0,
 	class: "muted"
 };
-var _hoisted_41$1 = { class: "admin-table-wrap" };
-var _hoisted_42$1 = { class: "admin-table" };
-var _hoisted_43$1 = { class: "muted" };
-var _hoisted_44$1 = { class: "row-actions" };
-var _hoisted_45$1 = ["onClick"];
-var _hoisted_46$1 = ["onClick"];
+var _hoisted_46$1 = { class: "admin-table-wrap" };
+var _hoisted_47$1 = { class: "admin-table" };
+var _hoisted_48 = { class: "muted" };
+var _hoisted_49 = { class: "row-actions" };
+var _hoisted_50 = ["onClick"];
+var _hoisted_51 = ["onClick"];
 var BusinessAdmin_default = /*#__PURE__*/ _plugin_vue_export_helper_default({
 	__name: "BusinessAdmin",
-	setup(__props) {
+	emits: ["run-created"],
+	setup(__props, { emit: __emit }) {
+		const emit = __emit;
 		const user = /* @__PURE__ */ ref(null);
 		const users = /* @__PURE__ */ ref([]);
 		const customers = /* @__PURE__ */ ref([]);
@@ -4930,6 +4943,8 @@ var BusinessAdmin_default = /*#__PURE__*/ _plugin_vue_export_helper_default({
 		const tab = /* @__PURE__ */ ref("orders");
 		const busy = /* @__PURE__ */ ref(false);
 		const error = /* @__PURE__ */ ref("");
+		const dispatchStrategy = /* @__PURE__ */ ref("S3");
+		const dispatchMessage = /* @__PURE__ */ ref("");
 		const loginForm = /* @__PURE__ */ reactive({
 			username: "",
 			password: ""
@@ -4955,6 +4970,7 @@ var BusinessAdmin_default = /*#__PURE__*/ _plugin_vue_export_helper_default({
 		});
 		const isAdmin = computed(() => user.value?.role === "admin");
 		const isStaff = computed(() => ["admin", "dispatcher"].includes(user.value?.role));
+		const pendingOrders = computed(() => orders.value.filter((o) => o.status === "pending"));
 		const statuses = [
 			"pending",
 			"assigned",
@@ -5018,6 +5034,7 @@ var BusinessAdmin_default = /*#__PURE__*/ _plugin_vue_export_helper_default({
 		}
 		async function logout() {
 			error.value = "";
+			dispatchMessage.value = "";
 			try {
 				await request("/api/auth/logout", { method: "POST" });
 			} catch {}
@@ -5145,6 +5162,21 @@ var BusinessAdmin_default = /*#__PURE__*/ _plugin_vue_export_helper_default({
 			tab.value = "orders";
 			error.value = "";
 		}
+		async function dispatchOrders() {
+			busy.value = true;
+			error.value = "";
+			dispatchMessage.value = "";
+			try {
+				const data = await request("/api/orders/dispatch", jsonOptions("POST", { strategy: dispatchStrategy.value }));
+				await loadOrders();
+				dispatchMessage.value = `已生成 ${data.run.run_id}（${data.order_ids.length} 张订单）`;
+				emit("run-created", data.run.run_id);
+			} catch (e) {
+				error.value = e.message;
+			} finally {
+				busy.value = false;
+			}
+		}
 		async function saveOrder() {
 			if (!orderForm.customer_id) {
 				error.value = "请选择订单客户（需为 customer 用户）";
@@ -5199,15 +5231,15 @@ var BusinessAdmin_default = /*#__PURE__*/ _plugin_vue_export_helper_default({
 		});
 		return (_ctx, _cache) => {
 			return openBlock(), createElementBlock("section", _hoisted_1$2, [
-				_cache[37] || (_cache[37] = createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum navy" }, "6"), createTextVNode("业务后台：用户管理 / 订单 CRUD")], -1)),
-				_cache[38] || (_cache[38] = createBaseVNode("p", { class: "lead" }, [
+				_cache[40] || (_cache[40] = createBaseVNode("h2", null, [createBaseVNode("span", { class: "stepnum navy" }, "6"), createTextVNode("业务后台：用户管理 / 订单 CRUD")], -1)),
+				_cache[41] || (_cache[41] = createBaseVNode("p", { class: "lead" }, [
 					createTextVNode("本地 SQLite 持久化；默认管理员 "),
 					createBaseVNode("b", null, "admin / admin123"),
 					createTextVNode("（可用 DISPATCH_ADMIN_PASSWORD 覆盖）。登录后管理用户与订单；customer 账号仅作为订单客户。")
 				], -1)),
 				error.value ? (openBlock(), createElementBlock("div", _hoisted_2$2, toDisplayString(error.value), 1)) : createCommentVNode("", true),
 				!user.value ? (openBlock(), createElementBlock("div", _hoisted_3$1, [
-					createBaseVNode("label", _hoisted_4$1, [_cache[17] || (_cache[17] = createTextVNode("用户名", -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("label", _hoisted_4$1, [_cache[18] || (_cache[18] = createTextVNode("用户名", -1)), withDirectives(createBaseVNode("input", {
 						"onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => loginForm.username = $event),
 						autocomplete: "username"
 					}, null, 512), [[
@@ -5216,7 +5248,7 @@ var BusinessAdmin_default = /*#__PURE__*/ _plugin_vue_export_helper_default({
 						void 0,
 						{ trim: true }
 					]])]),
-					createBaseVNode("label", _hoisted_5$1, [_cache[18] || (_cache[18] = createTextVNode("密码", -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("label", _hoisted_5$1, [_cache[19] || (_cache[19] = createTextVNode("密码", -1)), withDirectives(createBaseVNode("input", {
 						"onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => loginForm.password = $event),
 						type: "password",
 						autocomplete: "current-password",
@@ -5227,10 +5259,10 @@ var BusinessAdmin_default = /*#__PURE__*/ _plugin_vue_export_helper_default({
 						disabled: busy.value,
 						onClick: login
 					}, "登录", 8, _hoisted_6$1),
-					_cache[19] || (_cache[19] = createBaseVNode("span", { class: "muted" }, "首次登录：admin / admin123", -1))
+					_cache[20] || (_cache[20] = createBaseVNode("span", { class: "muted" }, "首次登录：admin / admin123", -1))
 				])) : (openBlock(), createElementBlock("div", _hoisted_7$1, [createBaseVNode("div", _hoisted_8$1, [
 					createBaseVNode("span", null, [
-						_cache[20] || (_cache[20] = createTextVNode("当前：", -1)),
+						_cache[21] || (_cache[21] = createTextVNode("当前：", -1)),
 						createBaseVNode("b", null, toDisplayString(user.value.display_name), 1),
 						createTextVNode("（" + toDisplayString(roleLabel(user.value.role)) + "）", 1)
 					]),
@@ -5243,200 +5275,223 @@ var BusinessAdmin_default = /*#__PURE__*/ _plugin_vue_export_helper_default({
 						class: "btn-small",
 						onClick: logout
 					}, "退出登录")
-				]), !isStaff.value ? (openBlock(), createElementBlock("div", _hoisted_10$1, "当前账号为 customer，无后台管理权限。")) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [createBaseVNode("div", _hoisted_11$1, [isAdmin.value ? (openBlock(), createElementBlock("button", {
-					key: 0,
-					class: normalizeClass(["tab-btn", { active: tab.value === "users" }]),
-					onClick: _cache[2] || (_cache[2] = ($event) => tab.value = "users")
-				}, "用户管理", 2)) : createCommentVNode("", true), createBaseVNode("button", {
-					class: normalizeClass(["tab-btn", { active: tab.value === "orders" }]),
-					onClick: _cache[3] || (_cache[3] = ($event) => tab.value = "orders")
-				}, "订单管理", 2)]), isAdmin.value && tab.value === "users" ? (openBlock(), createElementBlock("div", _hoisted_12$1, [createBaseVNode("form", {
-					class: "admin-form",
-					onSubmit: withModifiers(saveUser, ["prevent"])
-				}, [
-					createBaseVNode("h3", null, toDisplayString(userForm.id ? `编辑用户 #${userForm.id}` : "新建用户"), 1),
-					createBaseVNode("label", _hoisted_13$1, [_cache[21] || (_cache[21] = createTextVNode("用户名", -1)), withDirectives(createBaseVNode("input", {
-						"onUpdate:modelValue": _cache[4] || (_cache[4] = ($event) => userForm.username = $event),
-						autocomplete: "off"
-					}, null, 512), [[
-						vModelText,
-						userForm.username,
-						void 0,
-						{ trim: true }
-					]])]),
-					createBaseVNode("label", _hoisted_14$1, [_cache[22] || (_cache[22] = createTextVNode("显示名", -1)), withDirectives(createBaseVNode("input", { "onUpdate:modelValue": _cache[5] || (_cache[5] = ($event) => userForm.display_name = $event) }, null, 512), [[
-						vModelText,
-						userForm.display_name,
-						void 0,
-						{ trim: true }
-					]])]),
-					createBaseVNode("label", _hoisted_15$1, [_cache[23] || (_cache[23] = createTextVNode("手机", -1)), withDirectives(createBaseVNode("input", { "onUpdate:modelValue": _cache[6] || (_cache[6] = ($event) => userForm.phone = $event) }, null, 512), [[
-						vModelText,
-						userForm.phone,
-						void 0,
-						{ trim: true }
-					]])]),
-					createBaseVNode("label", _hoisted_16$1, [_cache[25] || (_cache[25] = createTextVNode("角色 ", -1)), withDirectives(createBaseVNode("select", { "onUpdate:modelValue": _cache[7] || (_cache[7] = ($event) => userForm.role = $event) }, [..._cache[24] || (_cache[24] = [
-						createBaseVNode("option", { value: "customer" }, "customer 客户", -1),
-						createBaseVNode("option", { value: "dispatcher" }, "dispatcher 调度员", -1),
-						createBaseVNode("option", { value: "admin" }, "admin 管理员", -1)
-					])], 512), [[vModelSelect, userForm.role]])]),
-					createBaseVNode("label", _hoisted_17$1, [createTextVNode(toDisplayString(userForm.id ? "新密码（留空不改）" : "初始密码"), 1), withDirectives(createBaseVNode("input", {
-						"onUpdate:modelValue": _cache[8] || (_cache[8] = ($event) => userForm.password = $event),
-						type: "password",
-						autocomplete: "new-password"
-					}, null, 512), [[vModelText, userForm.password]])]),
-					createBaseVNode("label", _hoisted_18$1, [withDirectives(createBaseVNode("input", {
-						"onUpdate:modelValue": _cache[9] || (_cache[9] = ($event) => userForm.active = $event),
-						type: "checkbox"
-					}, null, 512), [[vModelCheckbox, userForm.active]]), _cache[26] || (_cache[26] = createTextVNode(" 启用该账号", -1))]),
-					createBaseVNode("div", _hoisted_19$1, [createBaseVNode("button", {
-						class: "btn-primary",
-						type: "submit",
-						disabled: busy.value
-					}, toDisplayString(userForm.id ? "保存用户" : "创建用户"), 9, _hoisted_20$1), createBaseVNode("button", {
-						type: "button",
-						onClick: resetUserForm
-					}, "重置")])
-				], 32), createBaseVNode("div", _hoisted_21$1, [createBaseVNode("table", _hoisted_22$1, [_cache[27] || (_cache[27] = createBaseVNode("thead", null, [createBaseVNode("tr", null, [
-					createBaseVNode("th", null, "ID"),
-					createBaseVNode("th", null, "用户名"),
-					createBaseVNode("th", null, "显示名"),
-					createBaseVNode("th", null, "角色"),
-					createBaseVNode("th", null, "手机"),
-					createBaseVNode("th", null, "状态"),
-					createBaseVNode("th", null, "订单数"),
-					createBaseVNode("th", null, "操作")
-				])], -1)), createBaseVNode("tbody", null, [(openBlock(true), createElementBlock(Fragment, null, renderList(users.value, (u) => {
-					return openBlock(), createElementBlock("tr", { key: u.id }, [
-						createBaseVNode("td", null, toDisplayString(u.id), 1),
-						createBaseVNode("td", null, toDisplayString(u.username), 1),
-						createBaseVNode("td", null, toDisplayString(u.display_name), 1),
-						createBaseVNode("td", null, toDisplayString(roleLabel(u.role)), 1),
-						createBaseVNode("td", null, toDisplayString(u.phone || "—"), 1),
-						createBaseVNode("td", null, [createBaseVNode("span", { class: normalizeClass(["state-pill", u.active ? "on" : "off"]) }, toDisplayString(u.active ? "启用" : "停用"), 3)]),
-						createBaseVNode("td", null, toDisplayString(u.order_count ?? 0), 1),
-						createBaseVNode("td", _hoisted_23$1, [createBaseVNode("button", {
-							class: "btn-small",
-							onClick: ($event) => editUser(u)
-						}, "编辑", 8, _hoisted_24$1), createBaseVNode("button", {
-							class: "btn-small danger",
-							onClick: ($event) => deleteUser(u)
-						}, "删除", 8, _hoisted_25$1)])
-					]);
-				}), 128))])])])])) : tab.value === "orders" ? (openBlock(), createElementBlock("div", _hoisted_26$1, [createBaseVNode("form", {
-					class: "admin-form",
-					onSubmit: withModifiers(saveOrder, ["prevent"])
-				}, [
-					createBaseVNode("h3", null, toDisplayString(orderForm.id ? `编辑订单 #${orderForm.id}` : "新建订单"), 1),
-					createBaseVNode("label", _hoisted_27$1, [_cache[29] || (_cache[29] = createTextVNode("客户 ", -1)), withDirectives(createBaseVNode("select", { "onUpdate:modelValue": _cache[10] || (_cache[10] = ($event) => orderForm.customer_id = $event) }, [_cache[28] || (_cache[28] = createBaseVNode("option", {
-						value: null,
-						disabled: ""
-					}, "请选择 customer 用户", -1)), (openBlock(true), createElementBlock(Fragment, null, renderList(customers.value, (c) => {
-						return openBlock(), createElementBlock("option", {
-							key: c.id,
-							value: c.id
-						}, toDisplayString(c.display_name) + " · " + toDisplayString(c.username) + " #" + toDisplayString(c.id), 9, _hoisted_28$1);
-					}), 128))], 512), [[
-						vModelSelect,
-						orderForm.customer_id,
-						void 0,
-						{ number: true }
-					]])]),
-					createBaseVNode("div", _hoisted_29$1, [createBaseVNode("label", _hoisted_30$1, [_cache[30] || (_cache[30] = createTextVNode("取货节点", -1)), withDirectives(createBaseVNode("input", {
-						"onUpdate:modelValue": _cache[11] || (_cache[11] = ($event) => orderForm.pickup_node = $event),
-						type: "number",
-						min: "0"
-					}, null, 512), [[
-						vModelText,
-						orderForm.pickup_node,
-						void 0,
-						{ number: true }
-					]])]), createBaseVNode("label", _hoisted_31$1, [_cache[31] || (_cache[31] = createTextVNode("送达节点", -1)), withDirectives(createBaseVNode("input", {
-						"onUpdate:modelValue": _cache[12] || (_cache[12] = ($event) => orderForm.dropoff_node = $event),
-						type: "number",
-						min: "0"
-					}, null, 512), [[
-						vModelText,
-						orderForm.dropoff_node,
-						void 0,
-						{ number: true }
-					]])])]),
-					createBaseVNode("div", _hoisted_32$1, [createBaseVNode("label", _hoisted_33$1, [_cache[32] || (_cache[32] = createTextVNode("下单时间(s)", -1)), withDirectives(createBaseVNode("input", {
-						"onUpdate:modelValue": _cache[13] || (_cache[13] = ($event) => orderForm.created_s = $event),
-						type: "number",
-						min: "0",
-						step: "1"
-					}, null, 512), [[
-						vModelText,
-						orderForm.created_s,
-						void 0,
-						{ number: true }
-					]])]), createBaseVNode("label", _hoisted_34$1, [_cache[33] || (_cache[33] = createTextVNode("承诺时间(s)", -1)), withDirectives(createBaseVNode("input", {
-						"onUpdate:modelValue": _cache[14] || (_cache[14] = ($event) => orderForm.promised_s = $event),
-						type: "number",
-						min: "0",
-						step: "1"
-					}, null, 512), [[
-						vModelText,
-						orderForm.promised_s,
-						void 0,
-						{ number: true }
-					]])])]),
-					createBaseVNode("label", _hoisted_35$1, [_cache[34] || (_cache[34] = createTextVNode("状态 ", -1)), withDirectives(createBaseVNode("select", { "onUpdate:modelValue": _cache[15] || (_cache[15] = ($event) => orderForm.status = $event) }, [(openBlock(), createElementBlock(Fragment, null, renderList(statuses, (s) => {
-						return createBaseVNode("option", {
-							key: s,
-							value: s
-						}, toDisplayString(statusLabel(s)) + "（" + toDisplayString(s) + "）", 9, _hoisted_36$1);
-					}), 64))], 512), [[vModelSelect, orderForm.status]])]),
-					createBaseVNode("label", _hoisted_37$1, [_cache[35] || (_cache[35] = createTextVNode("备注", -1)), withDirectives(createBaseVNode("input", {
-						"onUpdate:modelValue": _cache[16] || (_cache[16] = ($event) => orderForm.note = $event),
-						maxlength: "500",
-						placeholder: "如：少冰、放门口"
-					}, null, 512), [[
-						vModelText,
-						orderForm.note,
-						void 0,
-						{ trim: true }
-					]])]),
-					createBaseVNode("div", _hoisted_38$1, [createBaseVNode("button", {
-						class: "btn-primary",
-						type: "submit",
-						disabled: busy.value || !customers.value.length
-					}, toDisplayString(orderForm.id ? "保存订单" : "创建订单"), 9, _hoisted_39$1), createBaseVNode("button", {
-						type: "button",
-						onClick: resetOrderForm
-					}, "重置")]),
-					!customers.value.length ? (openBlock(), createElementBlock("p", _hoisted_40$1, "还没有 customer 用户，请先在“用户管理”中创建一个 customer。")) : createCommentVNode("", true)
-				], 32), createBaseVNode("div", _hoisted_41$1, [createBaseVNode("table", _hoisted_42$1, [_cache[36] || (_cache[36] = createBaseVNode("thead", null, [createBaseVNode("tr", null, [
-					createBaseVNode("th", null, "ID"),
-					createBaseVNode("th", null, "客户"),
-					createBaseVNode("th", null, "取货/送达"),
-					createBaseVNode("th", null, "时间窗"),
-					createBaseVNode("th", null, "状态"),
-					createBaseVNode("th", null, "备注"),
-					createBaseVNode("th", null, "操作")
-				])], -1)), createBaseVNode("tbody", null, [(openBlock(true), createElementBlock(Fragment, null, renderList(orders.value, (o) => {
-					return openBlock(), createElementBlock("tr", { key: o.id }, [
-						createBaseVNode("td", null, toDisplayString(o.id), 1),
-						createBaseVNode("td", null, [createTextVNode(toDisplayString(o.customer_name) + " ", 1), createBaseVNode("span", _hoisted_43$1, "#" + toDisplayString(o.customer_id), 1)]),
-						createBaseVNode("td", null, toDisplayString(o.pickup_node) + " → " + toDisplayString(o.dropoff_node), 1),
-						createBaseVNode("td", null, toDisplayString(fmtSec(o.created_s)) + " → " + toDisplayString(fmtSec(o.promised_s)), 1),
-						createBaseVNode("td", null, [createBaseVNode("span", { class: normalizeClass(["state-pill", o.status]) }, toDisplayString(statusLabel(o.status)), 3)]),
-						createBaseVNode("td", null, toDisplayString(o.note || "—"), 1),
-						createBaseVNode("td", _hoisted_44$1, [createBaseVNode("button", {
-							class: "btn-small",
-							onClick: ($event) => editOrder(o)
-						}, "编辑", 8, _hoisted_45$1), createBaseVNode("button", {
-							class: "btn-small danger",
-							onClick: ($event) => deleteOrder(o)
-						}, "删除", 8, _hoisted_46$1)])
-					]);
-				}), 128))])])])])) : createCommentVNode("", true)], 64))]))
+				]), !isStaff.value ? (openBlock(), createElementBlock("div", _hoisted_10$1, "当前账号为 customer，无后台管理权限。")) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+					createBaseVNode("div", _hoisted_11$1, [isAdmin.value ? (openBlock(), createElementBlock("button", {
+						key: 0,
+						class: normalizeClass(["tab-btn", { active: tab.value === "users" }]),
+						onClick: _cache[2] || (_cache[2] = ($event) => tab.value = "users")
+					}, "用户管理", 2)) : createCommentVNode("", true), createBaseVNode("button", {
+						class: normalizeClass(["tab-btn", { active: tab.value === "orders" }]),
+						onClick: _cache[3] || (_cache[3] = ($event) => tab.value = "orders")
+					}, "订单管理", 2)]),
+					tab.value === "orders" ? (openBlock(), createElementBlock("div", _hoisted_12$1, [
+						createBaseVNode("label", _hoisted_13$1, [_cache[22] || (_cache[22] = createTextVNode("派单策略 ", -1)), withDirectives(createBaseVNode("select", { "onUpdate:modelValue": _cache[4] || (_cache[4] = ($event) => dispatchStrategy.value = $event) }, [(openBlock(), createElementBlock(Fragment, null, renderList([
+							"S0",
+							"S1",
+							"S2",
+							"S3"
+						], (s) => {
+							return createBaseVNode("option", {
+								key: s,
+								value: s
+							}, toDisplayString(s), 9, _hoisted_14$1);
+						}), 64))], 512), [[vModelSelect, dispatchStrategy.value]])]),
+						createBaseVNode("button", {
+							class: "btn-primary",
+							disabled: busy.value || !pendingOrders.value.length,
+							onClick: dispatchOrders
+						}, " 派单（" + toDisplayString(pendingOrders.value.length) + " 张 pending） ", 9, _hoisted_15$1),
+						dispatchMessage.value ? (openBlock(), createElementBlock("span", _hoisted_16$1, toDisplayString(dispatchMessage.value), 1)) : createCommentVNode("", true),
+						_cache[23] || (_cache[23] = createBaseVNode("span", { class: "muted" }, "用台账 pending 订单替换本次仿真订单流，完成后打开结果。", -1))
+					])) : createCommentVNode("", true),
+					isAdmin.value && tab.value === "users" ? (openBlock(), createElementBlock("div", _hoisted_17$1, [createBaseVNode("form", {
+						class: "admin-form",
+						onSubmit: withModifiers(saveUser, ["prevent"])
+					}, [
+						createBaseVNode("h3", null, toDisplayString(userForm.id ? `编辑用户 #${userForm.id}` : "新建用户"), 1),
+						createBaseVNode("label", _hoisted_18$1, [_cache[24] || (_cache[24] = createTextVNode("用户名", -1)), withDirectives(createBaseVNode("input", {
+							"onUpdate:modelValue": _cache[5] || (_cache[5] = ($event) => userForm.username = $event),
+							autocomplete: "off"
+						}, null, 512), [[
+							vModelText,
+							userForm.username,
+							void 0,
+							{ trim: true }
+						]])]),
+						createBaseVNode("label", _hoisted_19$1, [_cache[25] || (_cache[25] = createTextVNode("显示名", -1)), withDirectives(createBaseVNode("input", { "onUpdate:modelValue": _cache[6] || (_cache[6] = ($event) => userForm.display_name = $event) }, null, 512), [[
+							vModelText,
+							userForm.display_name,
+							void 0,
+							{ trim: true }
+						]])]),
+						createBaseVNode("label", _hoisted_20$1, [_cache[26] || (_cache[26] = createTextVNode("手机", -1)), withDirectives(createBaseVNode("input", { "onUpdate:modelValue": _cache[7] || (_cache[7] = ($event) => userForm.phone = $event) }, null, 512), [[
+							vModelText,
+							userForm.phone,
+							void 0,
+							{ trim: true }
+						]])]),
+						createBaseVNode("label", _hoisted_21$1, [_cache[28] || (_cache[28] = createTextVNode("角色 ", -1)), withDirectives(createBaseVNode("select", { "onUpdate:modelValue": _cache[8] || (_cache[8] = ($event) => userForm.role = $event) }, [..._cache[27] || (_cache[27] = [
+							createBaseVNode("option", { value: "customer" }, "customer 客户", -1),
+							createBaseVNode("option", { value: "dispatcher" }, "dispatcher 调度员", -1),
+							createBaseVNode("option", { value: "admin" }, "admin 管理员", -1)
+						])], 512), [[vModelSelect, userForm.role]])]),
+						createBaseVNode("label", _hoisted_22$1, [createTextVNode(toDisplayString(userForm.id ? "新密码（留空不改）" : "初始密码"), 1), withDirectives(createBaseVNode("input", {
+							"onUpdate:modelValue": _cache[9] || (_cache[9] = ($event) => userForm.password = $event),
+							type: "password",
+							autocomplete: "new-password"
+						}, null, 512), [[vModelText, userForm.password]])]),
+						createBaseVNode("label", _hoisted_23$1, [withDirectives(createBaseVNode("input", {
+							"onUpdate:modelValue": _cache[10] || (_cache[10] = ($event) => userForm.active = $event),
+							type: "checkbox"
+						}, null, 512), [[vModelCheckbox, userForm.active]]), _cache[29] || (_cache[29] = createTextVNode(" 启用该账号", -1))]),
+						createBaseVNode("div", _hoisted_24$1, [createBaseVNode("button", {
+							class: "btn-primary",
+							type: "submit",
+							disabled: busy.value
+						}, toDisplayString(userForm.id ? "保存用户" : "创建用户"), 9, _hoisted_25$1), createBaseVNode("button", {
+							type: "button",
+							onClick: resetUserForm
+						}, "重置")])
+					], 32), createBaseVNode("div", _hoisted_26$1, [createBaseVNode("table", _hoisted_27$1, [_cache[30] || (_cache[30] = createBaseVNode("thead", null, [createBaseVNode("tr", null, [
+						createBaseVNode("th", null, "ID"),
+						createBaseVNode("th", null, "用户名"),
+						createBaseVNode("th", null, "显示名"),
+						createBaseVNode("th", null, "角色"),
+						createBaseVNode("th", null, "手机"),
+						createBaseVNode("th", null, "状态"),
+						createBaseVNode("th", null, "订单数"),
+						createBaseVNode("th", null, "操作")
+					])], -1)), createBaseVNode("tbody", null, [(openBlock(true), createElementBlock(Fragment, null, renderList(users.value, (u) => {
+						return openBlock(), createElementBlock("tr", { key: u.id }, [
+							createBaseVNode("td", null, toDisplayString(u.id), 1),
+							createBaseVNode("td", null, toDisplayString(u.username), 1),
+							createBaseVNode("td", null, toDisplayString(u.display_name), 1),
+							createBaseVNode("td", null, toDisplayString(roleLabel(u.role)), 1),
+							createBaseVNode("td", null, toDisplayString(u.phone || "—"), 1),
+							createBaseVNode("td", null, [createBaseVNode("span", { class: normalizeClass(["state-pill", u.active ? "on" : "off"]) }, toDisplayString(u.active ? "启用" : "停用"), 3)]),
+							createBaseVNode("td", null, toDisplayString(u.order_count ?? 0), 1),
+							createBaseVNode("td", _hoisted_28$1, [createBaseVNode("button", {
+								class: "btn-small",
+								onClick: ($event) => editUser(u)
+							}, "编辑", 8, _hoisted_29$1), createBaseVNode("button", {
+								class: "btn-small danger",
+								onClick: ($event) => deleteUser(u)
+							}, "删除", 8, _hoisted_30$1)])
+						]);
+					}), 128))])])])])) : tab.value === "orders" ? (openBlock(), createElementBlock("div", _hoisted_31$1, [createBaseVNode("form", {
+						class: "admin-form",
+						onSubmit: withModifiers(saveOrder, ["prevent"])
+					}, [
+						createBaseVNode("h3", null, toDisplayString(orderForm.id ? `编辑订单 #${orderForm.id}` : "新建订单"), 1),
+						createBaseVNode("label", _hoisted_32$1, [_cache[32] || (_cache[32] = createTextVNode("客户 ", -1)), withDirectives(createBaseVNode("select", { "onUpdate:modelValue": _cache[11] || (_cache[11] = ($event) => orderForm.customer_id = $event) }, [_cache[31] || (_cache[31] = createBaseVNode("option", {
+							value: null,
+							disabled: ""
+						}, "请选择 customer 用户", -1)), (openBlock(true), createElementBlock(Fragment, null, renderList(customers.value, (c) => {
+							return openBlock(), createElementBlock("option", {
+								key: c.id,
+								value: c.id
+							}, toDisplayString(c.display_name) + " · " + toDisplayString(c.username) + " #" + toDisplayString(c.id), 9, _hoisted_33$1);
+						}), 128))], 512), [[
+							vModelSelect,
+							orderForm.customer_id,
+							void 0,
+							{ number: true }
+						]])]),
+						createBaseVNode("div", _hoisted_34$1, [createBaseVNode("label", _hoisted_35$1, [_cache[33] || (_cache[33] = createTextVNode("取货节点", -1)), withDirectives(createBaseVNode("input", {
+							"onUpdate:modelValue": _cache[12] || (_cache[12] = ($event) => orderForm.pickup_node = $event),
+							type: "number",
+							min: "0"
+						}, null, 512), [[
+							vModelText,
+							orderForm.pickup_node,
+							void 0,
+							{ number: true }
+						]])]), createBaseVNode("label", _hoisted_36$1, [_cache[34] || (_cache[34] = createTextVNode("送达节点", -1)), withDirectives(createBaseVNode("input", {
+							"onUpdate:modelValue": _cache[13] || (_cache[13] = ($event) => orderForm.dropoff_node = $event),
+							type: "number",
+							min: "0"
+						}, null, 512), [[
+							vModelText,
+							orderForm.dropoff_node,
+							void 0,
+							{ number: true }
+						]])])]),
+						createBaseVNode("div", _hoisted_37$1, [createBaseVNode("label", _hoisted_38$1, [_cache[35] || (_cache[35] = createTextVNode("下单时间(s)", -1)), withDirectives(createBaseVNode("input", {
+							"onUpdate:modelValue": _cache[14] || (_cache[14] = ($event) => orderForm.created_s = $event),
+							type: "number",
+							min: "0",
+							step: "1"
+						}, null, 512), [[
+							vModelText,
+							orderForm.created_s,
+							void 0,
+							{ number: true }
+						]])]), createBaseVNode("label", _hoisted_39$1, [_cache[36] || (_cache[36] = createTextVNode("承诺时间(s)", -1)), withDirectives(createBaseVNode("input", {
+							"onUpdate:modelValue": _cache[15] || (_cache[15] = ($event) => orderForm.promised_s = $event),
+							type: "number",
+							min: "0",
+							step: "1"
+						}, null, 512), [[
+							vModelText,
+							orderForm.promised_s,
+							void 0,
+							{ number: true }
+						]])])]),
+						createBaseVNode("label", _hoisted_40$1, [_cache[37] || (_cache[37] = createTextVNode("状态 ", -1)), withDirectives(createBaseVNode("select", { "onUpdate:modelValue": _cache[16] || (_cache[16] = ($event) => orderForm.status = $event) }, [(openBlock(), createElementBlock(Fragment, null, renderList(statuses, (s) => {
+							return createBaseVNode("option", {
+								key: s,
+								value: s
+							}, toDisplayString(statusLabel(s)) + "（" + toDisplayString(s) + "）", 9, _hoisted_41$1);
+						}), 64))], 512), [[vModelSelect, orderForm.status]])]),
+						createBaseVNode("label", _hoisted_42$1, [_cache[38] || (_cache[38] = createTextVNode("备注", -1)), withDirectives(createBaseVNode("input", {
+							"onUpdate:modelValue": _cache[17] || (_cache[17] = ($event) => orderForm.note = $event),
+							maxlength: "500",
+							placeholder: "如：少冰、放门口"
+						}, null, 512), [[
+							vModelText,
+							orderForm.note,
+							void 0,
+							{ trim: true }
+						]])]),
+						createBaseVNode("div", _hoisted_43$1, [createBaseVNode("button", {
+							class: "btn-primary",
+							type: "submit",
+							disabled: busy.value || !customers.value.length
+						}, toDisplayString(orderForm.id ? "保存订单" : "创建订单"), 9, _hoisted_44$1), createBaseVNode("button", {
+							type: "button",
+							onClick: resetOrderForm
+						}, "重置")]),
+						!customers.value.length ? (openBlock(), createElementBlock("p", _hoisted_45$1, "还没有 customer 用户，请先在“用户管理”中创建一个 customer。")) : createCommentVNode("", true)
+					], 32), createBaseVNode("div", _hoisted_46$1, [createBaseVNode("table", _hoisted_47$1, [_cache[39] || (_cache[39] = createBaseVNode("thead", null, [createBaseVNode("tr", null, [
+						createBaseVNode("th", null, "ID"),
+						createBaseVNode("th", null, "客户"),
+						createBaseVNode("th", null, "取货/送达"),
+						createBaseVNode("th", null, "时间窗"),
+						createBaseVNode("th", null, "状态"),
+						createBaseVNode("th", null, "备注"),
+						createBaseVNode("th", null, "操作")
+					])], -1)), createBaseVNode("tbody", null, [(openBlock(true), createElementBlock(Fragment, null, renderList(orders.value, (o) => {
+						return openBlock(), createElementBlock("tr", { key: o.id }, [
+							createBaseVNode("td", null, toDisplayString(o.id), 1),
+							createBaseVNode("td", null, [createTextVNode(toDisplayString(o.customer_name) + " ", 1), createBaseVNode("span", _hoisted_48, "#" + toDisplayString(o.customer_id), 1)]),
+							createBaseVNode("td", null, toDisplayString(o.pickup_node) + " → " + toDisplayString(o.dropoff_node), 1),
+							createBaseVNode("td", null, toDisplayString(fmtSec(o.created_s)) + " → " + toDisplayString(fmtSec(o.promised_s)), 1),
+							createBaseVNode("td", null, [createBaseVNode("span", { class: normalizeClass(["state-pill", o.status]) }, toDisplayString(statusLabel(o.status)), 3)]),
+							createBaseVNode("td", null, toDisplayString(o.note || "—"), 1),
+							createBaseVNode("td", _hoisted_49, [createBaseVNode("button", {
+								class: "btn-small",
+								onClick: ($event) => editOrder(o)
+							}, "编辑", 8, _hoisted_50), createBaseVNode("button", {
+								class: "btn-small danger",
+								onClick: ($event) => deleteOrder(o)
+							}, "删除", 8, _hoisted_51)])
+						]);
+					}), 128))])])])])) : createCommentVNode("", true)
+				], 64))]))
 			]);
 		};
 	}
-}, [["__scopeId", "data-v-58737c19"]]);
+}, [["__scopeId", "data-v-4a9983ed"]]);
 // node_modules/leaflet/dist/leaflet.css
 var import_leaflet_src = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports, module, this$1) => {
 	var define;
@@ -12928,6 +12983,10 @@ createApp({
 				setStatus("打开历史记录失败：" + e.message, true);
 			}
 		}
+		async function onAdminRunCreated(runId) {
+			await loadHistory();
+			if (runId) await openHistory(runId);
+		}
 		function stopPlay() {
 			if (state.timer) {
 				clearInterval(state.timer);
@@ -13533,7 +13592,7 @@ createApp({
 						onClick: onHistoryClick
 					}, null, 10, _hoisted_47)
 				]),
-				createVNode(BusinessAdmin_default),
+				createVNode(BusinessAdmin_default, { onRunCreated: onAdminRunCreated }),
 				_cache[28] || (_cache[28] = createBaseVNode("div", { class: "foot" }, "同城即时配送智能派单系统 · 可交互 MVP · 运行历史保存在本机 SQLite（results/web_state），重启仍在", -1))
 			])], 64);
 		};

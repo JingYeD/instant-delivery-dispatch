@@ -172,7 +172,7 @@ def main() -> None:
     box(3.0, 2.7, 3.0, 2.1, "M2 派单决策引擎", "成本三项 + SLA\n内层穷举插入\n外层容量匹配+虚拟列\nS0–S3 + 改派 S2r/S3r", "#7c3aed")
     box(6.45, 2.7, 2.45, 2.1, "M3 仿真引擎", "离散事件最小堆\n五路独立随机流\nCRN / 噪声 / 取消\n事件日志与回放", "#d9670f")
     box(9.3, 2.7, 2.4, 2.1, "M4 实验平台", "批量 runner\nK1–K8 指标\n95% CI / 效应分解\nCSV/JSON/图表", "#10917f")
-    box(6.45, 0.45, 5.25, 1.85, "M5 调度台（Vue 3 + Vite + Leaflet）", "FastAPI：runs/replay/explanations + auth/users/orders\n指标表 · Canvas/真实地图 · 策略切换\n业务后台：登录/用户/订单 CRUD", "#0f766e")
+    box(6.45, 0.45, 5.25, 1.85, "M5 调度台（Vue 3 + Vite + Leaflet）", "FastAPI：runs/replay/explanations + auth/users/orders\n指标表 · Canvas/真实地图 · 策略切换\n业务后台：登录/用户/订单 CRUD + 台账派单", "#0f766e")
     ax.annotate("", xy=(3.0, 3.75), xytext=(2.65, 3.75), arrowprops=dict(arrowstyle="->", lw=2, color="#334155"))
     ax.annotate("", xy=(6.45, 3.75), xytext=(6.0, 3.75), arrowprops=dict(arrowstyle="->", lw=2, color="#334155"))
     ax.annotate("", xy=(9.3, 3.75), xytext=(8.9, 3.75), arrowprops=dict(arrowstyle="->", lw=2, color="#334155"))

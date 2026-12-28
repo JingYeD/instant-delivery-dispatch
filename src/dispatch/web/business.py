@@ -14,6 +14,7 @@ import math
 import secrets
 import sqlite3
 import threading
+from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -480,6 +481,23 @@ class BusinessStore:
             cur = self._conn.execute("DELETE FROM orders WHERE id=?", (order_id,))
             if cur.rowcount == 0:
                 raise KeyError(order_id)
+
+    def set_order_statuses(self, statuses: Mapping[int, str]) -> None:
+        """批量回填订单状态（订单台账派单后使用）。"""
+        if not statuses:
+            return
+        for status in statuses.values():
+            if status not in ORDER_STATUSES:
+                raise ValueError(f"未知订单状态: {status}")
+        now = _now_iso()
+        with self._lock, self._conn:
+            for order_id, status in statuses.items():
+                cur = self._conn.execute(
+                    "UPDATE orders SET status=?, updated_at=? WHERE id=?",
+                    (status, now, order_id),
+                )
+                if cur.rowcount == 0:
+                    raise KeyError(order_id)
 
     def close(self) -> None:
         with self._lock:

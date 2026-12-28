@@ -171,6 +171,59 @@ def test_order_crud_validation_and_delete_guard(tmp_path: Path) -> None:
         assert client.delete(f"/api/users/{alice['id']}").status_code == 200
 
 
+def test_dispatch_pending_orders_creates_run_and_updates_statuses(tmp_path: Path) -> None:
+    app = create_app(SMOKE, data_dir=tmp_path)
+    with TestClient(app) as client:
+        _login(client)
+        alice = _make_user(client, "alice")
+        base = {
+            "customer_id": alice["id"],
+            "pickup_node": 0,
+            "dropoff_node": 1,
+            "created_s": 0,
+            "promised_s": 900,
+            "status": "pending",
+            "note": "台账派单",
+        }
+        first = client.post("/api/orders", json=base).json()
+        second = client.post("/api/orders", json=base).json()
+
+        dispatched = client.post(
+            "/api/orders/dispatch", json={"strategy": "S3", "order_ids": [first["id"]]}
+        )
+        assert dispatched.status_code == 200, dispatched.text
+        data = dispatched.json()
+        run = data["run"]
+        assert data["order_ids"] == [first["id"]]
+        assert run["run_id"].startswith("run-")
+        assert run["metrics"]["total_orders"] == 1
+        assert len(client.get(f"/api/runs/{run['run_id']}/replay").json()["orders"]) == 1
+        first_after = client.get(f"/api/orders/{first['id']}").json()
+        assert first_after["status"] in {"delivered", "timed_out"}
+        assert client.get(f"/api/orders/{second['id']}").json()["status"] == "pending"
+        assert client.post(
+            "/api/orders/dispatch", json={"order_ids": [first["id"]]}
+        ).status_code == 400
+
+        more = client.post("/api/orders/dispatch", json={"strategy": "S0"})
+        assert more.status_code == 200, more.text
+        more_data = more.json()
+        assert more_data["order_ids"] == [second["id"]]
+        assert more_data["run"]["metrics"]["total_orders"] == 1
+
+        assert client.post("/api/orders/dispatch", json={}).status_code == 400
+        late = client.post(
+            "/api/orders",
+            json={**base, "created_s": 600, "promised_s": 1200},
+        ).json()
+        assert client.post(
+            "/api/orders/dispatch", json={"order_ids": [late["id"]]}
+        ).status_code == 400
+        assert client.post(
+            "/api/orders/dispatch", json={"strategy": "NOPE"}
+        ).status_code == 400
+
+
 def test_dispatcher_permissions_and_password_update(tmp_path: Path) -> None:
     app = create_app(SMOKE, data_dir=tmp_path)
     with TestClient(app) as admin:
