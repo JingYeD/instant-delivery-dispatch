@@ -113,7 +113,7 @@ python -m dispatch web --port 8000
 - **改派已实现且 Web 提供开关**（默认关闭，`S2r/S3r` 开启；K6 可 >0）；原 `S0–S3` 结果 K6 仍为 0，不要和改派结果混用
 - **候选剪枝与遗憾率 E3 已实现（opt-in）**：`PruningConfig` 默认关闭，批量实验入口强制断言关闭；60×60 压测遗憾率通过（S1 0.23%/S3 0.59% 均值，最大 1.50%），原始数据见 `results/benchmarks/pruning-e3.json` 与性能基线报告
 - **200×200 已完成单批 + 完整日多种子/多策略矩阵压测**：单批 14.58s；单 seed S3/S0 历史记录 260.8s/230.0s；2026-12-28 完成 3 seed（2001–2003）× 4 策略（S0–S3）矩阵，每个组合独立子进程用进程峰值 RSS 测量（不使用会明显拖慢的 tracemalloc），峰值 **233.3–234.5MB**（基线约25MB），LRU 256 每次生效；墙钟均值 S0 280.1s、S1 269.7s、S2 239.6s、S3 234.8s，详见 `results/benchmarks/stress-200x200-day-matrix.json` 与 `results/experiments/stress-200x200-day-matrix/report.md`
-- 校准权重后的**旧 seeds 42–46 主实验/ε 扫描未重跑**；它们仍是旧 v0.1 权重历史数据，不要与当前默认数字混在一张表里
+- 校准权重后的旧 seeds 42–46 的 60 次 ε 扫描已重跑（`results/experiments/epsilon-scan-calibrated-5seed/`；S2c/S3c，ε=0/0.1/0.2）：S2c 在三个 ε 下 K1 均高于 S0（约 +0.73~0.92pp），P95 降低约 160–185s，空驶率增加约 0.010–0.011；旧 `epsilon-scan-5seed/` 与旧 seeds 42–46 主实验仍是 v0.1 权重历史数据，不要与新结果混用
 - K7 超时归因规则是暂定启发式；K10/K11 原规划书缺定义，尚未补全
 
 ### 3.2 Web / 工程

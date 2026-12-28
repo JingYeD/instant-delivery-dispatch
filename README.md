@@ -39,6 +39,8 @@
 S2c−S0：K1 **+0.83pp**（95%CI +0.36,+1.30）、P95 **−157.5s**、平均送达 −77s、超时单 −8.4；空驶率小幅 +0.012。
 5/5 验证种子 S2c、S3c 均高于 S0；校准后 S2c 略好于 S3c。详见 [权重校准验证](docs/04-测试/权重校准验证-v0.1.md)。
 
+**按 D-010 权重重跑 ε 扫描（2026-12-28）**：同一场景、seeds 42–46、ε∈{0,0.1,0.2}，共 60 次（`scripts/run_calibrated_epsilon_scan.py`）。S2c 的 K1 在三个 ε 下均高于 S0（约 +0.73~0.92pp，95%CI 均不跨 0；均值 0.996–0.998），P95 降低约 160–185s；空驶率增加约 0.010–0.011。S3c 的 K1 提升较小且 95%CI 跨 0；S2c 相对 S3c 的 K1 更高。旧 `results/experiments/epsilon-scan-5seed/` 仍是 v0.1 权重历史结果。详见 `results/experiments/epsilon-scan-calibrated-5seed/report.md`。
+
 **规划书字面基线 S0n（最近骑手追加式）也补上了**（`NearestRiderGreedyStrategy`，仅基础信息）：
 同样 seeds 2001–2005 上 K1 仅 0.921±0.018、P95 3025±203s、空驶率 0.302±0.014；S2c 相对它 K1 **+7.53pp**、P95 **−888s**（5/5 种子胜出）。
 S0n 只作为实验对照注册在 `DEFAULT_REGISTRY`，不占 MVP 的四张策略卡；原成本贪心 S0 保留。详见
@@ -75,6 +77,7 @@ python scripts/run_pruning_benchmark.py         # E3 候选剪枝遗憾率（60�
 python scripts/run_stress_200.py                # 200×200 单批压测记录
 python scripts/run_stress_200_day.py --no-memory # 200×200 完整日单次压测（约 4 分钟）
 python scripts/run_stress_200_day_matrix.py      # 200×200 3 seed × 4 策略完整日矩阵（约 50 分钟）
+python scripts/run_calibrated_epsilon_scan.py    # 按 D-010 权重跑 seeds 42–46 的 60 次 ε 扫描
 
 # Vue 3 + Vite 前端
 cd frontend
@@ -119,5 +122,5 @@ dispatch/
 
 ## 明确未做 / 后续
 
-GitHub Actions 已实际执行 Docker 构建与容器冒烟（`ci` run 52291346299，badge passing；含前端构建/测试、Python 检查、Vue 首页与 JS 资源检查）；本机无 Docker，未做本地镜像构建。尚未完成：用户试用、视频、正式评审会签、按 D-010 重跑旧 60 次 ε 扫描/更新结项报告与 PPT。
+GitHub Actions 已实际执行 Docker 构建与容器冒烟（`ci` run 52291346299，badge passing；含前端构建/测试、Python 检查、Vue 首页与 JS 资源检查）；本机无 Docker，未做本地镜像构建。尚未完成：用户试用、视频、正式评审会签、更新结项报告与 PPT。
 （MVP 目标已完成；以上为按需追加功能，不是当前 MVP 的阻断项。）

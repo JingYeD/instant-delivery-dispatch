@@ -50,5 +50,5 @@ python -m dispatch web --port 8000
 3. Vue 3 + Vite 前端已实现并经 Vite build、Vitest/jsdom、FastAPI 资源测试与真实 Edge 无头 Playwright 端到端冒烟验证（`results/screenshots/mvp_browser_smoke_vue.json`）；旧原生页面保留 `/legacy`。
 4. 需求/设计评审双方签字的正式 v1.0 会签、4 次迭代评审记录、用户试用报告。
 5. 用户/部署手册仍为 v0.1 草案（当前部署手册覆盖运行方式），未写独立完整用户手册。
-6. PostgreSQL 持久化未做；200×200 3 seed（2001–2003）× 4 策略（S0–S3）完整日矩阵已补：每组合独立子进程，进程峰值 RSS **233.3–234.5MB**（基线约25MB），墙钟均值 S0 280.1s、S1 269.7s、S2 239.6s、S3 234.8s，LRU 256 每次生效（`results/benchmarks/stress-200x200-day-matrix.json`）。改派（S2r/S3r，K6>0）、候选剪枝与 E3 遗憾率、距离表 LRU 上限、200×200 单批与单 seed 完整日压测（S3 260.8s、S0 230.0s）已在代码中实现并验证，但报告/PPT 尚未同步。
+6. PostgreSQL 持久化未做；200×200 3 seed（2001–2003）× 4 策略（S0–S3）完整日矩阵已补：每组合独立子进程，进程峰值 RSS **233.3–234.5MB**（基线约25MB），墙钟均值 S0 280.1s、S1 269.7s、S2 239.6s、S3 234.8s，LRU 256 每次生效（`results/benchmarks/stress-200x200-day-matrix.json`）。旧 seeds 42–46 的 60 次 ε 扫描已按 D-010 重跑（`results/experiments/epsilon-scan-calibrated-5seed/`，S2c 在三个 ε 下 K1 均高于 S0）。改派（S2r/S3r，K6>0）、候选剪枝与 E3 遗憾率、距离表 LRU 上限、200×200 单批与单 seed 完整日压测（S3 260.8s、S0 230.0s）已在代码中实现并验证，但报告/PPT 尚未同步。
 7. 旧 v0.1 权重下的 S3 负结果已由 D-010 校准验证替代；本提交包报告/PPT 尚未按新结论重写，答辩时不得把旧稿负结论当作当前结论。
