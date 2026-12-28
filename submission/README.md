@@ -1,15 +1,15 @@
 # 结项提交包 · 同城即时配送智能派单系统 v1.0
 
-日期：2026-12-25（2026-12-29 扩展详细版）　　状态：结项材料 v1.0
+日期：2026-12-25（2026-12-29 第二轮修订）　　状态：结项材料 v1.0
 
 > 2026-12-28 同步：项目实践报告/答辩 PPT 已按 D-010 校准验证、S0n 最近骑手基线、旧 seeds 校准 ε 扫描、200×200 多种子/多策略矩阵与峰值内存、Vue 3 + Vite、Docker/CI 实测、用户管理/订单 CRUD/台账派单/真实地图/Web 批量实验扩展及最新测试计数重建；旧 v0.1 负结果保留为过程证据。
 > 2026-12-29：项目实践报告改用正式封面并扩写，新增需求流程、存储/接口、前端交互、实现细节、实验设计、复现命令、术语表和界面截图；Word/PDF 已同步更新。当前代码与最新结论以 [根 README](../README.md)、[分工文件](../分工文件.md)、[使用说明](../使用说明.md)、`docs/04-测试/` 和性能基线报告为准。
+> 2026-12-29 第二轮修订：按《项目规划书》表 17/19 补回团队分工与个人交付物，新增第 4.5 节“工程管理过程与证据”、第 4.6 节“团队分工与个人交付物”；重写过程与迭代说明，更新当前 GitHub main 提交历史；修正改派/需求文档状态表述，移除答辩必做表述（当前课程不要求答辩，PPT/讲稿仅作可选演示材料）；更新复现命令避免覆盖旧 v0.1 历史结果；报告加入自动目录、Word 标题样式并禁止表格行跨页拆分。
 
 ## 正式文档（可编辑源 + PDF 预览）
 
 - [项目实践报告 · Word](项目实践报告-同城即时配送智能派单系统-v1.0.docx) / [PDF](项目实践报告-同城即时配送智能派单系统-v1.0.pdf)
-- [结项答辩 PPT](项目结项答辩-同城即时配送智能派单系统-v1.0.pptx) / [PDF](项目结项答辩-同城即时配送智能派单系统-v1.0.pdf)
-- [答辩讲稿（5分钟）](../docs/06-结项/答辩讲稿-v1.0.md)
+- 可选演示材料（当前课程不要求答辩）：[原结项答辩 PPT](项目结项答辩-同城即时配送智能派单系统-v1.0.pptx) / [PDF](项目结项答辩-同城即时配送智能派单系统-v1.0.pdf)、[原答辩讲稿](../docs/06-结项/答辩讲稿-v1.0.md)
 - [系统使用说明](../使用说明.md) · [项目分工与维护说明](../分工文件.md)
 
 ## 需求与设计
@@ -18,6 +18,12 @@
 - [用例模型](../docs/02-需求/用例模型.puml) · [需求跟踪矩阵](../docs/02-需求/需求跟踪矩阵.md)
 - [领域模型与架构](../docs/03-设计/领域模型与架构-v0.1.md) · [接口数据契约](../docs/03-设计/接口数据契约-v0.1.md) · [算法设计](../docs/03-设计/算法设计-v0.1.md)
 - [仿真与场景设计](../docs/03-设计/仿真与场景设计-v0.1.md) · [Web与API实现](../docs/03-设计/Web与API实现-v0.1.md)
+
+## 工程管理与过程材料（补录草案待确认）
+
+- [过程材料索引](../docs/05-过程/README.md)：需求与设计评审记录、迭代纪要与评审记录、变更记录表、风险登记册、缺陷台账、里程碑检查单、用户试用与验收记录、最终提交核对清单
+- [测试计划 v1.0（补录稿）](../docs/04-测试/测试计划-v1.0.md)
+- 上述材料均需两位成员确认真实日期/参加人/结论并签字；未确认前不视为已通过评审
 
 ## 测试、实验与性能证据
 
@@ -40,8 +46,12 @@
 
 ```powershell
 $env:PYTHONPATH = "$PWD\.pydeps;$PWD\src"
-python -m dispatch experiment --config configs/experiment-main.yaml --out results/experiments/main-5seed-eps010
+python scripts/run_calibrated_validation.py
+python scripts/run_calibrated_epsilon_scan.py
+python -m dispatch experiment --config configs/experiment-main.yaml --out results/experiments/repro-d010
 python -m dispatch repro --config configs/experiment-main.yaml --seeds 42
 python -m dispatch benchmark
 python -m dispatch web --port 8000
 ```
+
+> 旧 v0.1 历史结果位于 `results/experiments/{main-5seed-eps010,epsilon-scan-5seed}/`，不要用当前 D-010 默认配置覆盖；旧权重复现见[实验分析 v0.1](../docs/04-测试/实验分析-v0.1.md)。

@@ -1,4 +1,8 @@
-"""把 docs/06-结项/项目实践报告-v1.0.md 排版为可编辑 Word 报告。"""
+"""把 docs/06-结项/项目实践报告-v1.0.md 排版为可编辑 Word 报告。
+
+生成后在 Microsoft Word 中更新域（尤其是自动目录）并另存/导出 PDF；
+最终提交的 docx 已执行该步骤，报告中的目录为 Word 实际更新的结果。
+"""
 
 from __future__ import annotations
 
@@ -21,7 +25,9 @@ NAVY = BLACK
 GRAY = BLACK
 
 
-def set_cn_font(run, name: str = "宋体", size: float | None = None, bold: bool | None = None) -> None:
+def set_cn_font(
+    run, name: str = "宋体", size: float | None = None, bold: bool | None = None
+) -> None:
     run.font.name = name
     run._element.rPr.rFonts.set(qn("w:eastAsia"), name)
     if size is not None:
@@ -121,7 +127,54 @@ def add_table(doc: Document, rows: list[list[str]]) -> None:
     repeat_header = OxmlElement("w:tblHeader")
     repeat_header.set(qn("w:val"), "true")
     header_row.append(repeat_header)
+    for row in table.rows:
+        row_props = row._tr.get_or_add_trPr()
+        cant_split = OxmlElement("w:cantSplit")
+        cant_split.set(qn("w:val"), "true")
+        row_props.append(cant_split)
     doc.add_paragraph()
+
+
+def add_toc(doc: Document) -> None:
+    """Insert an automatic TOC field backed by the Word heading styles."""
+    heading = doc.add_paragraph()
+    heading.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    heading.paragraph_format.space_before = Pt(12)
+    heading.paragraph_format.space_after = Pt(12)
+    run = heading.add_run("目  录")
+    set_mixed_font(run, size=18, bold=True)
+
+    p = doc.add_paragraph()
+    run = p.add_run()
+    begin = OxmlElement("w:fldChar")
+    begin.set(qn("w:fldCharType"), "begin")
+    instr = OxmlElement("w:instrText")
+    instr.set(qn("xml:space"), "preserve")
+    instr.text = r'TOC \o "1-1" \h \z \u'
+    separate = OxmlElement("w:fldChar")
+    separate.set(qn("w:fldCharType"), "separate")
+    placeholder = OxmlElement("w:t")
+    placeholder.text = "请在 Word 中右键更新域以生成目录。"
+    end = OxmlElement("w:fldChar")
+    end.set(qn("w:fldCharType"), "end")
+    run._r.append(begin)
+    run._r.append(instr)
+    run._r.append(separate)
+    run._r.append(placeholder)
+    run._r.append(end)
+    doc.add_page_break()
+
+
+def add_heading(
+    doc: Document, text: str, level: int, size: float, before: float, after: float
+) -> None:
+    p = doc.add_paragraph(style=f"Heading {level}")
+    run = p.add_run(text)
+    set_cn_font(run, "微软雅黑", size, True)
+    run.font.color.rgb = NAVY
+    p.paragraph_format.space_before = Pt(before)
+    p.paragraph_format.space_after = Pt(after)
+    p.paragraph_format.keep_with_next = True
 
 
 def cn_month(date_text: str) -> str:
@@ -246,6 +299,10 @@ def build() -> None:
         if line.strip().startswith("**") and line.strip().endswith("**")
     )
     add_cover(doc, meta, title, subtitle)
+    add_toc(doc)
+    update_fields = OxmlElement("w:updateFields")
+    update_fields.set(qn("w:val"), "true")
+    doc.settings.element.append(update_fields)
     index = next(i for i, line in enumerate(md) if line.startswith("## "))
     while index < len(md):
         line = md[index].rstrip()
@@ -259,6 +316,7 @@ def build() -> None:
                 p = doc.add_paragraph()
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 p.add_run().add_picture(str(img), width=Inches(6.1))
+                p.paragraph_format.keep_with_next = True
             index += 1
             continue
         if line.startswith("```"):
@@ -279,26 +337,11 @@ def build() -> None:
             add_table(doc, parse_table(block))
             continue
         if line.startswith("# "):
-            p = doc.add_paragraph()
-            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            run = p.add_run(line[2:].strip())
-            set_cn_font(run, "微软雅黑", 22, True)
-            run.font.color.rgb = NAVY
-            p.paragraph_format.space_after = Pt(8)
+            add_heading(doc, line[2:].strip(), 1, 22, 0, 8)
         elif line.startswith("## "):
-            p = doc.add_paragraph()
-            run = p.add_run(line[3:].strip())
-            set_cn_font(run, "微软雅黑", 15, True)
-            run.font.color.rgb = NAVY
-            p.paragraph_format.space_before = Pt(12)
-            p.paragraph_format.space_after = Pt(5)
+            add_heading(doc, line[3:].strip(), 1, 15, 12, 5)
         elif line.startswith("### "):
-            p = doc.add_paragraph()
-            run = p.add_run(line[4:].strip())
-            set_cn_font(run, "微软雅黑", 12, True)
-            run.font.color.rgb = NAVY
-            p.paragraph_format.space_before = Pt(8)
-            p.paragraph_format.space_after = Pt(3)
+            add_heading(doc, line[4:].strip(), 2, 12, 8, 3)
         elif line.startswith("- "):
             p = doc.add_paragraph(style="List Bullet")
             add_rich(p, line[2:].strip())
