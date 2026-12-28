@@ -1,4 +1,4 @@
-# Web 与 API 实现 v0.3（MVP 交互 + 业务扩展）
+# Web 与 API 实现 v0.3（交互调度台 + 业务扩展）
 
 更新：2026-12-28（用户管理 / 订单 CRUD / 真实地图 / Web 批量实验扩展）。对应代码：`src/dispatch/web/app.py`、`src/dispatch/web/store.py`、`src/dispatch/web/business.py`、`src/dispatch/web/batch.py`、`frontend/`（Vue 3 + Vite + Leaflet）、`src/dispatch/web/static/`（构建产物）、`src/dispatch/simulation/replay.py`。
 
@@ -59,13 +59,13 @@
 ## 功能边界
 
 - 运行存储：本地 SQLite（标准库 sqlite3，WAL），仅本地单进程；PostgreSQL 未接。
-- 用户/会话/订单存储：`results/web_state/business.sqlite3`（与 runs.sqlite3 分文件）。密码使用 PBKDF2-SHA256（16 字节盐、200k 迭代）；会话 token 仅以 SHA-256 摘要入库，Cookie 为 HttpOnly/SameSite=Lax、7 天有效。属于本地 MVP 认证，不含找回密码/验证码/限流/CSRF 专用令牌/审计与生产级权限矩阵。
+- 用户/会话/订单存储：`results/web_state/business.sqlite3`（与 runs.sqlite3 分文件）。密码使用 PBKDF2-SHA256（16 字节盐、200k 迭代）；会话 token 仅以 SHA-256 摘要入库，Cookie 为 HttpOnly/SameSite=Lax、7 天有效。属于本地单机演示认证，不含找回密码/验证码/限流/CSRF 专用令牌/审计与生产级权限矩阵。
 - 角色：`admin`（可管理用户与订单）、`dispatcher`（可管理订单、可读客户列表）、`customer`（作为订单客户的账号；可登录但无后台权限）。
 - 订单 CRUD 是业务订单台账；**台账派单**（`POST /api/orders/dispatch`）只用本次选中的 pending 订单替换仿真订单流，不会把台账订单和自动生成订单混合。出餐时长按配置 `meal_prep_mean_s` 固定估算，请求中不支持随机出餐真值/取消流；订单取/送节点受当前 Web 配置的网络规模校验；真实地图显示的是当前仿真帧，不额外叠加未派单台账订单。
 - 真实地图依赖浏览器访问 OpenStreetMap 瓦片；合成路网是演示地理锚点投影，非真实城市路网。
 - 前端已迁移 **Vue 3 + Vite**（`frontend/`，另加 Leaflet 1.9.4），构建到 `src/dispatch/web/static/`；旧原生页面保留在 `/legacy`；基础页与扩展功能均已用本机 Edge 无头 Playwright 复测。
 - 默认只加载小规模 smoke 配置以保证交互响应 <1s；可通过 `DISPATCH_WEB_CONFIG` 或 `--config` 指向 `experiment-main.yaml`（注意单次交互运行约 10–30 秒，历史帧体积也会变大）。
-- 批量实验：`POST /api/batch/jobs` 与单次 `/api/runs` 一样不做登录鉴权（本地单用户 MVP）；后台任务无持久化队列、无取消按钮，结果只保存在进程内存；所用场景是 Web 启动时的 `DISPATCH_WEB_CONFIG`（要跑 main/1000 单配置需切换启动配置，任务耗时也会显著增加）；正式归档/长任务仍建议命令行 `python -m dispatch experiment`。页面单次运行/对比导出接口仍只导当前单次运行。
+- 批量实验：`POST /api/batch/jobs` 与单次 `/api/runs` 一样不做登录鉴权（本地单用户演示版）；后台任务无持久化队列、无取消按钮，结果只保存在进程内存；所用场景是 Web 启动时的 `DISPATCH_WEB_CONFIG`（要跑 main/1000 单配置需切换启动配置，任务耗时也会显著增加）；正式归档/长任务仍建议命令行 `python -m dispatch experiment`。页面单次运行/对比导出接口仍只导当前单次运行。
 - 启动：`python -m dispatch web --port 8000`，或双击仓库根 `start-mvp.cmd`。
 
 ## 自动化验证

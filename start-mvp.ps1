@@ -1,4 +1,4 @@
-﻿param([int]$Port = 8000)
+param([int]$Port = 8000)
 
 $ErrorActionPreference = "Stop"
 Set-Location -LiteralPath $PSScriptRoot
@@ -14,7 +14,7 @@ if (Test-Path (Join-Path $deps "fastapi")) {
     $python = Join-Path $root ".venv\Scripts\python.exe"
     $env:PYTHONPATH = "$root\src"
 } else {
-    # 同伴电脑若已按 README 做过 pip install -e ".[dev]"（全局/用户环境），直接使用
+    # 其他电脑若已按 README 做过 pip install -e ".[dev]"（全局/用户环境），直接使用
     & python -c "import fastapi, uvicorn, yaml, pydantic" 2>$null
     if ($LASTEXITCODE -eq 0) {
         $env:PYTHONPATH = "$root\src"
@@ -29,7 +29,7 @@ if (Test-Path (Join-Path $deps "fastapi")) {
 }
 
 Write-Host ""
-Write-Host "  同城即时配送智能派单系统 · MVP 调度台" -ForegroundColor Cyan
+Write-Host "  同城即时配送智能派单系统 · 调度台" -ForegroundColor Cyan
 Write-Host "  打开浏览器访问： http://127.0.0.1:$Port" -ForegroundColor Green
 Write-Host "  操作：页面自动跑四策略对比；点策略卡再运行、点订单看理由、下方可导出/看历史" -ForegroundColor Cyan
 Write-Host "  停止：在此终端按 Ctrl+C" -ForegroundColor DarkGray

@@ -1,11 +1,11 @@
 # 同城即时配送智能派单系统（dispatch）
 
 面向异质路网的在线派单与仿真实验平台，按《项目规划书 v1.0》的“Scrum 裁剪 + 规格驱动”推进。
-**当前优先目标：可使用的半成品 MVP（已完成）；后续按需加功能。**
+**当前状态：智能派单系统 V1.0（核心功能 + 用户/订单/真实地图/批量实验扩展）已完成、可本地运行、可复现；后续按需迭代。**
 
-> 要把项目交给同伴接手，请先看 [交接说明 HANDOFF.md](HANDOFF.md)：里面写清了已完成/未完成功能、运行方式与接手建议。
+> 项目成员与职责见 [分工文件](分工文件.md)；使用方式见 [使用说明](使用说明.md)，项目索引见本 README。
 
-## 立即使用 MVP
+## 立即使用
 
 本机双击 `start-mvp.cmd`（或运行 `.\start-mvp.ps1`），浏览器打开 **http://127.0.0.1:8000**。
 
@@ -20,7 +20,7 @@
 - **批量实验面板**：页面底部可选策略、输入多个 seeds/ε，后台线程运行并轮询进度，完成后展示均值±95%CI，可下载 JSON/汇总 CSV；
 - **历史运行记录**：存本机 SQLite（`results/web_state/runs.sqlite3`，gitignore），刷新/重启仍在，可“打开结果”。
 
-详细步骤、边界与截图见 [MVP使用说明](MVP使用说明.md)。本机依赖在 `.pydeps/`（gitignore）；
+详细步骤、边界与截图见 [使用说明](使用说明.md)。本机依赖在 `.pydeps/`（gitignore）；
 普通环境可 `python -m pip install -e ".[dev]"` 或 `python -m pip install --target .pydeps -r requirements.txt`。
 
 ## 当前状态
@@ -47,7 +47,7 @@ S2c−S0：K1 **+0.83pp**（95%CI +0.36,+1.30）、P95 **−157.5s**、平均送
 
 **规划书字面基线 S0n（最近骑手追加式）也补上了**（`NearestRiderGreedyStrategy`，仅基础信息）：
 同样 seeds 2001–2005 上 K1 仅 0.921±0.018、P95 3025±203s、空驶率 0.302±0.014；S2c 相对它 K1 **+7.53pp**、P95 **−888s**（5/5 种子胜出）。
-S0n 只作为实验对照注册在 `DEFAULT_REGISTRY`，不占 MVP 的四张策略卡；原成本贪心 S0 保留。详见
+S0n 只作为实验对照注册在 `DEFAULT_REGISTRY`，不占调度台的四张策略卡；原成本贪心 S0 保留。详见
 [最近骑手基线验证](docs/04-测试/最近骑手基线验证-v0.1.md)（`results/experiments/nearest-baseline-validation-5seed/`）。
 
 **改派（K6）已实现（2026-12-28，opt-in）**：新增 `S2r`/`S3r`，在普通派单后对“已派未取且取货未锁定”的订单按同一策略重估，策略选到其他骑手则改派；
@@ -71,7 +71,7 @@ S2r 相对 S2 的 K1 +0.06pp、P95 −21.0s（CI 跨 0）、K6 0.031。详见
 
 ```powershell
 $env:PYTHONPATH = "$PWD\.pydeps;$PWD\src"; $env:PYTHONUTF8 = "1"
-.\start-mvp.ps1                                   # MVP 调度台 http://127.0.0.1:8000
+.\start-mvp.ps1                                   # 调度台 http://127.0.0.1:8000
 python -m pytest -q                               # 86 tests
 python -m dispatch experiment --config configs/experiment-smoke.yaml --out results/demo   # 冒烟 8 次运行 <1s
 python -m dispatch benchmark --out results/benchmarks/k8-single-batch.json                # K8 16单/60骑手
@@ -94,7 +94,7 @@ pnpm test         # Vitest 组件测试
 > 真实地图瓦片来自 OpenStreetMap，需要浏览器能访问外网；合成路网按固定演示锚点（上海）投影，不是真实城市路网。
 > 台账派单只运行选中的 pending 订单：系统用台账订单替换自动生成的订单流，出餐时长按配置 `meal_prep_mean_s` 固定估算；未混合两批订单。
 > Web 批量实验任务在进程内后台线程运行，结果只在内存，服务重启后丢失；批量上限 200 次；正式归档/长时间批量仍建议命令行 `python -m dispatch experiment`。
-> 业务后台默认管理员为 `admin / admin123`，可用环境变量 `DISPATCH_ADMIN_USERNAME`、`DISPATCH_ADMIN_PASSWORD` 覆盖；这是本地 MVP 的简单会话认证，不是生产级安全实现。
+> 业务后台默认管理员为 `admin / admin123`，可用环境变量 `DISPATCH_ADMIN_USERNAME`、`DISPATCH_ADMIN_PASSWORD` 覆盖；这是本地单机版的简单会话认证，不是生产级安全实现。
 > 图表、Word 报告与答辩 PPT 重建需安装 `.[docs]`（`matplotlib`/`python-docx`/`python-pptx`）；本机可把 `MPLCONFIGDIR` 指向可写目录。
 > `experiment-main.yaml` 使用当前（D-010）默认权重；旧 v0.1 报告需用 `CostPolicy.legacy_enhanced()` 才可复现。
 > 最近校准验证使用独立脚本 `scripts/run_calibrated_validation.py`（S2c/S3c 命名）。
@@ -105,7 +105,7 @@ pnpm test         # Vitest 组件测试
 - 需求（v0.1 草案）：[SRS](docs/02-需求/SRS-v0.1.md)、[信息结构表](docs/02-需求/信息结构表-v0.1.md)、[指标字典](docs/02-需求/指标字典-v0.1.md)、[用例模型](docs/02-需求/用例模型.puml)、[需求跟踪矩阵](docs/02-需求/需求跟踪矩阵.md)
 - 设计：[领域模型与架构](docs/03-设计/领域模型与架构-v0.1.md)、[接口数据契约](docs/03-设计/接口数据契约-v0.1.md)、[算法设计（含 D-010 更新）](docs/03-设计/算法设计-v0.1.md)、[仿真与场景设计](docs/03-设计/仿真与场景设计-v0.1.md)、[Web与API实现](docs/03-设计/Web与API实现-v0.1.md)、[openapi.json](docs/03-设计/openapi.json)
 - 测试与实验：[测试报告](docs/04-测试/测试报告-v0.1.md)、[性能基线报告](docs/04-测试/性能基线报告-v0.1.md)、[权重校准验证](docs/04-测试/权重校准验证-v0.1.md)、[改派验证](docs/04-测试/改派验证-v0.1.md)、[实验分析（旧权重历史）](docs/04-测试/实验分析-v0.1.md)、`results/`
-- 过程/提交：[部署手册](docs/05-过程/部署手册-v0.1.md)、[提交包索引](submission/README.md)（含报告 docx/pdf、答辩 pptx/pdf、讲稿；已按 D-010 与扩展功能重建）
+- 过程/提交：[部署手册](docs/05-过程/部署手册-v0.1.md)、[分工文件](分工文件.md)、[提交包索引](submission/README.md)（含报告 docx/pdf、答辩 pptx/pdf、讲稿；已按 D-010 与扩展功能重建）
 - 计划与台账：[项目规划书](docs/01-规划/项目规划书-v1.0.docx)、[任务台账](docs/05-过程/任务台账.md)、[需求评审问题清单](docs/05-过程/需求评审问题清单.md)
 
 ## 仓库结构
@@ -124,12 +124,12 @@ dispatch/
 ├── configs/                    experiment-{main,epsilon,smoke,reassignment,stress-200,stress-200-s0,stress-200-matrix}.yaml
 ├── scripts/                    生成图/报告、校准验证、改派/剪枝/200×200 压测（含矩阵 RSS）、浏览器 smoke
 ├── results/                    实验/benchmark/截图/图（web_state SQLite 被 gitignore）
-├── submission/                 结项材料候选稿（已按 D-010 与扩展功能重建）
-├── start-mvp.cmd / .ps1        一键启动 MVP
+├── submission/                 结项材料（v1.0；已按 D-010 与扩展功能重建）
+├── start-mvp.cmd / .ps1        一键启动调度台
 └── pyproject.toml / README.md
 ```
 
 ## 明确未做 / 后续
 
 GitHub Actions 已实际执行 Docker 构建与容器冒烟（`ci` run 52291346299，badge passing；含前端构建/测试、Python 检查、Vue 首页与 JS 资源检查）；本机无 Docker，未做本地镜像构建。尚未完成：用户试用、视频、正式评审会签。
-（MVP 目标已完成；以上为按需追加功能，不是当前 MVP 的阻断项。）
+（V1.0 核心与扩展功能已完成；以上为按需追加能力，不是当前阻断项。）

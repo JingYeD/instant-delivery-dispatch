@@ -13887,7 +13887,7 @@ createApp({
 				]),
 				createVNode(BusinessAdmin_default, { onRunCreated: onAdminRunCreated }),
 				createVNode(BatchPanel_default),
-				_cache[28] || (_cache[28] = createBaseVNode("div", { class: "foot" }, "同城即时配送智能派单系统 · 可交互 MVP · 运行历史保存在本机 SQLite（results/web_state），重启仍在", -1))
+				_cache[28] || (_cache[28] = createBaseVNode("div", { class: "foot" }, "同城即时配送智能派单系统 V1.0 · 可交互调度台 · 运行历史保存在本机 SQLite（results/web_state），重启仍在", -1))
 			])], 64);
 		};
 	}
