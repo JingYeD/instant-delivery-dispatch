@@ -68,7 +68,7 @@
 - 前端已迁移 **Vue 3 + Vite**（`frontend/`，另加 Leaflet 1.9.4），构建到 `src/dispatch/web/static/`；旧原生页面保留在 `/legacy`；基础页与扩展功能均已用本机 Edge 无头 Playwright 复测。
 - 默认只加载小规模 smoke 配置以保证交互响应 <1s；可通过 `DISPATCH_WEB_CONFIG` 或 `--config` 指向 `experiment-main.yaml`（注意单次交互运行约 10–30 秒，历史帧体积也会变大）。
 - 批量实验：`POST /api/batch/jobs` 与单次 `/api/runs` 一样不做登录鉴权（本地单用户演示版）；后台任务无持久化队列、无取消按钮，结果只保存在进程内存；所用场景是 Web 启动时的 `DISPATCH_WEB_CONFIG`（要跑 main/1000 单配置需切换启动配置，任务耗时也会显著增加）；正式归档/长任务仍建议命令行 `python -m dispatch experiment`。页面单次运行/对比导出接口仍只导当前单次运行。
-- 启动：`python -m dispatch web --port 8000`，或双击仓库根 `start.cmd`。
+- 启动：桌面版双击根目录 `dispatch.exe`；或用 `python -m dispatch web --port 8000`、Docker 在浏览器中打开（需本机装有 Python 3.12 与依赖）。
 
 ## 自动化验证
 

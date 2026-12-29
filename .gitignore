@@ -5,8 +5,11 @@ __pycache__/
 .venv/
 venv/
 .pydeps/
+.pydeps-exe/
 .tmp-pip/
 .tmp-pw/
+.tmp-desktop-run/
+.tmp-pyinstaller-desktop/
 results/web_state/
 .tmp-web-state/
 .pytest_cache/

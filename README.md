@@ -8,13 +8,13 @@
 
 ## 立即使用
 
-本机双击 `start.cmd`（或运行 `.\start.ps1`），浏览器打开 **http://127.0.0.1:8000**。
+本机双击根目录的 `dispatch.exe`，以独立应用窗口启动调度台（推荐方式，无需本机安装 Python）；换端口用 `.\dispatch.exe --port 8010`。也可用 `python -m dispatch web --port 8000` 或 Docker 在浏览器打开 **http://127.0.0.1:8000**（需本机装有 Python 3.12 与依赖；如果 `python` 指向 WindowsApps 占位程序或命令不可用，请改用真实解释器或 Docker）。
 
 - 打开后自动用同种子/ε 跑一次 **S0–S3 四策略对比**；
 - 四张策略卡点选 → 蓝色“运行选中的策略”；改种子/ε 后“运行 S0–S3 对比”重跑；
 - 中文结论 + 4 张大号指标卡 + 可展开 K1–K8 明细；对比表绿色标最优；
 - Canvas 轨迹回放（显示当前 run/策略/种子/ε）+ 点订单列表直接看成本分解/派单解释；
-- 结果导出：指标 CSV/JSON、回放 JSON、完整结果 JSON、当前订单理由 JSON、对比表 CSV；文件由浏览器下载到默认下载目录（通常为本机 Downloads），不在项目 `results/` 目录；
+- 结果导出：指标 CSV/JSON、回放 JSON、完整结果 JSON、当前订单理由 JSON、对比表 CSV；文件由应用窗口或浏览器下载到默认下载目录（通常为本机 Downloads），不在项目 `results/` 目录；
 - **真实地图**：轨迹回放区可切换 **真实地图（OpenStreetMap）**，显示当前帧骑手/订单标记与合成路网演示锚点；
 - **业务后台**：默认管理员 `admin / admin123`，登录后可做**用户管理、订单 CRUD**（SQLite `results/web_state/business.sqlite3`，gitignore）；
 - **订单台账派单**：业务后台把 pending 订单作为仿真订单流运行（S0–S3），自动打开结果并回填订单状态；
@@ -23,6 +23,21 @@
 
 详细步骤与截图见 [使用说明](使用说明.md)。本机依赖在 `.pydeps/`（gitignore）；
 普通环境可 `python -m pip install -e ".[dev]"` 或 `python -m pip install --target .pydeps -r requirements.txt`。
+
+**重新打包 dispatch.exe**（exe 用 pywebview/WebView2 显示同一套 Vue 调度台，打包入口 `scripts/exe_entry.py`）：先构建前端静态资源，并安装 PyInstaller 与 pywebview（`.[exe]` 已包含）：
+
+```powershell
+cd frontend
+pnpm install --frozen-lockfile
+pnpm build
+cd ..
+python -m pip install -e ".[exe]"
+.\scripts\build_exe.ps1
+```
+
+构建脚本支持 `-RebuildFrontend` 在打包前重新构建前端；若要用本机特定 Python 解析器，可显式传入 `-Python "C:\path\to\python.exe"`。构建输出为根目录的 `dispatch.exe`，运行历史保存在 exe 同目录的 `results\web_state`，目录不可写时回退到 `%LOCALAPPDATA%\dispatch\results\web_state`。
+
+exe 依赖 Windows WebView2 Runtime（Windows 11 通常已自带）和 **.NET Desktop Runtime 8 或更高版本**；PyInstaller 只用于生成 exe，不是运行期依赖；exe 仅适用于 Windows。原 `start.cmd`/`start.ps1` 启动脚本已于 2026-12-29 移除。
 
 ## 功能清单
 
@@ -72,7 +87,8 @@ S2r 相对 S2 的 K1 +0.06pp、P95 −21.0s（CI 跨 0）、K6 0.031。详见
 
 ```powershell
 $env:PYTHONPATH = "$PWD\.pydeps;$PWD\src"; $env:PYTHONUTF8 = "1"
-.\start.ps1                                   # 调度台 http://127.0.0.1:8000
+.\dispatch.exe                                # 推荐：桌面版调度台（无需本机 Python）
+python -m dispatch web --port 8000            # 浏览器方式（需本机 Python 3.12 与依赖）
 python -m pytest -q                               # 87 tests
 python -m dispatch experiment --config configs/experiment-smoke.yaml --out results/demo   # 冒烟 8 次运行 <1s
 python -m dispatch benchmark --out results/benchmarks/k8-single-batch.json                # K8 16单/60骑手
@@ -96,7 +112,7 @@ pnpm test         # Vitest 组件测试
 > 台账派单只运行选中的 pending 订单：系统用台账订单替换自动生成的订单流，出餐时长按配置 `meal_prep_mean_s` 固定估算；未混合两批订单。
 > Web 批量实验任务在进程内后台线程运行，结果只在内存，服务重启后丢失；批量上限 200 次；正式归档/长时间批量仍建议命令行 `python -m dispatch experiment`。
 > 业务后台默认管理员为 `admin / admin123`，可用环境变量 `DISPATCH_ADMIN_USERNAME`、`DISPATCH_ADMIN_PASSWORD` 覆盖；这是本地单机版的简单会话认证，不是生产级安全实现。
-> 图表、Word 报告与答辩 PPT 重建需安装 `.[docs]`（`matplotlib`/`python-docx`/`python-pptx`）；本机可把 `MPLCONFIGDIR` 指向可写目录。
+> 图表与 Word 报告重建需安装 `.[docs]`（`matplotlib`/`python-docx`）；本机可把 `MPLCONFIGDIR` 指向可写目录。
 > `experiment-main.yaml` 使用当前（D-010）默认权重；旧 v0.1 报告需用 `CostPolicy.legacy_enhanced()` 才可复现。
 > 最近校准验证使用独立脚本 `scripts/run_calibrated_validation.py`（S2c/S3c 命名）。
 > `DISPATCH_WEB_CONFIG` 可切换 Web 配置；`DISPATCH_WEB_DATA_DIR` 可改历史 SQLite 目录。
@@ -107,7 +123,7 @@ pnpm test         # Vitest 组件测试
 - 设计：[领域模型与架构](docs/03-设计/领域模型与架构-v0.1.md)、[接口数据契约](docs/03-设计/接口数据契约-v0.1.md)、[算法设计（含 D-010 更新）](docs/03-设计/算法设计-v0.1.md)、[仿真与场景设计](docs/03-设计/仿真与场景设计-v0.1.md)、[Web与API实现](docs/03-设计/Web与API实现-v0.1.md)、[openapi.json](docs/03-设计/openapi.json)
 - 测试与实验：[测试计划 v1.0（补录稿）](docs/04-测试/测试计划-v1.0.md)、[测试报告](docs/04-测试/测试报告-v0.1.md)、[性能基线报告](docs/04-测试/性能基线报告-v0.1.md)、[权重校准验证](docs/04-测试/权重校准验证-v0.1.md)、[改派验证](docs/04-测试/改派验证-v0.1.md)、[实验分析（旧权重历史）](docs/04-测试/实验分析-v0.1.md)、`results/`
 - 工程管理（2026-12-29 补录草案，待双方确认）：[过程材料索引](docs/05-过程/README.md)（含[需求与设计评审记录](docs/05-过程/需求与设计评审记录-v1.0.md)、[迭代纪要](docs/05-过程/迭代纪要-v1.0.md)、[迭代评审记录](docs/05-过程/迭代评审记录-v1.0.md)、[变更记录表](docs/05-过程/变更记录表-v1.0.md)、[风险登记册](docs/05-过程/风险登记册-v1.0.md)、[缺陷台账](docs/05-过程/缺陷台账-v1.0.md)、[里程碑检查单](docs/05-过程/里程碑检查单-v1.0.md)、[用户试用与验收记录](docs/05-过程/用户试用与验收记录-v1.0.md)、[最终提交核对清单](docs/05-过程/最终提交核对清单-v1.0.md)）
-- 过程/提交：[部署手册](docs/05-过程/部署手册-v0.1.md)、[分工文件](分工文件.md)、[提交包索引](submission/README.md)（含报告 docx/pdf、答辩 pptx/pdf、讲稿；已按 D-010 与扩展功能重建）
+- 过程/提交：[部署手册](docs/05-过程/部署手册-v0.1.md)、[分工文件](分工文件.md)、[提交包索引](submission/README.md)（含报告 docx/pdf；原答辩 PPT/PDF 与讲稿已于 2026-12-29 移除，当前课程不要求答辩）
 - 计划与台账：[项目规划书](docs/01-规划/项目规划书-v1.0.docx)、[任务台账](docs/05-过程/任务台账.md)、[需求评审问题清单](docs/05-过程/需求评审问题清单.md)、[W1 冻结清单](docs/05-过程/W1冻结清单.md)
 - 项目目录：[项目目录 v1.0](docs/项目目录-v1.0.md)（仓库实际结构、文件说明和建议的最终提交目录）
 
@@ -125,10 +141,10 @@ dispatch/
 ├── frontend/                   Vue 3 + Vite 调度台（构建到 src/dispatch/web/static）
 ├── tests/unit/                 87 Python tests
 ├── configs/                    experiment-{main,epsilon,smoke,reassignment,stress-200,stress-200-s0,stress-200-matrix}.yaml
-├── scripts/                    生成图/报告、校准验证、改派/剪枝/200×200 压测（含矩阵 RSS）、浏览器 smoke
+├── scripts/                    生成图/报告、校准验证、改派/剪枝/200×200 压测（含矩阵 RSS）、浏览器 smoke、exe 打包
 ├── results/                    实验/benchmark/截图/图（web_state SQLite 被 gitignore）
 ├── submission/                 结项材料（v1.0；已按 D-010 与扩展功能重建）
-├── start.cmd / .ps1        启动调度台
+├── dispatch.exe            桌面版单文件程序（推荐启动方式）
 └── pyproject.toml / README.md
 ```
 
