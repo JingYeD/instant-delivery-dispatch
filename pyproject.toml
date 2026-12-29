@@ -30,6 +30,7 @@ e2e = [
 ]
 exe = [
     "pyinstaller>=6,<7",
+    "pywebview==4.4.1",
 ]
 docs = [
     "matplotlib>=3.8",

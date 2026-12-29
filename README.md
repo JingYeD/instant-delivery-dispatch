@@ -154,9 +154,14 @@ docker compose up -d
 
 ## EXE 打包（Windows）
 
-同一套 FastAPI + Vue 调度台可以打包成 Windows 单文件 exe。运行 exe 仍然会启动本地网页服务并自动打开浏览器，原有 `start.ps1`、`python -m dispatch web` 和 Docker 方式保持不变。
+同一套 FastAPI + Vue 调度台提供两种单文件 exe：
 
-前置条件：已经构建过前端静态资源，并安装 PyInstaller：
+- `dist\dispatch-web.exe`：网页启动方式，启动本地服务并自动打开默认浏览器；
+- `dist\dispatch-desktop.exe`：应用窗口方式，使用 pywebview/WebView2 打开独立窗口，不弹浏览器标签页；后端仍是同一套 FastAPI + Vue。
+
+原有 `start.ps1`、`python -m dispatch web` 和 Docker 方式保持不变。
+
+前置条件：已构建前端静态资源，并安装 PyInstaller 与 pywebview（`.[exe]` 已包含）：
 
 ```powershell
 cd frontend
@@ -164,25 +169,23 @@ pnpm install --frozen-lockfile
 pnpm build
 cd ..
 python -m pip install -e ".[exe]"
-.\scripts\build_exe.ps1
+.\scripts\build_exe.ps1            # 生成 dispatch-web.exe
+.\scripts\build_desktop_exe.ps1    # 生成 dispatch-desktop.exe
 ```
 
 如果使用本机特定 Python 解析器，可显式传入：
 
 ```powershell
-.\scripts\build_exe.ps1 -Python "C:\path\to\python.exe"
+.\scripts\build_desktop_exe.ps1 -Python "C:\path\to\python.exe"
 ```
 
-生成文件为 `dist\dispatch-web.exe`（当前构建约 19 MB）。双击后会：
+两种 exe 都会把运行历史保存在自身同目录的 `results\web_state`，目录不可写时回退到 `%LOCALAPPDATA%\dispatch\results\web_state`。
 
-1. 启动本地 `http://127.0.0.1:8000`；
-2. 自动打开默认浏览器；
-3. 将运行历史保存在 exe 同目录的 `results\web_state`，如目录不可写则回退到 `%LOCALAPPDATA%\dispatch\results\web_state`。
-
-命令行参数：
+桌面窗口版依赖 Windows WebView2 Runtime（Windows 11 通常已自带）和 **.NET Desktop Runtime 8 或更高版本**；如果窗口无法创建，可先使用 `dispatch-web.exe`。浏览器版可指定端口或不打开浏览器：
 
 ```text
 dist\dispatch-web.exe --port 8010 --no-browser
+dist\dispatch-desktop.exe --port 8010
 ```
 
-打包使用 `scripts/exe_entry.py`；构建脚本还支持 `-RebuildFrontend` 在打包前重新构建前端。PyInstaller 只用于生成 exe，不是运行期依赖；exe 仅适用于 Windows。
+打包入口分别是 `scripts/exe_entry.py` 与 `scripts/desktop_entry.py`；两个构建脚本都支持 `-RebuildFrontend` 在打包前重新构建前端。PyInstaller 只用于生成 exe，不是运行期依赖；exe 仅适用于 Windows。
