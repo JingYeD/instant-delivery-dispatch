@@ -155,7 +155,7 @@ docker compose up -d
 
 ## EXE（Windows，应用窗口）
 
-根目录的 `dispatch.exe` 是桌面窗口版单文件程序，用 pywebview/WebView2 显示同一套 Vue 调度台，不依赖本机 Python（日常用法见上文「立即使用」）。本节只说明如何重新打包。原 `start.cmd`/`start.ps1` 启动脚本已于 2026-12-29 移除。
+exe 版启动用法见上文「立即使用」，本节只说明如何重新打包 exe（用 pywebview/WebView2 显示同一套 Vue 调度台）。原 `start.cmd`/`start.ps1` 启动脚本已于 2026-12-29 移除。
 
 重新打包前先构建前端静态资源，并安装 PyInstaller 与 pywebview（`.[exe]` 已包含）：
 
