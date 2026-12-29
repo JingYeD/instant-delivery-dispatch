@@ -8,13 +8,13 @@
 
 ## 立即使用
 
-本机双击根目录的 `dispatch.exe`，以独立应用窗口启动调度台（推荐方式，无需本机安装 Python）；换端口用 `.\dispatch.exe --port 8010`。也可用 `python -m dispatch web --port 8000` 或 Docker 在浏览器打开 **http://127.0.0.1:8000**（需本机装有 Python 3.12 与依赖）。
+本机双击根目录的 `dispatch.exe`，以独立应用窗口启动调度台（推荐方式，无需本机安装 Python）；换端口用 `.\dispatch.exe --port 8010`。也可用 `python -m dispatch web --port 8000` 或 Docker 在浏览器打开 **http://127.0.0.1:8000**（需本机装有 Python 3.12 与依赖；如果 `python` 指向 WindowsApps 占位程序或命令不可用，请改用真实解释器或 Docker）。
 
 - 打开后自动用同种子/ε 跑一次 **S0–S3 四策略对比**；
 - 四张策略卡点选 → 蓝色“运行选中的策略”；改种子/ε 后“运行 S0–S3 对比”重跑；
 - 中文结论 + 4 张大号指标卡 + 可展开 K1–K8 明细；对比表绿色标最优；
 - Canvas 轨迹回放（显示当前 run/策略/种子/ε）+ 点订单列表直接看成本分解/派单解释；
-- 结果导出：指标 CSV/JSON、回放 JSON、完整结果 JSON、当前订单理由 JSON、对比表 CSV；文件由浏览器下载到默认下载目录（通常为本机 Downloads），不在项目 `results/` 目录；
+- 结果导出：指标 CSV/JSON、回放 JSON、完整结果 JSON、当前订单理由 JSON、对比表 CSV；文件由应用窗口或浏览器下载到默认下载目录（通常为本机 Downloads），不在项目 `results/` 目录；
 - **真实地图**：轨迹回放区可切换 **真实地图（OpenStreetMap）**，显示当前帧骑手/订单标记与合成路网演示锚点；
 - **业务后台**：默认管理员 `admin / admin123`，登录后可做**用户管理、订单 CRUD**（SQLite `results/web_state/business.sqlite3`，gitignore）；
 - **订单台账派单**：业务后台把 pending 订单作为仿真订单流运行（S0–S3），自动打开结果并回填订单状态；
