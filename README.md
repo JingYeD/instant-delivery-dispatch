@@ -8,7 +8,7 @@
 
 ## 立即使用
 
-本机双击根目录的 `dispatch.exe`，以独立应用窗口启动调度台；也可以双击 `start.cmd`（或运行 `.\start.ps1`），浏览器打开 **http://127.0.0.1:8000**。
+本机双击根目录的 `dispatch.exe`，以独立应用窗口启动调度台（推荐方式，无需本机安装 Python）；换端口用 `.\dispatch.exe --port 8010`。也可用 `python -m dispatch web --port 8000` 或 Docker 在浏览器打开 **http://127.0.0.1:8000**（需本机装有 Python 3.12 与依赖）。
 
 - 打开后自动用同种子/ε 跑一次 **S0–S3 四策略对比**；
 - 四张策略卡点选 → 蓝色“运行选中的策略”；改种子/ε 后“运行 S0–S3 对比”重跑；
@@ -72,7 +72,8 @@ S2r 相对 S2 的 K1 +0.06pp、P95 −21.0s（CI 跨 0）、K6 0.031。详见
 
 ```powershell
 $env:PYTHONPATH = "$PWD\.pydeps;$PWD\src"; $env:PYTHONUTF8 = "1"
-.\start.ps1                                   # 调度台 http://127.0.0.1:8000
+.\dispatch.exe                                # 推荐：桌面版调度台（无需本机 Python）
+python -m dispatch web --port 8000            # 浏览器方式（需本机 Python 3.12 与依赖）
 python -m pytest -q                               # 87 tests
 python -m dispatch experiment --config configs/experiment-smoke.yaml --out results/demo   # 冒烟 8 次运行 <1s
 python -m dispatch benchmark --out results/benchmarks/k8-single-batch.json                # K8 16单/60骑手
@@ -126,7 +127,7 @@ dispatch/
 ├── scripts/                    生成图/报告、校准验证、改派/剪枝/200×200 压测（含矩阵 RSS）、浏览器 smoke、exe 打包
 ├── results/                    实验/benchmark/截图/图（web_state SQLite 被 gitignore）
 ├── submission/                 结项材料（v1.0；已按 D-010 与扩展功能重建）
-├── start.cmd / .ps1        启动调度台
+├── dispatch.exe            桌面版单文件程序（推荐启动方式）
 └── pyproject.toml / README.md
 ```
 
@@ -154,7 +155,7 @@ docker compose up -d
 
 ## EXE（Windows，应用窗口）
 
-根目录的 `dispatch.exe` 是桌面窗口版单文件程序：双击后创建独立应用窗口，使用 pywebview/WebView2 显示同一套 Vue 调度台，不弹出浏览器标签页。浏览器启动方式仍然保留，可通过 `start.ps1`、`python -m dispatch web --port 8000` 或 Docker 使用。
+根目录的 `dispatch.exe` 是桌面窗口版单文件程序，用 pywebview/WebView2 显示同一套 Vue 调度台，不依赖本机 Python（日常用法见上文「立即使用」）。本节只说明如何重新打包。原 `start.cmd`/`start.ps1` 启动脚本已于 2026-12-29 移除。
 
 重新打包前先构建前端静态资源，并安装 PyInstaller 与 pywebview（`.[exe]` 已包含）：
 

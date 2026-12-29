@@ -35,7 +35,7 @@
 
 - [部署手册](../docs/05-过程/部署手册-v0.1.md) · [Dockerfile](../Dockerfile) · [docker-compose](../docker-compose.yml)
 - Docker：当前环境 WSL2 Docker Engine 已本地构建并启动验证，GitHub Actions 也通过 Docker build 与容器冒烟；构建与运行命令见根 [README](../README.md) 和 [使用说明](../使用说明.md)。
-- Windows EXE：根目录 `dispatch.exe` 为独立应用窗口版；构建入口 `scripts/exe_entry.py`，构建脚本 `scripts/build_exe.ps1`；原 `start.ps1`、`python -m dispatch web` 与 Docker 浏览器启动方式保留。
+- Windows EXE（推荐启动方式）：根目录 `dispatch.exe` 为独立应用窗口版；构建入口 `scripts/exe_entry.py`，构建脚本 `scripts/build_exe.ps1`；`python -m dispatch web` 与 Docker 浏览器启动方式保留，根目录 `start.cmd`/`start.ps1` 已于 2026-12-29 移除。
 - CI：[Gitea workflow](../.gitea/workflows/ci.yml) · [GitHub workflow](../.github/workflows/ci.yml)
 - 常用命令（在仓库根目录运行；本机依赖在 `.pydeps/`，见根 README）：
 
