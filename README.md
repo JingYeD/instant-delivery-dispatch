@@ -24,6 +24,21 @@
 详细步骤与截图见 [使用说明](使用说明.md)。本机依赖在 `.pydeps/`（gitignore）；
 普通环境可 `python -m pip install -e ".[dev]"` 或 `python -m pip install --target .pydeps -r requirements.txt`。
 
+**重新打包 dispatch.exe**（exe 用 pywebview/WebView2 显示同一套 Vue 调度台，打包入口 `scripts/exe_entry.py`）：先构建前端静态资源，并安装 PyInstaller 与 pywebview（`.[exe]` 已包含）：
+
+```powershell
+cd frontend
+pnpm install --frozen-lockfile
+pnpm build
+cd ..
+python -m pip install -e ".[exe]"
+.\scripts\build_exe.ps1
+```
+
+构建脚本支持 `-RebuildFrontend` 在打包前重新构建前端；若要用本机特定 Python 解析器，可显式传入 `-Python "C:\path\to\python.exe"`。构建输出为根目录的 `dispatch.exe`，运行历史保存在 exe 同目录的 `results\web_state`，目录不可写时回退到 `%LOCALAPPDATA%\dispatch\results\web_state`。
+
+exe 依赖 Windows WebView2 Runtime（Windows 11 通常已自带）和 **.NET Desktop Runtime 8 或更高版本**；PyInstaller 只用于生成 exe，不是运行期依赖；exe 仅适用于 Windows。原 `start.cmd`/`start.ps1` 启动脚本已于 2026-12-29 移除。
+
 ## 功能清单
 
 - 核心：领域模型/状态机、异质路网（60×60 可配 200×200、限速/单行/拥堵快照、A*+反图距离表、可选 LRU 距离表缓存上限）、成本/穷举插入/容量匹配（容量复制+虚拟列+匈牙利）、S0–S3 以及启用改派的 S2r/S3r、可选候选剪枝（默认关闭）、五路随机流离散事件仿真、暂停继续/回放、K1–K8、批量实验 runner/CLI、K8 benchmark、K9 复现性。
@@ -152,34 +167,3 @@ docker compose up -d
 - 当前 WSL2 内的 Docker Engine 已实测本地构建并运行；GitHub Actions 也会在每次推送时构建镜像并执行容器 `/api/health` 与 Vue 资源冒烟。
 - WSL2 内 Docker 如需通过 Windows 代理访问镜像/依赖源，应配置 Docker daemon 与构建代理；代理地址可能随 WSL 网关变化。
 - 容器内运行历史与业务数据库位于 `/app/results/web_state`；需要跨容器持久化时，可将该路径挂载到卷。
-
-## EXE（Windows，应用窗口）
-
-exe 版启动用法见上文「立即使用」，本节只说明如何重新打包 exe（用 pywebview/WebView2 显示同一套 Vue 调度台）。原 `start.cmd`/`start.ps1` 启动脚本已于 2026-12-29 移除。
-
-重新打包前先构建前端静态资源，并安装 PyInstaller 与 pywebview（`.[exe]` 已包含）：
-
-```powershell
-cd frontend
-pnpm install --frozen-lockfile
-pnpm build
-cd ..
-python -m pip install -e ".[exe]"
-.\scripts\build_exe.ps1
-```
-
-如果使用本机特定 Python 解析器，可显式传入：
-
-```powershell
-.\scripts\build_exe.ps1 -Python "C:\path\to\python.exe"
-```
-
-构建输出为根目录的 `dispatch.exe`。运行历史保存在 exe 同目录的 `results\web_state`，目录不可写时回退到 `%LOCALAPPDATA%\dispatch\results\web_state`。
-
-桌面窗口版依赖 Windows WebView2 Runtime（Windows 11 通常已自带）和 **.NET Desktop Runtime 8 或更高版本**。可指定端口：
-
-```text
-dispatch.exe --port 8010
-```
-
-打包入口为 `scripts/exe_entry.py`；构建脚本支持 `-RebuildFrontend` 在打包前重新构建前端。PyInstaller 只用于生成 exe，不是运行期依赖；exe 仅适用于 Windows。
