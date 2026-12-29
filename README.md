@@ -123,7 +123,7 @@ dispatch/
 ├── frontend/                   Vue 3 + Vite 调度台（构建到 src/dispatch/web/static）
 ├── tests/unit/                 87 Python tests
 ├── configs/                    experiment-{main,epsilon,smoke,reassignment,stress-200,stress-200-s0,stress-200-matrix}.yaml
-├── scripts/                    生成图/报告、校准验证、改派/剪枝/200×200 压测（含矩阵 RSS）、浏览器 smoke
+├── scripts/                    生成图/报告、校准验证、改派/剪枝/200×200 压测（含矩阵 RSS）、浏览器 smoke、exe 打包
 ├── results/                    实验/benchmark/截图/图（web_state SQLite 被 gitignore）
 ├── submission/                 结项材料（v1.0；已按 D-010 与扩展功能重建）
 ├── start.cmd / .ps1        启动调度台
@@ -151,3 +151,38 @@ docker compose up -d
 - 当前 WSL2 内的 Docker Engine 已实测本地构建并运行；GitHub Actions 也会在每次推送时构建镜像并执行容器 `/api/health` 与 Vue 资源冒烟。
 - WSL2 内 Docker 如需通过 Windows 代理访问镜像/依赖源，应配置 Docker daemon 与构建代理；代理地址可能随 WSL 网关变化。
 - 容器内运行历史与业务数据库位于 `/app/results/web_state`；需要跨容器持久化时，可将该路径挂载到卷。
+
+## EXE 打包（Windows）
+
+同一套 FastAPI + Vue 调度台可以打包成 Windows 单文件 exe。运行 exe 仍然会启动本地网页服务并自动打开浏览器，原有 `start.ps1`、`python -m dispatch web` 和 Docker 方式保持不变。
+
+前置条件：已经构建过前端静态资源，并安装 PyInstaller：
+
+```powershell
+cd frontend
+pnpm install --frozen-lockfile
+pnpm build
+cd ..
+python -m pip install -e ".[exe]"
+.\scripts\build_exe.ps1
+```
+
+如果使用本机特定 Python 解析器，可显式传入：
+
+```powershell
+.\scripts\build_exe.ps1 -Python "C:\path\to\python.exe"
+```
+
+生成文件为 `dist\dispatch-web.exe`（当前构建约 19 MB）。双击后会：
+
+1. 启动本地 `http://127.0.0.1:8000`；
+2. 自动打开默认浏览器；
+3. 将运行历史保存在 exe 同目录的 `results\web_state`，如目录不可写则回退到 `%LOCALAPPDATA%\dispatch\results\web_state`。
+
+命令行参数：
+
+```text
+dist\dispatch-web.exe --port 8010 --no-browser
+```
+
+打包使用 `scripts/exe_entry.py`；构建脚本还支持 `-RebuildFrontend` 在打包前重新构建前端。PyInstaller 只用于生成 exe，不是运行期依赖；exe 仅适用于 Windows。

@@ -28,6 +28,9 @@ dev = [
 e2e = [
     "playwright>=1.40",
 ]
+exe = [
+    "pyinstaller>=6,<7",
+]
 docs = [
     "matplotlib>=3.8",
     "python-docx>=1.1",

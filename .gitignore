@@ -5,6 +5,7 @@ __pycache__/
 .venv/
 venv/
 .pydeps/
+.pydeps-exe/
 .tmp-pip/
 .tmp-pw/
 results/web_state/
