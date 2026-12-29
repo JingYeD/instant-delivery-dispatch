@@ -112,7 +112,7 @@ pnpm test         # Vitest 组件测试
 > 台账派单只运行选中的 pending 订单：系统用台账订单替换自动生成的订单流，出餐时长按配置 `meal_prep_mean_s` 固定估算；未混合两批订单。
 > Web 批量实验任务在进程内后台线程运行，结果只在内存，服务重启后丢失；批量上限 200 次；正式归档/长时间批量仍建议命令行 `python -m dispatch experiment`。
 > 业务后台默认管理员为 `admin / admin123`，可用环境变量 `DISPATCH_ADMIN_USERNAME`、`DISPATCH_ADMIN_PASSWORD` 覆盖；这是本地单机版的简单会话认证，不是生产级安全实现。
-> 图表、Word 报告与答辩 PPT 重建需安装 `.[docs]`（`matplotlib`/`python-docx`/`python-pptx`）；本机可把 `MPLCONFIGDIR` 指向可写目录。
+> 图表与 Word 报告重建需安装 `.[docs]`（`matplotlib`/`python-docx`）；本机可把 `MPLCONFIGDIR` 指向可写目录。
 > `experiment-main.yaml` 使用当前（D-010）默认权重；旧 v0.1 报告需用 `CostPolicy.legacy_enhanced()` 才可复现。
 > 最近校准验证使用独立脚本 `scripts/run_calibrated_validation.py`（S2c/S3c 命名）。
 > `DISPATCH_WEB_CONFIG` 可切换 Web 配置；`DISPATCH_WEB_DATA_DIR` 可改历史 SQLite 目录。
