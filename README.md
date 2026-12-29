@@ -10,6 +10,8 @@
 
 本机双击根目录的 `dispatch.exe`，以独立应用窗口启动调度台（推荐方式，无需本机安装 Python）；换端口用 `.\dispatch.exe --port 8010`。也可用 `python -m dispatch web --port 8000` 或 Docker 在浏览器打开 **http://127.0.0.1:8000**（需本机装有 Python 3.12 与依赖；如果 `python` 指向 WindowsApps 占位程序或命令不可用，请改用真实解释器或 Docker）。
 
+> 如果双击 `dispatch.exe` 弹出 `Could not create temporary directory!`，这是 PyInstaller 单文件程序无法在系统临时目录中解压自身。请改为双击根目录的 `run-dispatch.cmd`：它会把临时目录改到项目内已忽略的 `.tmp-desktop-run`，再启动同一个桌面版程序。浏览器方式不受此问题影响。
+
 - 打开后自动用同种子/ε 跑一次 **S0–S3 四策略对比**；
 - 四张策略卡点选 → 蓝色“运行选中的策略”；改种子/ε 后“运行 S0–S3 对比”重跑；
 - 中文结论 + 4 张大号指标卡 + 可展开 K1–K8 明细；对比表绿色标最优；
