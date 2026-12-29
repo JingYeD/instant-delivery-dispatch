@@ -1,7 +1,7 @@
-"""PyInstaller 入口：启动本地 Web 调度台并打开浏览器。
+"""PyInstaller 入口：在独立应用窗口中打开调度台。
 
-打包后运行 `dispatch-web.exe` 即可启动 FastAPI + Vue 调度台；原有
-`start.ps1`、`python -m dispatch web` 与 Docker 方式保持不变。
+使用 pywebview/WebView2 创建桌面窗口；后端仍然是同一个
+FastAPI + Vue 调度台，不弹出浏览器标签页。
 """
 
 from __future__ import annotations
@@ -12,7 +12,6 @@ import sys
 import threading
 import time
 import urllib.request
-import webbrowser
 from pathlib import Path
 
 
@@ -33,9 +32,7 @@ def _prepare_environment(config: str) -> None:
     if config:
         os.environ["DISPATCH_WEB_CONFIG"] = str(Path(config).resolve())
     else:
-        bundled = root / "configs" / "experiment-smoke.yaml"
-        os.environ.setdefault("DISPATCH_WEB_CONFIG", str(bundled))
-
+        os.environ.setdefault("DISPATCH_WEB_CONFIG", str(root / "configs" / "experiment-smoke.yaml"))
     if not os.environ.get("DISPATCH_WEB_DATA_DIR"):
         candidates = [_default_data_dir()]
         if os.name == "nt":
@@ -56,50 +53,98 @@ def _prepare_environment(config: str) -> None:
                 continue
 
 
-def _open_browser_when_ready(url: str) -> None:
-    health_url = url + "/api/health"
-    deadline = time.time() + 30
+def _choose_port(host: str, preferred: int) -> int:
+    import socket
+
+    for port in range(preferred, preferred + 20):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                sock.bind((host, port))
+            except OSError:
+                continue
+            return port
+    raise RuntimeError(f"no free port near {preferred}")
+
+
+def _wait_for_health(url: str, timeout: float = 30.0) -> bool:
+    deadline = time.time() + timeout
     while time.time() < deadline:
         try:
-            with urllib.request.urlopen(health_url, timeout=1) as response:
+            with urllib.request.urlopen(url + "/api/health", timeout=1) as response:
                 if response.status == 200:
-                    webbrowser.open(url)
-                    return
+                    return True
         except OSError:
             time.sleep(0.25)
-    webbrowser.open(url)
+    return False
+
+
+def _write_error_log(exc: BaseException) -> None:
+    try:
+        log_dir = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else _resource_root()
+        (log_dir / "dispatch-desktop-error.log").write_text(
+            f"{type(exc).__name__}: {exc}\n", encoding="utf-8"
+        )
+    except OSError:
+        pass
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="启动同城即时配送智能派单系统 Web 调度台")
+    parser = argparse.ArgumentParser(description="以桌面应用窗口启动同城即时配送智能派单系统")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--config", default="", help="可选的实验配置文件")
-    parser.add_argument("--no-browser", action="store_true", help="只启动服务，不自动打开浏览器")
     args = parser.parse_args()
 
     _prepare_environment(args.config)
+    try:
+        os.environ.setdefault("PYTHONNET_RUNTIME", "coreclr")
+        runtime_config = _resource_root() / "configs" / "desktop-runtimeconfig.json"
+        os.environ.setdefault("PYTHONNET_CORECLR_RUNTIME_CONFIG", str(runtime_config))
 
-    import uvicorn
+        import clr
+        import uvicorn
 
-    from dispatch.web.app import create_app
+        clr.AddReference("Microsoft.Win32.SystemEvents")
+        import webview
 
-    app = create_app()
-    url = f"http://{args.host}:{args.port}"
-    print(f"同城即时配送智能派单系统：{url}", flush=True)
-    if not args.no_browser:
-        thread = threading.Thread(target=_open_browser_when_ready, args=(url,), daemon=True)
-        thread.start()
-    uvicorn.run(
-        app,
-        host=args.host,
-        port=args.port,
-        log_level="info",
-        loop="asyncio",
-        http="h11",
-        ws="none",
-    )
-    return 0
+        from dispatch.web.app import create_app
+
+        port = _choose_port(args.host, args.port)
+        url = f"http://{args.host}:{port}"
+        app = create_app()
+        config = uvicorn.Config(
+            app,
+            host=args.host,
+            port=port,
+            log_level="warning",
+            loop="asyncio",
+            http="h11",
+            ws="none",
+        )
+        server = uvicorn.Server(config)
+        server_thread = threading.Thread(target=server.run, daemon=True)
+        server_thread.start()
+        if not _wait_for_health(url):
+            raise RuntimeError("local web service did not become ready")
+        webview.create_window(
+            "同城即时配送智能派单系统 V1.0",
+            url,
+            width=1440,
+            height=960,
+            min_size=(1024, 720),
+            resizable=True,
+            text_select=True,
+        )
+        webview.start()
+        server.should_exit = True
+        server_thread.join(timeout=5)
+        return 0
+    except BaseException as exc:
+        if isinstance(exc, (KeyboardInterrupt, SystemExit)):
+            raise
+        _write_error_log(exc)
+        raise
 
 
 if __name__ == "__main__":

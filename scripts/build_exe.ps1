@@ -23,7 +23,6 @@ if (-not (Test-Path -LiteralPath $index)) {
     throw "Vue build output not found: $index. Run 'pnpm build' in frontend/ first."
 }
 
-# Prefer the repository-local dependency folders when present.
 $pathParts = @()
 foreach ($dir in @(".pydeps-exe", ".pydeps", "src")) {
     $full = Join-Path $root $dir
@@ -35,26 +34,33 @@ if ($pathParts.Count -gt 0) {
 
 & $Python -m PyInstaller --version | Out-Null
 if ($LASTEXITCODE -ne 0) {
-    throw "PyInstaller is not installed for '$Python'. Run: $Python -m pip install -e `".[exe]`" or $Python -m pip install pyinstaller"
+    throw "PyInstaller is not installed for '$Python'. Run: $Python -m pip install -e `".[exe]`""
+}
+& $Python -c "import webview" 2>$null
+if ($LASTEXITCODE -ne 0) {
+    throw "pywebview is not installed for '$Python'. Run: $Python -m pip install -e `".[exe]`" or $Python -m pip install pywebview==4.4.1"
 }
 
 & $Python -m PyInstaller `
-    --noconfirm --clean --onefile `
-    --name dispatch-web `
+    --noconfirm --clean --onefile --windowed `
+    --name dispatch `
     --paths (Join-Path $root "src") `
     --collect-all uvicorn `
+    --collect-all webview `
+    --collect-all pythonnet `
+    --collect-all clr_loader `
     --add-data "$root\src\dispatch\web\static;dispatch/web/static" `
     --add-data "$root\configs;configs" `
-    --distpath (Join-Path $root "dist") `
+    --distpath $root `
     --workpath (Join-Path $root "build\pyinstaller") `
     --specpath (Join-Path $root "build") `
     (Join-Path $root "scripts\exe_entry.py")
 
 if ($LASTEXITCODE -ne 0) {
-    throw "PyInstaller build failed."
+    throw "PyInstaller desktop build failed."
 }
 
-$exe = Join-Path $root "dist\dispatch-web.exe"
+$exe = Join-Path $root "dispatch.exe"
 if (-not (Test-Path -LiteralPath $exe)) {
     throw "Build finished but output not found: $exe"
 }
