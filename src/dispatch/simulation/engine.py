@@ -1,4 +1,4 @@
-"""离散事件仿真引擎（FR-08，暂定模型见 docs/03-设计/领域模型与架构-v0.1.md）。
+"""离散事件仿真引擎（FR-08，暂定模型见 docs/03-设计/领域模型与架构-v1.0.md）。
 
 事件全部走最小堆，tie-break = (time, priority, schedule_seq)。策略只在 dispatch_tick 被调用，
 只能看到 DecisionContext；真实出餐、取消、未来订单等真值仅引擎内部使用。

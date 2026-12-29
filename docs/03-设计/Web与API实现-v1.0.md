@@ -1,6 +1,8 @@
-# Web 与 API 实现 v0.4（交互调度台 + 业务/历史管理扩展）
+# Web 与 API 实现 v1.0（交互调度台 + 业务/历史管理扩展）
 
 更新：2026-12-28（用户管理 / 订单 CRUD / 真实地图 / Web 批量实验 / 历史运行管理扩展）。对应代码：`src/dispatch/web/app.py`、`src/dispatch/web/store.py`、`src/dispatch/web/business.py`、`src/dispatch/web/batch.py`、`frontend/`（Vue 3 + Vite + Leaflet）、`src/dispatch/web/static/`（构建产物）、`src/dispatch/simulation/replay.py`。
+
+> 版本归档（2026-12-30）：本文件内容更新至 2026-12-28；2026-12-30 按最终结项将文档版本统一归档为 v1.0。原更新记录与 Git 历史保持不变。
 
 ## 接口清单
 
